@@ -1,8 +1,8 @@
 import 'dart:math' as math;
 
-import 'package:flutter/material.dart';
+import 'package:flutter/material.dart' hide DismissDirection;
 import 'package:flutter_test/flutter_test.dart';
-import 'package:nib_motion/src/gestures/nib_draggable.dart';
+import 'package:nib_motion/nib_motion.dart';
 
 Widget _wrap(Widget child) {
   return Directionality(
@@ -11,6 +11,68 @@ Widget _wrap(Widget child) {
 
 void main() {
   group('NibDraggable', () {
+    testWidgets('vertical queue reorder works inside horizontal swipe',
+        (tester) async {
+      final tracks = ['a', 'b', 'c'];
+      var dismissed = false;
+      Offset? releasedOffset;
+      await tester.pumpWidget(MaterialApp(
+        home: Scaffold(
+          body: StatefulBuilder(builder: (context, setState) {
+            return Column(children: [
+              for (final id in tracks)
+                NibMotion(
+                  key: ValueKey(id),
+                  layout: NibLayout.position,
+                  child: NibDraggable(
+                    axis: Axis.vertical,
+                    bounds: const Rect.fromLTRB(0, -400, 0, 400),
+                    snapBack: true,
+                    onDragEnd: (offset, velocity) {
+                      releasedOffset = offset;
+                      final steps =
+                          ((offset.dy + velocity.dy * 0.1) / 60).round();
+                      if (steps == 0) return;
+                      setState(() {
+                        final index = tracks.indexOf(id);
+                        tracks.removeAt(index);
+                        tracks.insert(
+                            (index + steps).clamp(0, tracks.length), id);
+                      });
+                    },
+                    child: NibSwipeDismiss(
+                      dismissDirection: DismissDirection.endToStart,
+                      dismissThreshold: 0.4,
+                      background: const ColoredBox(color: Colors.red),
+                      onDismissed: () => setState(() {
+                        dismissed = true;
+                        tracks.remove(id);
+                      }),
+                      child: SizedBox(width: 200, height: 60, child: Text(id)),
+                    ),
+                  ),
+                ),
+            ]);
+          }),
+        ),
+      ));
+
+      await tester.timedDrag(find.text('a'), const Offset(0, 90),
+          const Duration(milliseconds: 300));
+      await tester.pumpAndSettle();
+      expect(releasedOffset, isNotNull);
+      expect(releasedOffset!.dy, greaterThan(30));
+      expect(tracks.first, 'b');
+      expect(tracks, hasLength(3));
+      expect(dismissed, isFalse);
+
+      await tester.timedDrag(find.text('a'), const Offset(-130, 0),
+          const Duration(milliseconds: 300));
+      await tester.pumpAndSettle();
+      expect(tracks, ['b', 'c']);
+      expect(dismissed, isTrue);
+    });
+
     testWidgets('nested rotation and nonuniform scale keep release units local',
         (tester) async {
       Offset? releasedOffset;

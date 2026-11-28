@@ -109,7 +109,7 @@ enum DismissDirection {
 /// threshold and spring-back.
 ///
 /// Holds a single [MotionValue<double>] for the current offset along the
-/// dismiss axis, written directly from `GestureDetector.onPanUpdate` and
+/// dismiss axis, written directly from the axis-specific drag callback and
 /// read directly by a [RenderProxyBox] during `paint` — swiping never
 /// triggers a widget rebuild. On release: if the offset exceeds
 /// `dismissThreshold * extent`, the widget is animated off-screen via a raw
@@ -275,9 +275,12 @@ class _NibSwipeDismissState extends State<NibSwipeDismiss>
     final background = widget.background;
     return GestureDetector(
       behavior: HitTestBehavior.opaque,
-      onPanStart: _handlePanStart,
-      onPanUpdate: _handlePanUpdate,
-      onPanEnd: _handlePanEnd,
+      onHorizontalDragStart: _vertical ? null : _handlePanStart,
+      onHorizontalDragUpdate: _vertical ? null : _handlePanUpdate,
+      onHorizontalDragEnd: _vertical ? null : _handlePanEnd,
+      onVerticalDragStart: _vertical ? _handlePanStart : null,
+      onVerticalDragUpdate: _vertical ? _handlePanUpdate : null,
+      onVerticalDragEnd: _vertical ? _handlePanEnd : null,
       child: background == null
           ? _NibSwipeDismissBox(
               offset: _offset, vertical: _vertical, child: widget.child)
