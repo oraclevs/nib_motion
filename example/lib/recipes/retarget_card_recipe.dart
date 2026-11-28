@@ -1,11 +1,11 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:nib_motion/nib_motion.dart';
 
 /// A self-contained spring retarget example. Tap again before it settles to
 /// reverse from the card's current position and velocity.
 class RetargetCardRecipe extends StatefulWidget {
   const RetargetCardRecipe({super.key, this.distance = 120})
-      : assert(distance >= 0 && distance <= 240);
+    : assert(distance >= 0 && distance <= 240);
 
   /// Horizontal travel in logical pixels. Keep this within the host track.
   final double distance;

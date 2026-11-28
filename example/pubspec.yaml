@@ -3,12 +3,13 @@ description: Example app for nib_motion.
 publish_to: none
 
 environment:
-  sdk: '>=3.0.0 <4.0.0'
-  flutter: '>=3.29.0'
+  sdk: '>=3.13.0 <4.0.0'
+  flutter: '>=3.50.0'
 
 dependencies:
   flutter:
     sdk: flutter
+  material_ui: ^1.11.1
   cupertino_icons: ^1.0.8
   nib_motion:
     path: ../

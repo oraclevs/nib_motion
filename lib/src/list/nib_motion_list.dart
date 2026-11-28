@@ -42,14 +42,14 @@ class NibMotionList extends StatelessWidget {
     this.transition,
     this.controller,
     this.presenceEnabled = false,
-  })  : assert(
-          initial == null || initial is String || initial is NibAnim,
-          'NibMotionList.initial must be a String variant name or a NibAnim.',
-        ),
-        assert(
-          animate == null || animate is String || animate is NibAnim,
-          'NibMotionList.animate must be a String variant name or a NibAnim.',
-        );
+  }) : assert(
+         initial == null || initial is String || initial is NibAnim,
+         'NibMotionList.initial must be a String variant name or a NibAnim.',
+       ),
+       assert(
+         animate == null || animate is String || animate is NibAnim,
+         'NibMotionList.animate must be a String variant name or a NibAnim.',
+       );
 
   /// The widgets to animate. If [presenceEnabled] is `true`, each must carry
   /// a non-null, unique [Key] (see [NibPresence]).

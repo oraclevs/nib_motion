@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:nib_motion/src/shaders/nib_dissolve.dart';
 
@@ -16,44 +16,49 @@ void main() {
   });
 
   testWidgets(
-      'falls back to a plain opacity fade while the shader is unresolved',
-      (tester) async {
-    await tester.pumpWidget(
-      const Directionality(
-        textDirection: TextDirection.ltr,
-        child: NibDissolve(
-            child: Text('content', textDirection: TextDirection.ltr)),
-      ),
-    );
+    'falls back to a plain opacity fade while the shader is unresolved',
+    (tester) async {
+      await tester.pumpWidget(
+        const Directionality(
+          textDirection: TextDirection.ltr,
+          child: NibDissolve(
+            child: Text('content', textDirection: TextDirection.ltr),
+          ),
+        ),
+      );
 
-    expect(find.text('content'), findsOneWidget);
-    expect(find.byType(Opacity), findsWidgets);
-  });
+      expect(find.text('content'), findsOneWidget);
+      expect(find.byType(Opacity), findsWidgets);
+    },
+  );
 
   testWidgets(
-      'outward direction starts fully visible and animates over its duration',
-      (tester) async {
-    await tester.pumpWidget(
-      const Directionality(
-        textDirection: TextDirection.ltr,
-        child: NibDissolve(
-          duration: Duration(milliseconds: 100),
-          direction: NibDissolveDirection.outward,
-          child: SizedBox(width: 100, height: 40),
+    'outward direction starts fully visible and animates over its duration',
+    (tester) async {
+      await tester.pumpWidget(
+        const Directionality(
+          textDirection: TextDirection.ltr,
+          child: NibDissolve(
+            duration: Duration(milliseconds: 100),
+            direction: NibDissolveDirection.outward,
+            child: SizedBox(width: 100, height: 40),
+          ),
         ),
-      ),
-    );
+      );
 
-    await tester.pump();
-    final initialOpacity =
-        tester.widget<Opacity>(find.byType(Opacity).first).opacity;
-    expect(initialOpacity, closeTo(1.0, 0.01));
+      await tester.pump();
+      final initialOpacity = tester
+          .widget<Opacity>(find.byType(Opacity).first)
+          .opacity;
+      expect(initialOpacity, closeTo(1.0, 0.01));
 
-    await tester.pump(const Duration(milliseconds: 100));
-    final finalOpacity =
-        tester.widget<Opacity>(find.byType(Opacity).first).opacity;
-    expect(finalOpacity, lessThan(initialOpacity));
-  });
+      await tester.pump(const Duration(milliseconds: 100));
+      final finalOpacity = tester
+          .widget<Opacity>(find.byType(Opacity).first)
+          .opacity;
+      expect(finalOpacity, lessThan(initialOpacity));
+    },
+  );
 
   testWidgets('calls onComplete once the dissolve finishes', (tester) async {
     var completed = false;
@@ -72,8 +77,9 @@ void main() {
     expect(completed, isTrue);
   });
 
-  testWidgets('disposes its Ticker cleanly with no leak failure',
-      (tester) async {
+  testWidgets('disposes its Ticker cleanly with no leak failure', (
+    tester,
+  ) async {
     await tester.pumpWidget(
       const Directionality(
         textDirection: TextDirection.ltr,

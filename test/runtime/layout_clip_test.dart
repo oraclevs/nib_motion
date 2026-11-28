@@ -3,9 +3,9 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:nib_motion/nib_motion.dart';
 
 Widget _wrap(Widget child) => Directionality(
-      textDirection: TextDirection.ltr,
-      child: Align(alignment: Alignment.topLeft, child: child),
-    );
+  textDirection: TextDirection.ltr,
+  child: Align(alignment: Alignment.topLeft, child: child),
+);
 
 RenderNibMotion _render(WidgetTester tester) {
   RenderNibMotion? found;
@@ -18,26 +18,31 @@ RenderNibMotion _render(WidgetTester tester) {
   return found!;
 }
 
-Widget _grower(double width,
-    {NibLayoutSizeMode mode = NibLayoutSizeMode.clip,
-    VoidCallback? onTap,
-    NibTransition? transition}) {
-  return _wrap(NibMotion(
-    layout: NibLayout.size,
-    layoutSizeMode: mode,
-    layoutTransition: transition,
-    child: GestureDetector(
-      behavior: HitTestBehavior.opaque,
-      onTap: onTap,
-      child: SizedBox(key: const ValueKey('box'), width: width, height: 50),
+Widget _grower(
+  double width, {
+  NibLayoutSizeMode mode = NibLayoutSizeMode.clip,
+  VoidCallback? onTap,
+  NibTransition? transition,
+}) {
+  return _wrap(
+    NibMotion(
+      layout: NibLayout.size,
+      layoutSizeMode: mode,
+      layoutTransition: transition,
+      child: GestureDetector(
+        behavior: HitTestBehavior.opaque,
+        onTap: onTap,
+        child: SizedBox(key: const ValueKey('box'), width: width, height: 50),
+      ),
     ),
-  ));
+  );
 }
 
 void main() {
   group('layoutSizeMode: clip', () {
-    testWidgets('grow: child keeps its size (no scale), clip reveals it',
-        (tester) async {
+    testWidgets('grow: child keeps its size (no scale), clip reveals it', (
+      tester,
+    ) async {
       await tester.pumpWidget(_grower(50));
       await tester.pumpAndSettle();
       await tester.pumpWidget(_grower(150));
@@ -48,8 +53,9 @@ void main() {
       final m = render.transform.storage;
       expect(m[0], closeTo(1.0, 1e-9));
       expect(m[5], closeTo(1.0, 1e-9));
-      final box =
-          tester.renderObject<RenderBox>(find.byKey(const ValueKey('box')));
+      final box = tester.renderObject<RenderBox>(
+        find.byKey(const ValueKey('box')),
+      );
       expect(box.size.width, 150, reason: 'laid out at its final size');
       final rect = render.layoutClipRect;
       expect(rect, isNotNull);
@@ -77,8 +83,9 @@ void main() {
       await tester.pumpAndSettle();
     });
 
-    testWidgets('hit testing follows the clip, not the final box',
-        (tester) async {
+    testWidgets('hit testing follows the clip, not the final box', (
+      tester,
+    ) async {
       var taps = 0;
       await tester.pumpWidget(_grower(50, onTap: () => taps++));
       await tester.pumpAndSettle();
@@ -108,8 +115,9 @@ void main() {
       expect(render.describeApproximatePaintClip(render.child!), isNull);
     });
 
-    testWidgets('shrinking never clips (only new content exists)',
-        (tester) async {
+    testWidgets('shrinking never clips (only new content exists)', (
+      tester,
+    ) async {
       await tester.pumpWidget(_grower(150));
       await tester.pumpAndSettle();
       await tester.pumpWidget(_grower(50));
@@ -121,40 +129,48 @@ void main() {
       expect(_render(tester).layoutClipRect, isNull);
     });
 
-    testWidgets('interrupting a clip animation continues from the painted clip',
-        (tester) async {
-      await tester.pumpWidget(_grower(50));
-      await tester.pumpAndSettle();
-      await tester.pumpWidget(_grower(150));
-      await tester.pump();
-      await tester.pump(const Duration(milliseconds: 60));
-      final before = _render(tester).layoutClipRect!.width;
-      await tester.pumpWidget(_grower(250));
-      await tester.pump();
-      expect(_render(tester).layoutClipRect!.width, closeTo(before, 1.5));
-      await tester.pumpAndSettle();
-    });
+    testWidgets(
+      'interrupting a clip animation continues from the painted clip',
+      (tester) async {
+        await tester.pumpWidget(_grower(50));
+        await tester.pumpAndSettle();
+        await tester.pumpWidget(_grower(150));
+        await tester.pump();
+        await tester.pump(const Duration(milliseconds: 60));
+        final before = _render(tester).layoutClipRect!.width;
+        await tester.pumpWidget(_grower(250));
+        await tester.pump();
+        expect(_render(tester).layoutClipRect!.width, closeTo(before, 1.5));
+        await tester.pumpAndSettle();
+      },
+    );
   });
 
   group('layoutTransition.delay', () {
-    testWidgets('the inverted state holds until the delay elapses',
-        (tester) async {
-      Widget host(double x) => _wrap(SizedBox(
-            width: 300,
-            height: 60,
-            child: Stack(children: [
+    testWidgets('the inverted state holds until the delay elapses', (
+      tester,
+    ) async {
+      Widget host(double x) => _wrap(
+        SizedBox(
+          width: 300,
+          height: 60,
+          child: Stack(
+            children: [
               Positioned(
                 left: x,
                 child: const NibMotion(
                   layout: NibLayout.position,
                   layoutTransition: NibTransition(
-                      duration: Duration(milliseconds: 100),
-                      delay: Duration(milliseconds: 500)),
+                    duration: Duration(milliseconds: 100),
+                    delay: Duration(milliseconds: 500),
+                  ),
                   child: SizedBox(key: ValueKey('b'), width: 20, height: 20),
                 ),
               ),
-            ]),
-          ));
+            ],
+          ),
+        ),
+      );
       await tester.pumpWidget(host(0));
       await tester.pumpAndSettle();
       await tester.pumpWidget(host(100));

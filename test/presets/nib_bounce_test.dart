@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:nib_motion/nib_motion.dart';
 
@@ -6,7 +6,9 @@ Widget _wrap(Widget child) {
   return NibMotionConfig(
     entranceWarmup: Duration.zero,
     child: Directionality(
-        textDirection: TextDirection.ltr, child: Center(child: child)),
+      textDirection: TextDirection.ltr,
+      child: Center(child: child),
+    ),
   );
 }
 

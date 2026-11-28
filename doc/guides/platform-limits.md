@@ -12,7 +12,7 @@ Separate source behavior, tested geometry, and device evidence.
 <!-- section: sdk -->
 ## Check the package constraints
 
-The published 0.3.5 pubspec declares Flutter 3.29 or newer and Dart 3.0 or newer. Hosted archives can carry different constraints. Resolve the exact archive or path package used by your app, and run analysis and tests under that SDK rather than inferring support from source inspection alone.
+The 0.4.0 candidate declares Flutter 3.50 or newer and Dart 3.13 or newer. Published archives can carry different constraints. Resolve the exact archive or path package used by your app, and run analysis and tests under that SDK rather than inferring support from source inspection alone.
 
 <!-- section: runtime-check -->
 ## Check your actual dependency and renderer

@@ -44,7 +44,7 @@ NibPinch(
 <!-- section: swipe -->
 ## Remove the model item after dismissal
 
-NibSwipeDismiss compares the released offset with dismissThreshold times the widget extent. The default threshold is 0.5. A short swipe springs home; a qualifying swipe animates offscreen and then calls onDismissed. Remove the item from your source list in that callback. DismissDirection.horizontal accepts either side; startToEnd and endToStart restrict horizontal direction, while vertical allows both vertical directions.
+NibSwipeDismiss compares the released offset with dismissThreshold times the widget extent. The default threshold is 0.5. A short swipe springs home; a qualifying swipe animates offscreen and then calls onDismissed. Remove the item from your source list in that callback. DismissDirection.horizontal accepts either side; startToEnd and endToStart restrict horizontal direction, while vertical allows both vertical directions. In 0.4.0, a horizontal dismiss can sit inside a vertical NibDraggable for a reorderable queue row.
 
 The optional background sits behind the child while swiping. It can explain the action, but the visible item also needs an accessible delete or archive control if dismissal has meaning. Test repeated input while the offscreen animation is pending so the same item cannot trigger a second destructive action.
 

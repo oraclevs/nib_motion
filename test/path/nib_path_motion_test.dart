@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:nib_motion/src/path/nib_path_motion.dart';
 import 'package:nib_motion/src/values/motion_value.dart';
@@ -39,24 +39,30 @@ void main() {
                 duration: duration,
                 curve: Curves.linear,
                 child: const SizedBox(
-                    width: 10, height: 10, key: ValueKey('child')),
+                  width: 10,
+                  height: 10,
+                  key: ValueKey('child'),
+                ),
               ),
             ),
           ),
         );
 
         await tester.pump();
-        final initialPosition =
-            tester.getTopLeft(find.byKey(const ValueKey('child')));
+        final initialPosition = tester.getTopLeft(
+          find.byKey(const ValueKey('child')),
+        );
 
         await tester.pump(const Duration(milliseconds: 500));
-        final midPosition =
-            tester.getTopLeft(find.byKey(const ValueKey('child')));
+        final midPosition = tester.getTopLeft(
+          find.byKey(const ValueKey('child')),
+        );
         expect(midPosition, isNot(equals(initialPosition)));
 
         await tester.pumpAndSettle();
-        final finalPosition =
-            tester.getTopLeft(find.byKey(const ValueKey('child')));
+        final finalPosition = tester.getTopLeft(
+          find.byKey(const ValueKey('child')),
+        );
         // End of a straight line from (0,0) to (100,0).
         expect(finalPosition.dx, closeTo(initialPosition.dx + 100, 1.0));
       },
@@ -74,8 +80,11 @@ void main() {
               duration: duration,
               curve: Curves.linear,
               repeat: true,
-              child:
-                  const SizedBox(width: 10, height: 10, key: ValueKey('child')),
+              child: const SizedBox(
+                width: 10,
+                height: 10,
+                key: ValueKey('child'),
+              ),
             ),
           ),
         ),
@@ -98,46 +107,47 @@ void main() {
       await tester.pumpAndSettle();
     });
 
-    testWidgets(
-      'external progress MotionValue overrides autonomous driving',
-      (tester) async {
-        final progress = MotionValue<double>(0.0);
-        await tester.pumpWidget(
-          Directionality(
-            textDirection: TextDirection.ltr,
-            child: Align(
-              alignment: Alignment.topLeft,
-              child: NibPathMotion(
-                path: _straightLine(),
-                progress: progress,
-                child: const SizedBox(
-                    width: 10, height: 10, key: ValueKey('child')),
+    testWidgets('external progress MotionValue overrides autonomous driving', (
+      tester,
+    ) async {
+      final progress = MotionValue<double>(0.0);
+      await tester.pumpWidget(
+        Directionality(
+          textDirection: TextDirection.ltr,
+          child: Align(
+            alignment: Alignment.topLeft,
+            child: NibPathMotion(
+              path: _straightLine(),
+              progress: progress,
+              child: const SizedBox(
+                width: 10,
+                height: 10,
+                key: ValueKey('child'),
               ),
             ),
           ),
-        );
+        ),
+      );
 
-        await tester.pump();
-        final atZero = tester.getTopLeft(find.byKey(const ValueKey('child')));
+      await tester.pump();
+      final atZero = tester.getTopLeft(find.byKey(const ValueKey('child')));
 
-        progress.value = 1.0;
-        await tester.pump();
-        final atOne = tester.getTopLeft(find.byKey(const ValueKey('child')));
-        expect(atOne.dx, closeTo(atZero.dx + 100, 1.0));
+      progress.value = 1.0;
+      await tester.pump();
+      final atOne = tester.getTopLeft(find.byKey(const ValueKey('child')));
+      expect(atOne.dx, closeTo(atZero.dx + 100, 1.0));
 
-        // No internal ticker should be fighting this: holding still after
-        // several frames keeps the externally-set value.
-        await tester.pump(const Duration(milliseconds: 200));
-        final stillAtOne =
-            tester.getTopLeft(find.byKey(const ValueKey('child')));
-        expect(stillAtOne, equals(atOne));
+      // No internal ticker should be fighting this: holding still after
+      // several frames keeps the externally-set value.
+      await tester.pump(const Duration(milliseconds: 200));
+      final stillAtOne = tester.getTopLeft(find.byKey(const ValueKey('child')));
+      expect(stillAtOne, equals(atOne));
 
-        progress.value = 0.5;
-        await tester.pump();
-        final atHalf = tester.getTopLeft(find.byKey(const ValueKey('child')));
-        expect(atHalf.dx, closeTo(atZero.dx + 50, 1.0));
-      },
-    );
+      progress.value = 0.5;
+      await tester.pump();
+      final atHalf = tester.getTopLeft(find.byKey(const ValueKey('child')));
+      expect(atHalf.dx, closeTo(atZero.dx + 50, 1.0));
+    });
 
     testWidgets('disposes cleanly with no Ticker leaks', (tester) async {
       await tester.pumpWidget(
@@ -174,8 +184,11 @@ void main() {
               duration: duration,
               curve: Curves.linear,
               controller: controller,
-              child:
-                  const SizedBox(width: 10, height: 10, key: ValueKey('child')),
+              child: const SizedBox(
+                width: 10,
+                height: 10,
+                key: ValueKey('child'),
+              ),
             ),
           ),
         ),
@@ -183,13 +196,15 @@ void main() {
 
       await tester.pump();
       await tester.pumpAndSettle();
-      final endPosition =
-          tester.getTopLeft(find.byKey(const ValueKey('child')));
+      final endPosition = tester.getTopLeft(
+        find.byKey(const ValueKey('child')),
+      );
 
       controller.restart();
       await tester.pump();
-      final restartedPosition =
-          tester.getTopLeft(find.byKey(const ValueKey('child')));
+      final restartedPosition = tester.getTopLeft(
+        find.byKey(const ValueKey('child')),
+      );
       expect(restartedPosition.dx, lessThan(endPosition.dx));
 
       await tester.pumpAndSettle();

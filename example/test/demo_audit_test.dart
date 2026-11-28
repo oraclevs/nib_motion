@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:nib_motion/nib_motion.dart';
@@ -44,8 +44,11 @@ Future<void> _leave(WidgetTester tester) async {
   await tester.pumpWidget(const SizedBox());
   await tester.pump(const Duration(seconds: 3));
   expect(tester.takeException(), isNull);
-  expect(tester.binding.transientCallbackCount, 0,
-      reason: 'No demo tickers remain after navigation away.');
+  expect(
+    tester.binding.transientCallbackCount,
+    0,
+    reason: 'No demo tickers remain after navigation away.',
+  );
 }
 
 void main() {
@@ -55,19 +58,22 @@ void main() {
 
   for (final size in const [Size(375, 812), Size(1440, 900)]) {
     for (final title in _originalTitles) {
-      testWidgets('$title opens and disposes at $size, with reduced motion',
-          (tester) async {
+      testWidgets('$title opens and disposes at $size, with reduced motion', (
+        tester,
+      ) async {
         await tester.binding.setSurfaceSize(size);
         addTearDown(() => tester.binding.setSurfaceSize(null));
         final entry = demoEntries.singleWhere((entry) => entry.title == title);
         for (final reduced in [false, true]) {
-          await tester.pumpWidget(MaterialApp(
-            home: NibMotionConfig(
-              reducedMotion: reduced,
-              entranceWarmup: Duration.zero,
-              child: entry.builder(),
+          await tester.pumpWidget(
+            MaterialApp(
+              home: NibMotionConfig(
+                reducedMotion: reduced,
+                entranceWarmup: Duration.zero,
+                child: entry.builder(),
+              ),
             ),
-          ));
+          );
           await _frames(tester);
           expect(tester.takeException(), isNull);
           await tester.sendKeyEvent(LogicalKeyboardKey.tab);
@@ -82,8 +88,9 @@ void main() {
   // Known runtime failure is preserved as an executable reproduction in
   // doc/maintainers/repros/gradient_reduced_motion.dart.
   for (final title in _originalTitles) {
-    testWidgets('$title survives rapid controls and leaving mid-animation',
-        (tester) async {
+    testWidgets('$title survives rapid controls and leaving mid-animation', (
+      tester,
+    ) async {
       await tester.binding.setSurfaceSize(const Size(375, 812));
       addTearDown(() => tester.binding.setSurfaceSize(null));
       final entry = demoEntries.singleWhere((entry) => entry.title == title);
@@ -91,11 +98,13 @@ void main() {
       await _frames(tester);
       for (var i = 0; i < 6; i++) {
         final controls = find
-            .byWidgetPredicate((widget) =>
-                widget is FilledButton ||
-                widget is ActionChip ||
-                widget is ChoiceChip ||
-                widget is Switch)
+            .byWidgetPredicate(
+              (widget) =>
+                  widget is FilledButton ||
+                  widget is ActionChip ||
+                  widget is ChoiceChip ||
+                  widget is Switch,
+            )
             .hitTestable();
         if (controls.evaluate().isNotEmpty) {
           await tester.tap(controls.first);
@@ -117,8 +126,9 @@ void main() {
     }, skip: title == 'Reduced motion');
   }
 
-  testWidgets('multi-axis colors fit a phone and expose accessible labels',
-      (tester) async {
+  testWidgets('multi-axis colors fit a phone and expose accessible labels', (
+    tester,
+  ) async {
     await tester.binding.setSurfaceSize(const Size(375, 812));
     addTearDown(() => tester.binding.setSurfaceSize(null));
     final semantics = tester.ensureSemantics();
@@ -135,8 +145,9 @@ void main() {
     semantics.dispose();
   });
 
-  testWidgets('presence row remains scrollable after repeated additions',
-      (tester) async {
+  testWidgets('presence row remains scrollable after repeated additions', (
+    tester,
+  ) async {
     await tester.binding.setSurfaceSize(const Size(375, 812));
     addTearDown(() => tester.binding.setSurfaceSize(null));
     await tester.pumpWidget(const MaterialApp(home: PresenceLayoutScreen()));
@@ -148,9 +159,11 @@ void main() {
     }
     await _frames(tester);
     expect(tester.takeException(), isNull);
-    final horizontal = find.byWidgetPredicate((widget) =>
-        widget is SingleChildScrollView &&
-        widget.scrollDirection == Axis.horizontal);
+    final horizontal = find.byWidgetPredicate(
+      (widget) =>
+          widget is SingleChildScrollView &&
+          widget.scrollDirection == Axis.horizontal,
+    );
     expect(horizontal, findsOneWidget);
     await tester.drag(horizontal, const Offset(-400, 0));
     await _frames(tester);
@@ -158,8 +171,9 @@ void main() {
     await _leave(tester);
   });
 
-  testWidgets('rapid simulation restarts keep one bounce chain',
-      (tester) async {
+  testWidgets('rapid simulation restarts keep one bounce chain', (
+    tester,
+  ) async {
     await tester.binding.setSurfaceSize(const Size(375, 812));
     addTearDown(() => tester.binding.setSurfaceSize(null));
     await tester.pumpWidget(const MaterialApp(home: SimulationScreen()));
@@ -167,20 +181,27 @@ void main() {
       await tester.tap(find.text('Drop'));
       await tester.pump(const Duration(milliseconds: 30));
     }
-    expect(find.text('bounces: 0'), findsOneWidget,
-        reason: 'Superseded runs must not count a new impact.');
+    expect(
+      find.text('bounces: 0'),
+      findsOneWidget,
+      reason: 'Superseded runs must not count a new impact.',
+    );
     for (var i = 0; i < 500; i++) {
       await tester.pump(const Duration(milliseconds: 16));
     }
     expect(find.text('bounces: 0'), findsNothing);
-    expect(tester.binding.transientCallbackCount, 0,
-        reason: 'The last drop eventually rests.');
+    expect(
+      tester.binding.transientCallbackCount,
+      0,
+      reason: 'The last drop eventually rests.',
+    );
     expect(tester.takeException(), isNull);
     await _leave(tester);
   });
 
-  testWidgets('page indicator survives repeated width and tab changes',
-      (tester) async {
+  testWidgets('page indicator survives repeated width and tab changes', (
+    tester,
+  ) async {
     await tester.binding.setSurfaceSize(const Size(375, 812));
     addTearDown(() => tester.binding.setSurfaceSize(null));
     await tester.pumpWidget(const MaterialApp(home: PagesScreen()));
@@ -195,44 +216,57 @@ void main() {
     await _leave(tester);
   });
 
-  testWidgets('imperative physics pads respect reduced motion on interaction',
-      (tester) async {
+  testWidgets('imperative physics pads respect reduced motion on interaction', (
+    tester,
+  ) async {
     for (final title in [
       'Interruption',
       'Multi-axis values',
       'Velocity + Offset adapter',
     ]) {
       final entry = demoEntries.singleWhere((entry) => entry.title == title);
-      await tester.pumpWidget(MaterialApp(
-        home: NibMotionConfig(reducedMotion: true, child: entry.builder()),
-      ));
+      await tester.pumpWidget(
+        MaterialApp(
+          home: NibMotionConfig(reducedMotion: true, child: entry.builder()),
+        ),
+      );
       await _frames(tester);
       final pad = title == 'Velocity + Offset adapter'
           ? find.ancestor(
               of: find.text('tap to move (Offset)'),
-              matching: find.byWidgetPredicate((widget) =>
-                  widget is GestureDetector && widget.onTapDown != null))
-          : find.byWidgetPredicate((widget) =>
-              widget is GestureDetector && widget.onTapDown != null);
+              matching: find.byWidgetPredicate(
+                (widget) =>
+                    widget is GestureDetector && widget.onTapDown != null,
+              ),
+            )
+          : find.byWidgetPredicate(
+              (widget) => widget is GestureDetector && widget.onTapDown != null,
+            );
       await tester.tapAt(tester.getTopLeft(pad.first) + const Offset(200, 40));
       await tester.pump();
-      expect(tester.binding.transientCallbackCount, 0,
-          reason: '$title must apply the target without starting a solver.');
+      expect(
+        tester.binding.transientCallbackCount,
+        0,
+        reason: '$title must apply the target without starting a solver.',
+      );
       expect(tester.takeException(), isNull);
       await _leave(tester);
     }
   });
 
-  testWidgets('reduced-motion control snaps its declarative example',
-      (tester) async {
+  testWidgets('reduced-motion control snaps its declarative example', (
+    tester,
+  ) async {
     await tester.pumpWidget(const MaterialApp(home: ReducedMotionScreen()));
     await _frames(tester);
     await tester.tap(find.text('Toggle state'));
     await tester.pump();
-    final motion = find.byWidgetPredicate((widget) =>
-        widget is NibMotion &&
-        widget.animate is NibAnim &&
-        (widget.animate! as NibAnim).x == 200);
+    final motion = find.byWidgetPredicate(
+      (widget) =>
+          widget is NibMotion &&
+          widget.animate is NibAnim &&
+          (widget.animate! as NibAnim).x == 200,
+    );
     expect(motion, findsOneWidget);
     final render = tester.renderObject<RenderNibMotion>(motion);
     expect(render.translateX.value, 200);

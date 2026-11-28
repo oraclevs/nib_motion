@@ -5,8 +5,9 @@ import 'package:nib_motion/nib_motion.dart';
 
 void main() {
   group('NibSimulationDriver final frame', () {
-    testWidgets('lands exactly on the simulation end, not past it',
-        (tester) async {
+    testWidgets('lands exactly on the simulation end, not past it', (
+      tester,
+    ) async {
       final y = MotionValue<double>(0);
       final d = NibSimulationDriver(vsync: const TestVSync(), value: y);
       d.run(fp.GravitySimulation(1000, 0, 200, 0));
@@ -14,14 +15,18 @@ void main() {
       for (var i = 0; i < 100; i++) {
         await tester.pump(const Duration(milliseconds: 16));
       }
-      expect(y.value, closeTo(200, 0.5),
-          reason: 'clamped to the crossing point, not one frame past');
+      expect(
+        y.value,
+        closeTo(200, 0.5),
+        reason: 'clamped to the crossing point, not one frame past',
+      );
       expect(y.velocity, 0);
       d.dispose();
     });
 
-    testWidgets('a simulation that is done at t=0 writes its start',
-        (tester) async {
+    testWidgets('a simulation that is done at t=0 writes its start', (
+      tester,
+    ) async {
       final y = MotionValue<double>(5);
       final d = NibSimulationDriver(vsync: const TestVSync(), value: y);
       var done = false;
@@ -35,27 +40,32 @@ void main() {
   });
 
   group('NibValueBuilder', () {
-    testWidgets('child passthrough: the static subtree is not rebuilt',
-        (tester) async {
+    testWidgets('child passthrough: the static subtree is not rebuilt', (
+      tester,
+    ) async {
       var childBuilds = 0;
       var builderCalls = 0;
       // One instance, as app code would hold it (e.g. a const or a field).
-      final child = Builder(builder: (_) {
-        childBuilds++;
-        return const SizedBox(width: 10, height: 10);
-      });
+      final child = Builder(
+        builder: (_) {
+          childBuilds++;
+          return const SizedBox(width: 10, height: 10);
+        },
+      );
       Widget host(double target) => Directionality(
-            textDirection: TextDirection.ltr,
-            child: NibValueBuilder<double>.withChild(
-              target: target,
+        textDirection: TextDirection.ltr,
+        child: NibValueBuilder<double>.withChild(
+          target: target,
+          child: child,
+          childBuilder: (context, value, child) {
+            builderCalls++;
+            return Padding(
+              padding: EdgeInsets.only(left: value),
               child: child,
-              childBuilder: (context, value, child) {
-                builderCalls++;
-                return Padding(
-                    padding: EdgeInsets.only(left: value), child: child);
-              },
-            ),
-          );
+            );
+          },
+        ),
+      );
       await tester.pumpWidget(host(0));
       await tester.pumpWidget(host(100));
       for (var i = 0; i < 20; i++) {
@@ -66,21 +76,24 @@ void main() {
       await tester.pumpAndSettle();
     });
 
-    testWidgets('tween transition animates linearly over its duration',
-        (tester) async {
+    testWidgets('tween transition animates linearly over its duration', (
+      tester,
+    ) async {
       final seen = <double>[];
       Widget host(double target) => Directionality(
-            textDirection: TextDirection.ltr,
-            child: NibValueBuilder<double>(
-              target: target,
-              transition: const NibTransition(
-                  duration: Duration(milliseconds: 1000), curve: Curves.linear),
-              builder: (context, v) {
-                seen.add(v);
-                return const SizedBox();
-              },
-            ),
-          );
+        textDirection: TextDirection.ltr,
+        child: NibValueBuilder<double>(
+          target: target,
+          transition: const NibTransition(
+            duration: Duration(milliseconds: 1000),
+            curve: Curves.linear,
+          ),
+          builder: (context, v) {
+            seen.add(v);
+            return const SizedBox();
+          },
+        ),
+      );
       await tester.pumpWidget(host(0));
       await tester.pumpWidget(host(100));
       await tester.pump();
@@ -92,21 +105,24 @@ void main() {
       expect(seen.every((v) => v <= 100 + 1e-9), isTrue);
     });
 
-    testWidgets('tween works for Color and retargets from the current value',
-        (tester) async {
+    testWidgets('tween works for Color and retargets from the current value', (
+      tester,
+    ) async {
       Color? last;
       Widget host(Color target) => Directionality(
-            textDirection: TextDirection.ltr,
-            child: NibValueBuilder<Color>(
-              target: target,
-              transition: const NibTransition(
-                  duration: Duration(milliseconds: 1000), curve: Curves.linear),
-              builder: (context, v) {
-                last = v;
-                return const SizedBox();
-              },
-            ),
-          );
+        textDirection: TextDirection.ltr,
+        child: NibValueBuilder<Color>(
+          target: target,
+          transition: const NibTransition(
+            duration: Duration(milliseconds: 1000),
+            curve: Curves.linear,
+          ),
+          builder: (context, v) {
+            last = v;
+            return const SizedBox();
+          },
+        ),
+      );
       await tester.pumpWidget(host(const Color(0xFF000000)));
       await tester.pumpWidget(host(const Color(0xFFFFFFFF)));
       await tester.pump();
@@ -116,36 +132,44 @@ void main() {
       await tester.pumpWidget(host(const Color(0xFF000000)));
       await tester.pump();
       await tester.pump(const Duration(milliseconds: 1));
-      expect((last!.r * 255).round(), closeTo((mid.r * 255).round(), 4),
-          reason: 'retarget starts from the painted colour, no jump');
+      expect(
+        (last!.r * 255).round(),
+        closeTo((mid.r * 255).round(), 4),
+        reason: 'retarget starts from the painted colour, no jump',
+      );
       await tester.pumpAndSettle();
     });
 
-    testWidgets('a spring transition still works through `transition:`',
-        (tester) async {
+    testWidgets('a spring transition still works through `transition:`', (
+      tester,
+    ) async {
       double? last;
-      await tester.pumpWidget(Directionality(
-        textDirection: TextDirection.ltr,
-        child: NibValueBuilder<double>(
-          target: 0,
-          transition: NibTransition.springSnappy,
-          builder: (context, v) {
-            last = v;
-            return const SizedBox();
-          },
+      await tester.pumpWidget(
+        Directionality(
+          textDirection: TextDirection.ltr,
+          child: NibValueBuilder<double>(
+            target: 0,
+            transition: NibTransition.springSnappy,
+            builder: (context, v) {
+              last = v;
+              return const SizedBox();
+            },
+          ),
         ),
-      ));
-      await tester.pumpWidget(Directionality(
-        textDirection: TextDirection.ltr,
-        child: NibValueBuilder<double>(
-          target: 50,
-          transition: NibTransition.springSnappy,
-          builder: (context, v) {
-            last = v;
-            return const SizedBox();
-          },
+      );
+      await tester.pumpWidget(
+        Directionality(
+          textDirection: TextDirection.ltr,
+          child: NibValueBuilder<double>(
+            target: 50,
+            transition: NibTransition.springSnappy,
+            builder: (context, v) {
+              last = v;
+              return const SizedBox();
+            },
+          ),
         ),
-      ));
+      );
       await tester.pumpAndSettle();
       expect(last, 50);
     });
@@ -171,8 +195,12 @@ void main() {
     });
 
     test('a critically damped spring never rises above the target line', () {
-      final curve = NibSpringCurve(NibSpringDescription.fromDuration(
-          duration: const Duration(milliseconds: 400), bounce: 0));
+      final curve = NibSpringCurve(
+        NibSpringDescription.fromDuration(
+          duration: const Duration(milliseconds: 400),
+          bounce: 0,
+        ),
+      );
       final plot = nibSpringPlotPoints(curve, const Size(100, 100));
       for (final p in plot.points) {
         expect(p.dy, greaterThanOrEqualTo(plot.targetY - 1e-6));

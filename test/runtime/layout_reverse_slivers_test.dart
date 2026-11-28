@@ -9,10 +9,10 @@ Widget _wrap(Widget child, {TextDirection dir = TextDirection.ltr}) =>
     );
 
 Widget _item(String id, {double h = 50, double w = 100}) => NibMotion(
-      key: ValueKey('m-$id'),
-      layout: NibLayout.position,
-      child: SizedBox(key: ValueKey(id), width: w, height: h),
-    );
+  key: ValueKey('m-$id'),
+  layout: NibLayout.position,
+  child: SizedBox(key: ValueKey(id), width: w, height: h),
+);
 
 Offset _painted(WidgetTester tester, String id) => tester
     .renderObject<RenderBox>(find.byKey(ValueKey(id)))
@@ -31,21 +31,21 @@ List<RenderNibMotion> _allMotions(WidgetTester tester) {
 
 void main() {
   group('reversed ListView', () {
-    Widget list(List<String> ids, {ScrollController? controller}) =>
-        _wrap(SizedBox(
-          width: 100,
-          height: 300,
-          child: NibLayoutScope(
-            child: ListView(
-              reverse: true,
-              controller: controller,
-              children: [for (final id in ids) _item(id)],
-            ),
+    Widget list(List<String> ids, {ScrollController? controller}) => _wrap(
+      SizedBox(
+        width: 100,
+        height: 300,
+        child: NibLayoutScope(
+          child: ListView(
+            reverse: true,
+            controller: controller,
+            children: [for (final id in ids) _item(id)],
           ),
-        ));
+        ),
+      ),
+    );
 
-    testWidgets(
-        'inserting at the leading edge FLIPs the items above it '
+    testWidgets('inserting at the leading edge FLIPs the items above it '
         'in the right direction', (tester) async {
       await tester.pumpWidget(list(['a', 'b']));
       await tester.pumpAndSettle();
@@ -70,12 +70,14 @@ void main() {
       expect(_painted(tester, 'new').dy, closeTo(250, 0.1));
     });
 
-    testWidgets('scrolling a reversed list is not layout movement',
-        (tester) async {
+    testWidgets('scrolling a reversed list is not layout movement', (
+      tester,
+    ) async {
       final controller = ScrollController();
       addTearDown(controller.dispose);
       await tester.pumpWidget(
-          list([for (var i = 0; i < 20; i++) 'i$i'], controller: controller));
+        list([for (var i = 0; i < 20; i++) 'i$i'], controller: controller),
+      );
       await tester.pumpAndSettle();
       controller.jumpTo(120);
       await tester.pump();
@@ -87,20 +89,23 @@ void main() {
   });
 
   group('reversed horizontal list', () {
-    Widget list(List<String> ids) => _wrap(SizedBox(
-          width: 300,
-          height: 100,
-          child: NibLayoutScope(
-            child: ListView(
-              scrollDirection: Axis.horizontal,
-              reverse: true,
-              children: [for (final id in ids) _item(id, w: 50, h: 100)],
-            ),
+    Widget list(List<String> ids) => _wrap(
+      SizedBox(
+        width: 300,
+        height: 100,
+        child: NibLayoutScope(
+          child: ListView(
+            scrollDirection: Axis.horizontal,
+            reverse: true,
+            children: [for (final id in ids) _item(id, w: 50, h: 100)],
           ),
-        ));
+        ),
+      ),
+    );
 
-    testWidgets('inserting at the leading (right) edge FLIPs leftwards',
-        (tester) async {
+    testWidgets('inserting at the leading (right) edge FLIPs leftwards', (
+      tester,
+    ) async {
       await tester.pumpWidget(list(['a']));
       await tester.pumpAndSettle();
       expect(_painted(tester, 'a').dx, 250);
@@ -116,18 +121,18 @@ void main() {
 
   group('RTL grid (reversed cross axis)', () {
     Widget grid(List<String> ids) => _wrap(
-          SizedBox(
-            width: 200,
-            height: 300,
-            child: NibLayoutScope(
-              child: GridView.count(
-                crossAxisCount: 2,
-                children: [for (final id in ids) _item(id, w: 100, h: 100)],
-              ),
-            ),
+      SizedBox(
+        width: 200,
+        height: 300,
+        child: NibLayoutScope(
+          child: GridView.count(
+            crossAxisCount: 2,
+            children: [for (final id in ids) _item(id, w: 100, h: 100)],
           ),
-          dir: TextDirection.rtl,
-        );
+        ),
+      ),
+      dir: TextDirection.rtl,
+    );
 
     testWidgets('a reorder FLIPs along the visible direction', (tester) async {
       await tester.pumpWidget(grid(['a', 'b']));
@@ -139,8 +144,11 @@ void main() {
       await tester.pump();
       await tester.pump(const Duration(milliseconds: 16));
       await tester.pump(const Duration(milliseconds: 50));
-      expect(_painted(tester, 'a').dx, inExclusiveRange(1.0, 99.0),
-          reason: 'a travels from the right slot to the left one');
+      expect(
+        _painted(tester, 'a').dx,
+        inExclusiveRange(1.0, 99.0),
+        reason: 'a travels from the right slot to the left one',
+      );
       await tester.pumpAndSettle();
       expect(_painted(tester, 'a').dx, closeTo(0, 0.1));
       expect(_painted(tester, 'b').dx, closeTo(100, 0.1));
@@ -150,37 +158,43 @@ void main() {
   group('center-keyed CustomScrollView (reverse-growth sliver)', () {
     final center = GlobalKey();
 
-    Widget scroll(List<String> before, List<String> after,
-            ScrollController controller) =>
-        _wrap(SizedBox(
-          width: 100,
-          height: 300,
-          child: NibLayoutScope(
-            child: CustomScrollView(
-              controller: controller,
-              center: center,
-              slivers: [
-                SliverList(
-                  delegate: SliverChildListDelegate(
-                      [for (final id in before) _item(id)]),
-                ),
-                SliverList(
-                  key: center,
-                  delegate: SliverChildListDelegate(
-                      [for (final id in after) _item(id)]),
-                ),
-              ],
-            ),
+    Widget scroll(
+      List<String> before,
+      List<String> after,
+      ScrollController controller,
+    ) => _wrap(
+      SizedBox(
+        width: 100,
+        height: 300,
+        child: NibLayoutScope(
+          child: CustomScrollView(
+            controller: controller,
+            center: center,
+            slivers: [
+              SliverList(
+                delegate: SliverChildListDelegate([
+                  for (final id in before) _item(id),
+                ]),
+              ),
+              SliverList(
+                key: center,
+                delegate: SliverChildListDelegate([
+                  for (final id in after) _item(id),
+                ]),
+              ),
+            ],
           ),
-        ));
+        ),
+      ),
+    );
 
-    testWidgets(
-        'inserting next to the centre FLIPs only the sliver that '
+    testWidgets('inserting next to the centre FLIPs only the sliver that '
         'moved', (tester) async {
       final controller = ScrollController(initialScrollOffset: -150);
       addTearDown(controller.dispose);
       await tester.pumpWidget(
-          scroll(['p1', 'p2', 'p3', 'p4', 'p5'], ['c1', 'c2'], controller));
+        scroll(['p1', 'p2', 'p3', 'p4', 'p5'], ['c1', 'c2'], controller),
+      );
       await tester.pumpAndSettle();
       // Centre line at y=150: `before` children stack upwards from it.
       expect(_painted(tester, 'c1').dy, 150);
@@ -188,8 +202,9 @@ void main() {
       expect(_painted(tester, 'p2').dy, 50);
       expect(_painted(tester, 'p3').dy, 0);
 
-      await tester
-          .pumpWidget(scroll(['pNew', 'p1', 'p2'], ['c1', 'c2'], controller));
+      await tester.pumpWidget(
+        scroll(['pNew', 'p1', 'p2'], ['c1', 'c2'], controller),
+      );
       await tester.pump();
       await tester.pump(const Duration(milliseconds: 16));
       await tester.pump(const Duration(milliseconds: 50));
@@ -205,12 +220,18 @@ void main() {
       expect(_painted(tester, 'pNew').dy, closeTo(100, 0.1));
     });
 
-    testWidgets('scrolling across the centre is not layout movement',
-        (tester) async {
+    testWidgets('scrolling across the centre is not layout movement', (
+      tester,
+    ) async {
       final controller = ScrollController(initialScrollOffset: -150);
       addTearDown(controller.dispose);
-      await tester.pumpWidget(scroll([for (var i = 0; i < 6; i++) 'p$i'],
-          [for (var i = 0; i < 6; i++) 'c$i'], controller));
+      await tester.pumpWidget(
+        scroll(
+          [for (var i = 0; i < 6; i++) 'p$i'],
+          [for (var i = 0; i < 6; i++) 'c$i'],
+          controller,
+        ),
+      );
       await tester.pumpAndSettle();
       for (final offset in [60.0, -100.0, 120.0, -20.0]) {
         controller.jumpTo(offset);

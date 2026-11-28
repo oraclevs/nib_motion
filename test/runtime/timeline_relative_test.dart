@@ -1,25 +1,30 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:nib_motion/nib_motion.dart';
 
 const _ms100 = NibTransition(duration: Duration(milliseconds: 100));
 
-NibTimelineEntry _abs(NibMotionController c, int atMs,
-        {String? label, NibTransition? t = _ms100, NibAnim? from}) =>
-    NibTimelineEntry(
-        controller: c,
-        target: const NibAnim(opacity: 1),
-        at: Duration(milliseconds: atMs),
-        transition: t,
-        label: label,
-        from: from);
+NibTimelineEntry _abs(
+  NibMotionController c,
+  int atMs, {
+  String? label,
+  NibTransition? t = _ms100,
+  NibAnim? from,
+}) => NibTimelineEntry(
+  controller: c,
+  target: const NibAnim(opacity: 1),
+  at: Duration(milliseconds: atMs),
+  transition: t,
+  label: label,
+  from: from,
+);
 
 Widget _box(NibMotionController c, Key key) => NibMotion(
-      key: key,
-      initial: const NibAnim(opacity: 0),
-      controller: c,
-      child: const SizedBox(width: 10, height: 10),
-    );
+  key: key,
+  initial: const NibAnim(opacity: 0),
+  controller: c,
+  child: const SizedBox(width: 10, height: 10),
+);
 
 double _opacity(WidgetTester tester, Key key) {
   RenderNibMotion? found;
@@ -45,24 +50,27 @@ void main() {
       final t = NibTimeline([
         _abs(c, 0, label: 'a'),
         NibTimelineEntry.after(
-            controller: c,
-            target: const NibAnim(opacity: 1),
-            transition: _ms100,
-            offset: const Duration(milliseconds: 50),
-            label: 'b'),
+          controller: c,
+          target: const NibAnim(opacity: 1),
+          transition: _ms100,
+          offset: const Duration(milliseconds: 50),
+          label: 'b',
+        ),
         NibTimelineEntry.withStart(
-            controller: c,
-            target: const NibAnim(opacity: 1),
-            reference: 'a',
-            offset: const Duration(milliseconds: 20),
-            transition: _ms100,
-            label: 'c'),
+          controller: c,
+          target: const NibAnim(opacity: 1),
+          reference: 'a',
+          offset: const Duration(milliseconds: 20),
+          transition: _ms100,
+          label: 'c',
+        ),
         NibTimelineEntry.after(
-            controller: c,
-            target: const NibAnim(opacity: 1),
-            reference: 'b',
-            transition: _ms100,
-            label: 'd'),
+          controller: c,
+          target: const NibAnim(opacity: 1),
+          reference: 'b',
+          transition: _ms100,
+          label: 'd',
+        ),
       ]);
       final at = {for (final e in t.entries) e.label!: e.at.inMilliseconds};
       expect(at['a'], 0);
@@ -75,15 +83,20 @@ void main() {
 
     test('after with no reference and delay counts the previous delay', () {
       final t = NibTimeline([
-        _abs(c, 100,
-            t: const NibTransition(
-                duration: Duration(milliseconds: 200),
-                delay: Duration(milliseconds: 50))),
+        _abs(
+          c,
+          100,
+          t: const NibTransition(
+            duration: Duration(milliseconds: 200),
+            delay: Duration(milliseconds: 50),
+          ),
+        ),
         NibTimelineEntry.after(
-            controller: c,
-            target: const NibAnim(opacity: 1),
-            label: 'next',
-            transition: _ms100),
+          controller: c,
+          target: const NibAnim(opacity: 1),
+          label: 'next',
+          transition: _ms100,
+        ),
       ]);
       expect(t.entries.last.at, const Duration(milliseconds: 350));
       t.dispose();
@@ -93,15 +106,17 @@ void main() {
       final t = NibTimeline([
         _abs(c, 0),
         NibTimelineEntry.after(
-            controller: c,
-            target: const NibAnim(opacity: 1),
-            offset: const Duration(milliseconds: -30),
-            transition: _ms100),
+          controller: c,
+          target: const NibAnim(opacity: 1),
+          offset: const Duration(milliseconds: -30),
+          transition: _ms100,
+        ),
         NibTimelineEntry.after(
-            controller: c,
-            target: const NibAnim(opacity: 1),
-            offset: const Duration(seconds: -5),
-            transition: _ms100),
+          controller: c,
+          target: const NibAnim(opacity: 1),
+          offset: const Duration(seconds: -5),
+          transition: _ms100,
+        ),
       ]);
       expect(t.entries.map((e) => e.at.inMilliseconds), [0, 0, 70]);
       t.dispose();
@@ -109,48 +124,60 @@ void main() {
 
     test('spring entries use the spring settle time', () {
       final e = NibTimelineEntry(
-          controller: c,
-          target: const NibAnim(opacity: 1),
-          at: Duration.zero,
-          transition: NibTransition.springGentle);
+        controller: c,
+        target: const NibAnim(opacity: 1),
+        at: Duration.zero,
+        transition: NibTransition.springGentle,
+      );
       final d = NibTimeline.entryDuration(e);
       expect(d, greaterThan(const Duration(milliseconds: 300)));
       expect(d, lessThan(const Duration(seconds: 5)));
-      final stiff = NibTimeline.entryDuration(NibTimelineEntry(
+      final stiff = NibTimeline.entryDuration(
+        NibTimelineEntry(
           controller: c,
           target: const NibAnim(opacity: 1),
           at: Duration.zero,
-          transition: NibTransition.springSnappy));
+          transition: NibTransition.springSnappy,
+        ),
+      );
       expect(stiff, lessThan(d));
     });
 
     test('errors: unknown, later, duplicate label; after with no previous', () {
       expect(
-          () => NibTimeline([
-                NibTimelineEntry.after(
-                    controller: c,
-                    target: const NibAnim(opacity: 1),
-                    reference: 'nope')
-              ]),
-          throwsArgumentError);
+        () => NibTimeline([
+          NibTimelineEntry.after(
+            controller: c,
+            target: const NibAnim(opacity: 1),
+            reference: 'nope',
+          ),
+        ]),
+        throwsArgumentError,
+      );
       expect(
-          () => NibTimeline([
-                NibTimelineEntry.withStart(
-                    controller: c,
-                    target: const NibAnim(opacity: 1),
-                    reference: 'later'),
-                _abs(c, 0, label: 'later'),
-              ]),
-          throwsArgumentError);
+        () => NibTimeline([
+          NibTimelineEntry.withStart(
+            controller: c,
+            target: const NibAnim(opacity: 1),
+            reference: 'later',
+          ),
+          _abs(c, 0, label: 'later'),
+        ]),
+        throwsArgumentError,
+      );
       expect(
-          () => NibTimeline([_abs(c, 0, label: 'x'), _abs(c, 5, label: 'x')]),
-          throwsArgumentError);
+        () => NibTimeline([_abs(c, 0, label: 'x'), _abs(c, 5, label: 'x')]),
+        throwsArgumentError,
+      );
       expect(
-          () => NibTimeline([
-                NibTimelineEntry.after(
-                    controller: c, target: const NibAnim(opacity: 1))
-              ]),
-          throwsArgumentError);
+        () => NibTimeline([
+          NibTimelineEntry.after(
+            controller: c,
+            target: const NibAnim(opacity: 1),
+          ),
+        ]),
+        throwsArgumentError,
+      );
     });
 
     test('absolute-only timelines keep their entry objects (compat)', () {
@@ -164,24 +191,28 @@ void main() {
   });
 
   group('play with relative entries', () {
-    testWidgets('an .after entry fires when the previous one has finished',
-        (tester) async {
+    testWidgets('an .after entry fires when the previous one has finished', (
+      tester,
+    ) async {
       final ca = NibMotionController();
       final cb = NibMotionController();
       addTearDown(ca.dispose);
       addTearDown(cb.dispose);
       const ka = ValueKey('a');
       const kb = ValueKey('b');
-      await tester.pumpWidget(Directionality(
-        textDirection: TextDirection.ltr,
-        child: Column(children: [_box(ca, ka), _box(cb, kb)]),
-      ));
+      await tester.pumpWidget(
+        Directionality(
+          textDirection: TextDirection.ltr,
+          child: Column(children: [_box(ca, ka), _box(cb, kb)]),
+        ),
+      );
       final t = NibTimeline([
         _abs(ca, 0),
         NibTimelineEntry.after(
-            controller: cb,
-            target: const NibAnim(opacity: 1),
-            transition: _ms100),
+          controller: cb,
+          target: const NibAnim(opacity: 1),
+          transition: _ms100,
+        ),
       ]);
       t.play();
       await tester.pump(const Duration(milliseconds: 50));
@@ -195,16 +226,18 @@ void main() {
       t.dispose();
     });
 
-    testWidgets('play() future still never completes after stop()',
-        (tester) async {
+    testWidgets('play() future still never completes after stop()', (
+      tester,
+    ) async {
       final c = NibMotionController();
       addTearDown(c.dispose);
-      await tester.pumpWidget(Directionality(
+      await tester.pumpWidget(
+        Directionality(
           textDirection: TextDirection.ltr,
-          child: _box(c, const ValueKey('x'))));
-      final t = NibTimeline([
-        _abs(c, 500),
-      ]);
+          child: _box(c, const ValueKey('x')),
+        ),
+      );
+      final t = NibTimeline([_abs(c, 500)]);
       var done = false;
       t.play().then((_) => done = true);
       await tester.pump(const Duration(milliseconds: 100));
@@ -221,12 +254,18 @@ void main() {
       addTearDown(c.dispose);
       const k = ValueKey('k');
       await tester.pumpWidget(
-          Directionality(textDirection: TextDirection.ltr, child: _box(c, k)));
+        Directionality(textDirection: TextDirection.ltr, child: _box(c, k)),
+      );
       final t = NibTimeline([
-        _abs(c, 100,
-            from: const NibAnim(opacity: 0),
-            t: const NibTransition(
-                duration: Duration(milliseconds: 200), curve: Curves.linear)),
+        _abs(
+          c,
+          100,
+          from: const NibAnim(opacity: 0),
+          t: const NibTransition(
+            duration: Duration(milliseconds: 200),
+            curve: Curves.linear,
+          ),
+        ),
       ]);
       expect(t.duration, const Duration(milliseconds: 300));
 
@@ -242,19 +281,24 @@ void main() {
       t.dispose();
     });
 
-    testWidgets('entries without `from` derive it from the widget initial',
-        (tester) async {
+    testWidgets('entries without `from` derive it from the widget initial', (
+      tester,
+    ) async {
       final c = NibMotionController();
       addTearDown(c.dispose);
       const k = ValueKey('k');
       await tester.pumpWidget(
-          Directionality(textDirection: TextDirection.ltr, child: _box(c, k)));
+        Directionality(textDirection: TextDirection.ltr, child: _box(c, k)),
+      );
       final t = NibTimeline([_abs(c, 0)]);
       t.seek(0);
       expect(_opacity(tester, k), 0);
       t.seek(0.5);
-      expect(_opacity(tester, k), closeTo(0.5, 0.01),
-          reason: 'interpolates from the widget\'s initial opacity 0');
+      expect(
+        _opacity(tester, k),
+        closeTo(0.5, 0.01),
+        reason: 'interpolates from the widget\'s initial opacity 0',
+      );
       t.seek(1);
       expect(_opacity(tester, k), 1);
       t.dispose();
@@ -265,7 +309,8 @@ void main() {
       addTearDown(c.dispose);
       const k = ValueKey('k');
       await tester.pumpWidget(
-          Directionality(textDirection: TextDirection.ltr, child: _box(c, k)));
+        Directionality(textDirection: TextDirection.ltr, child: _box(c, k)),
+      );
       final t = NibTimeline([_abs(c, 500)]);
       t.play();
       t.seek(-3);
@@ -282,46 +327,65 @@ void main() {
       addTearDown(c.dispose);
       const k = ValueKey('k');
       await tester.pumpWidget(
-          Directionality(textDirection: TextDirection.ltr, child: _box(c, k)));
+        Directionality(textDirection: TextDirection.ltr, child: _box(c, k)),
+      );
       final t = NibTimeline([
-        _abs(c, 0,
-            from: const NibAnim(opacity: 0), t: NibTransition.springSnappy)
+        _abs(
+          c,
+          0,
+          from: const NibAnim(opacity: 0),
+          t: NibTransition.springSnappy,
+        ),
       ]);
       t.seek(0.3);
       final early = _opacity(tester, k);
       t.seek(0.9);
       final late = _opacity(tester, k);
       expect(early, greaterThan(0.3), reason: 'spring is well under way');
-      expect(early, isNot(closeTo(late, 0.005)),
-          reason: 'shaped by the spring curve, not a step');
+      expect(
+        early,
+        isNot(closeTo(late, 0.005)),
+        reason: 'shaped by the spring curve, not a step',
+      );
       expect(late, closeTo(1, 0.02), reason: 'settled by 90% of duration');
       t.dispose();
     });
 
-    testWidgets('NibTimelineScrubber drives seek and mirrors progress',
-        (tester) async {
+    testWidgets('NibTimelineScrubber drives seek and mirrors progress', (
+      tester,
+    ) async {
       final c = NibMotionController();
       addTearDown(c.dispose);
       const k = ValueKey('k');
       final t = NibTimeline([
-        _abs(c, 0,
-            from: const NibAnim(opacity: 0),
-            t: const NibTransition(
-                duration: Duration(milliseconds: 200), curve: Curves.linear)),
-      ]);
-      await tester.pumpWidget(Directionality(
-        textDirection: TextDirection.ltr,
-        child: SizedBox(
-          width: 400,
-          child: Column(children: [
-            _box(c, k),
-            NibTimelineScrubber(timeline: t),
-          ]),
+        _abs(
+          c,
+          0,
+          from: const NibAnim(opacity: 0),
+          t: const NibTransition(
+            duration: Duration(milliseconds: 200),
+            curve: Curves.linear,
+          ),
         ),
-      ));
+      ]);
+      await tester.pumpWidget(
+        Directionality(
+          textDirection: TextDirection.ltr,
+          child: SizedBox(
+            width: 400,
+            child: Column(
+              children: [
+                _box(c, k),
+                NibTimelineScrubber(timeline: t),
+              ],
+            ),
+          ),
+        ),
+      );
       expect(find.text('0 / 200 ms'), findsOneWidget);
-      await tester
-          .tap(find.byKey(const ValueKey('nib_timeline_scrubber_track')));
+      await tester.tap(
+        find.byKey(const ValueKey('nib_timeline_scrubber_track')),
+      );
       await tester.pump();
       expect(t.progress.value, closeTo(0.5, 0.05));
       expect(_opacity(tester, k), closeTo(0.5, 0.06));

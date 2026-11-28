@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart' show Scaffold;
+import 'package:material_ui/material_ui.dart' show Scaffold;
 import 'package:flutter/widgets.dart';
 
 import 'nib_nav_bar.dart';
@@ -45,9 +45,9 @@ class NibScaffold extends StatefulWidget {
     this.useMaterialScaffold = false,
     this.resizeToAvoidBottomInset = false,
   }) : assert(
-          screens.length == navItems.length,
-          'NibScaffold: screens and navItems must have the same length.',
-        );
+         screens.length == navItems.length,
+         'NibScaffold: screens and navItems must have the same length.',
+       );
 
   /// The screens managed by the underlying [NibScreenStack], one per
   /// [navItems] entry.

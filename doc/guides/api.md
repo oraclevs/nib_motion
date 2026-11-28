@@ -52,11 +52,11 @@ For path drawing and path following, choose NibDrawPath or NibPathMotion and the
 
 The API browser lists declarations exported by the public package barrel, with their source documentation and member signatures. Search for a type after you know the behavior you want, then read its constructor defaults and callbacks in context. A signature tells you that a parameter exists; it cannot explain how layout space, cancellation, or accessibility behave. This guide links those decisions to the deeper topic pages.
 
-As a practice task, build the small fade above, then replace the tween with NibTransition.springGentle and compare interruption while toggling the parent state. Next inspect NibMotionController in the API browser and decide whether the use case actually needs start() or if a changing animate value is simpler. Run the snippet against the exact dependency graph in your pubspec.lock; the website examples were checked against 0.3.5.
+As a practice task, build the small fade above, then replace the tween with NibTransition.springGentle and compare interruption while toggling the parent state. Next inspect NibMotionController in the API browser and decide whether the use case actually needs start() or if a changing animate value is simpler. Run the snippet against the exact dependency graph in your pubspec.lock; the 0.4.0 candidate requires Flutter 3.50.
 
 <!-- section: boundaries -->
 ## Check ownership and version
 
 The widget owns its internal animation values. The caller owns a controller, a MotionValue passed through NibMotionValues, and a directly created ScrollMotionBridge. Read the guide for that family before wiring disposal.
 
-These Motion guides were checked against published 0.3.5. Version 0.3.6 is also published. Check pubspec.lock when comparing an example or API reference.
+These Motion guides accompany the 0.4.0 release candidate. The latest published version is 0.3.7. Check pubspec.lock when comparing an example or API reference.

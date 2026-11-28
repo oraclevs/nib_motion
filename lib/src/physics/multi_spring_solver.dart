@@ -25,9 +25,9 @@ class MultiSpringSolver<T> {
     required this.converter,
     required this.spring,
     this.onComplete,
-  })  : _vsync = vsync,
-        _value = value,
-        _velocities = List<double>.filled(converter.channels, 0.0);
+  }) : _vsync = vsync,
+       _value = value,
+       _velocities = List<double>.filled(converter.channels, 0.0);
 
   final TickerProvider _vsync;
   final MotionValue<T> _value;
@@ -69,8 +69,9 @@ class MultiSpringSolver<T> {
     List<double>? initialVelocity,
     bool immediate = false,
   }) {
-    assert(initialVelocity == null ||
-        initialVelocity.length == converter.channels);
+    assert(
+      initialVelocity == null || initialVelocity.length == converter.channels,
+    );
     final targetChannels = converter.normalize(target);
     if (!targetChannels.every((c) => nibAcceptFinite('target', c)) ||
         (initialVelocity != null &&

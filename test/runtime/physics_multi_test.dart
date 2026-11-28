@@ -17,7 +17,9 @@ void main() {
       roundTrip(MotionConverter.rect, const Rect.fromLTRB(1, 2, 3, 4));
       roundTrip(MotionConverter.alignment, const Alignment(0.5, -1));
       roundTrip(
-          MotionConverter.edgeInsets, const EdgeInsets.fromLTRB(1, 2, 3, 4));
+        MotionConverter.edgeInsets,
+        const EdgeInsets.fromLTRB(1, 2, 3, 4),
+      );
       roundTrip(MotionConverter.color, const Color(0xFF336699));
     });
 
@@ -45,14 +47,16 @@ void main() {
   });
 
   group('MultiSpringSolver', () {
-    testWidgets('each axis has independent position and velocity',
-        (tester) async {
+    testWidgets('each axis has independent position and velocity', (
+      tester,
+    ) async {
       final v = MotionValue<Offset>(Offset.zero);
       final s = MultiSpringSolver<Offset>(
-          vsync: const TestVSync(),
-          value: v,
-          converter: MotionConverter.offset,
-          spring: NibSpringDescription.gentle);
+        vsync: const TestVSync(),
+        value: v,
+        converter: MotionConverter.offset,
+        spring: NibSpringDescription.gentle,
+      );
       // x moves a long way, y barely at all.
       s.animateTo(const Offset(300, 3));
       await tester.pump();
@@ -62,14 +66,16 @@ void main() {
       s.dispose();
     });
 
-    testWidgets('settles exactly on the target with zero velocity',
-        (tester) async {
+    testWidgets('settles exactly on the target with zero velocity', (
+      tester,
+    ) async {
       final v = MotionValue<Size>(const Size(10, 10));
       final s = MultiSpringSolver<Size>(
-          vsync: const TestVSync(),
-          value: v,
-          converter: MotionConverter.size,
-          spring: NibSpring.spatialDefault);
+        vsync: const TestVSync(),
+        value: v,
+        converter: MotionConverter.size,
+        spring: NibSpring.spatialDefault,
+      );
       var ended = 0;
       s.onComplete = () => ended++;
       s.animateTo(const Size(200, 50));
@@ -82,14 +88,16 @@ void main() {
       s.dispose();
     });
 
-    testWidgets('retarget keeps per-axis velocity (no restart from rest)',
-        (tester) async {
+    testWidgets('retarget keeps per-axis velocity (no restart from rest)', (
+      tester,
+    ) async {
       final v = MotionValue<Offset>(Offset.zero);
       final s = MultiSpringSolver<Offset>(
-          vsync: const TestVSync(),
-          value: v,
-          converter: MotionConverter.offset,
-          spring: NibSpringDescription.gentle);
+        vsync: const TestVSync(),
+        value: v,
+        converter: MotionConverter.offset,
+        spring: NibSpringDescription.gentle,
+      );
       s.animateTo(const Offset(300, 0));
       await tester.pump();
       await tester.pump(const Duration(milliseconds: 100));
@@ -101,8 +109,11 @@ void main() {
       s.animateTo(Offset.zero);
       await tester.pump();
       await tester.pump(const Duration(milliseconds: 8));
-      expect(v.value.dx, greaterThan(before),
-          reason: 'forward x momentum carries on before turning');
+      expect(
+        v.value.dx,
+        greaterThan(before),
+        reason: 'forward x momentum carries on before turning',
+      );
       expect(v.value.dy, 0);
       s.dispose();
     });
@@ -110,10 +121,11 @@ void main() {
     testWidgets('superseded and stopped futures resolve', (tester) async {
       final v = MotionValue<Offset>(Offset.zero);
       final s = MultiSpringSolver<Offset>(
-          vsync: const TestVSync(),
-          value: v,
-          converter: MotionConverter.offset,
-          spring: NibSpringDescription.gentle);
+        vsync: const TestVSync(),
+        value: v,
+        converter: MotionConverter.offset,
+        spring: NibSpringDescription.gentle,
+      );
       var first = false, second = false;
       s.animateTo(const Offset(100, 0)).then((_) => first = true);
       await tester.pump();
@@ -128,14 +140,16 @@ void main() {
       s.dispose();
     });
 
-    testWidgets('an outside assignment is a jump: velocity resets',
-        (tester) async {
+    testWidgets('an outside assignment is a jump: velocity resets', (
+      tester,
+    ) async {
       final v = MotionValue<Offset>(Offset.zero);
       final s = MultiSpringSolver<Offset>(
-          vsync: const TestVSync(),
-          value: v,
-          converter: MotionConverter.offset,
-          spring: NibSpringDescription.stiff);
+        vsync: const TestVSync(),
+        value: v,
+        converter: MotionConverter.offset,
+        spring: NibSpringDescription.stiff,
+      );
       s.animateTo(const Offset(300, 0));
       await tester.pump();
       await tester.pump(const Duration(milliseconds: 60));
@@ -151,10 +165,11 @@ void main() {
     testWidgets('immediate jumps and resolves', (tester) async {
       final v = MotionValue<Color>(const Color(0xFF000000));
       final s = MultiSpringSolver<Color>(
-          vsync: const TestVSync(),
-          value: v,
-          converter: MotionConverter.color,
-          spring: NibSpringDescription.gentle);
+        vsync: const TestVSync(),
+        value: v,
+        converter: MotionConverter.color,
+        spring: NibSpringDescription.gentle,
+      );
       var done = false;
       s
           .animateTo(const Color(0xFFFF0000), immediate: true)
@@ -166,14 +181,16 @@ void main() {
       s.dispose();
     });
 
-    testWidgets('dispose mid-flight is safe and resolves the future',
-        (tester) async {
+    testWidgets('dispose mid-flight is safe and resolves the future', (
+      tester,
+    ) async {
       final v = MotionValue<Offset>(Offset.zero);
       final s = MultiSpringSolver<Offset>(
-          vsync: const TestVSync(),
-          value: v,
-          converter: MotionConverter.offset,
-          spring: NibSpringDescription.gentle);
+        vsync: const TestVSync(),
+        value: v,
+        converter: MotionConverter.offset,
+        spring: NibSpringDescription.gentle,
+      );
       var done = false;
       s.animateTo(const Offset(100, 100)).then((_) => done = true);
       await tester.pump();
@@ -183,14 +200,16 @@ void main() {
       s.dispose(); // idempotent
     });
 
-    testWidgets('notifies once per frame for a 4-channel value',
-        (tester) async {
+    testWidgets('notifies once per frame for a 4-channel value', (
+      tester,
+    ) async {
       final v = MotionValue<Rect>(Rect.zero);
       final s = MultiSpringSolver<Rect>(
-          vsync: const TestVSync(),
-          value: v,
-          converter: MotionConverter.rect,
-          spring: NibSpringDescription.gentle);
+        vsync: const TestVSync(),
+        value: v,
+        converter: MotionConverter.rect,
+        spring: NibSpringDescription.gentle,
+      );
       var n = 0;
       v.addListener(() => n++);
       s.animateTo(const Rect.fromLTRB(10, 20, 300, 400));
@@ -205,16 +224,15 @@ void main() {
   group('NibValueBuilder', () {
     testWidgets('animates EdgeInsets and retargets on change', (tester) async {
       Widget host(EdgeInsets t) => Directionality(
-            textDirection: TextDirection.ltr,
-            child: NibValueBuilder<EdgeInsets>(
-              target: t,
-              builder: (context, v) => Padding(
-                padding: v,
-                child:
-                    const SizedBox(key: ValueKey('c'), width: 10, height: 10),
-              ),
-            ),
-          );
+        textDirection: TextDirection.ltr,
+        child: NibValueBuilder<EdgeInsets>(
+          target: t,
+          builder: (context, v) => Padding(
+            padding: v,
+            child: const SizedBox(key: ValueKey('c'), width: 10, height: 10),
+          ),
+        ),
+      );
       await tester.pumpWidget(host(EdgeInsets.zero));
       expect(tester.getTopLeft(find.byKey(const ValueKey('c'))), Offset.zero);
 
@@ -225,49 +243,66 @@ void main() {
       expect(mid.dx, inExclusiveRange(1, 99));
 
       await tester.pumpAndSettle();
-      expect(tester.getTopLeft(find.byKey(const ValueKey('c'))),
-          const Offset(100, 100));
+      expect(
+        tester.getTopLeft(find.byKey(const ValueKey('c'))),
+        const Offset(100, 100),
+      );
     });
 
     testWidgets('reduced motion jumps', (tester) async {
       NibMotionConfig.setReducedMotion(true);
       addTearDown(() => NibMotionConfig.setReducedMotion(null));
       Widget host(Size t) => Directionality(
-            textDirection: TextDirection.ltr,
-            child: NibValueBuilder<Size>(
-              target: t,
-              builder: (context, v) => Align(
-                  alignment: Alignment.topLeft,
-                  child: SizedBox.fromSize(key: const ValueKey('s'), size: v)),
-            ),
-          );
+        textDirection: TextDirection.ltr,
+        child: NibValueBuilder<Size>(
+          target: t,
+          builder: (context, v) => Align(
+            alignment: Alignment.topLeft,
+            child: SizedBox.fromSize(key: const ValueKey('s'), size: v),
+          ),
+        ),
+      );
       await tester.pumpWidget(host(const Size(10, 10)));
       await tester.pumpWidget(host(const Size(80, 40)));
       expect(
-          tester.getSize(find.byKey(const ValueKey('s'))), const Size(80, 40));
+        tester.getSize(find.byKey(const ValueKey('s'))),
+        const Size(80, 40),
+      );
       expect(tester.binding.transientCallbackCount, 0);
     });
 
     testWidgets('custom type needs a converter', (tester) async {
-      await tester.pumpWidget(Directionality(
-        textDirection: TextDirection.ltr,
-        child: NibValueBuilder<String>(
-            target: 'x', builder: (_, __) => const SizedBox()),
-      ));
+      await tester.pumpWidget(
+        Directionality(
+          textDirection: TextDirection.ltr,
+          child: NibValueBuilder<String>(
+            target: 'x',
+            builder: (_, __) => const SizedBox(),
+          ),
+        ),
+      );
       expect(tester.takeException(), isArgumentError);
     });
 
     testWidgets('unmount mid-flight leaves no ticker', (tester) async {
-      await tester.pumpWidget(Directionality(
-        textDirection: TextDirection.ltr,
-        child: NibValueBuilder<double>(
-            target: 0.0, builder: (_, __) => const SizedBox()),
-      ));
-      await tester.pumpWidget(Directionality(
-        textDirection: TextDirection.ltr,
-        child: NibValueBuilder<double>(
-            target: 100.0, builder: (_, __) => const SizedBox()),
-      ));
+      await tester.pumpWidget(
+        Directionality(
+          textDirection: TextDirection.ltr,
+          child: NibValueBuilder<double>(
+            target: 0.0,
+            builder: (_, __) => const SizedBox(),
+          ),
+        ),
+      );
+      await tester.pumpWidget(
+        Directionality(
+          textDirection: TextDirection.ltr,
+          child: NibValueBuilder<double>(
+            target: 100.0,
+            builder: (_, __) => const SizedBox(),
+          ),
+        ),
+      );
       await tester.pump(const Duration(milliseconds: 50));
       await tester.pumpWidget(const SizedBox());
       expect(tester.binding.transientCallbackCount, 0);

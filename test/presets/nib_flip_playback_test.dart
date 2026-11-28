@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -10,22 +10,21 @@ Widget _host({
   Duration duration = const Duration(milliseconds: 600),
   Widget front = const Text('Front face'),
   Widget back = const Text('Back face'),
-}) =>
-    MaterialApp(
-      home: Scaffold(
-        body: Center(
-          child: TickerMode(
-            enabled: enabled,
-            child: NibFlip(
-              isFlipped: flipped,
-              duration: duration,
-              front: SizedBox(width: 160, height: 160, child: front),
-              back: SizedBox(width: 160, height: 160, child: back),
-            ),
-          ),
+}) => MaterialApp(
+  home: Scaffold(
+    body: Center(
+      child: TickerMode(
+        enabled: enabled,
+        child: NibFlip(
+          isFlipped: flipped,
+          duration: duration,
+          front: SizedBox(width: 160, height: 160, child: front),
+          back: SizedBox(width: 160, height: 160, child: back),
         ),
       ),
-    );
+    ),
+  ),
+);
 
 // Read the progress used by the actual painter without adding a public API.
 double _progress(WidgetTester tester) {
@@ -48,32 +47,42 @@ bool _hasSemanticsLabel(String label) {
     return found;
   }
 
-  return visit(RendererBinding
-      .instance.renderViews.first.owner!.semanticsOwner!.rootSemanticsNode!);
+  return visit(
+    RendererBinding
+        .instance
+        .renderViews
+        .first
+        .owner!
+        .semanticsOwner!
+        .rootSemanticsNode!,
+  );
 }
 
 void main() {
-  testWidgets('TickerMode pauses painted progress without counting hidden time',
-      (tester) async {
-    await tester.pumpWidget(_host());
-    await tester.pumpWidget(_host(flipped: true));
-    await tester.pump(const Duration(milliseconds: 180));
-    final paused = _progress(tester);
-    expect(paused, closeTo(Curves.easeInOut.transform(.3), 1e-6));
+  testWidgets(
+    'TickerMode pauses painted progress without counting hidden time',
+    (tester) async {
+      await tester.pumpWidget(_host());
+      await tester.pumpWidget(_host(flipped: true));
+      await tester.pump(const Duration(milliseconds: 180));
+      final paused = _progress(tester);
+      expect(paused, closeTo(Curves.easeInOut.transform(.3), 1e-6));
 
-    await tester.pumpWidget(_host(flipped: true, enabled: false));
-    await tester.pump(const Duration(seconds: 5));
-    expect(_progress(tester), paused);
-    await tester.pumpWidget(_host(flipped: true));
-    expect(_progress(tester), paused);
-    await tester.pump(const Duration(milliseconds: 60));
-    expect(_progress(tester), closeTo(Curves.easeInOut.transform(.4), 1e-6));
-    await tester.pump(const Duration(milliseconds: 360));
-    expect(_progress(tester), 1);
-  });
+      await tester.pumpWidget(_host(flipped: true, enabled: false));
+      await tester.pump(const Duration(seconds: 5));
+      expect(_progress(tester), paused);
+      await tester.pumpWidget(_host(flipped: true));
+      expect(_progress(tester), paused);
+      await tester.pump(const Duration(milliseconds: 60));
+      expect(_progress(tester), closeTo(Curves.easeInOut.transform(.4), 1e-6));
+      await tester.pump(const Duration(milliseconds: 360));
+      expect(_progress(tester), 1);
+    },
+  );
 
-  testWidgets('a target changed while paused starts from the paused position',
-      (tester) async {
+  testWidgets('a target changed while paused starts from the paused position', (
+    tester,
+  ) async {
     await tester.pumpWidget(_host());
     await tester.pumpWidget(_host(flipped: true));
     await tester.pump(const Duration(milliseconds: 360));
@@ -84,23 +93,25 @@ void main() {
     expect(_progress(tester), paused);
     await tester.pumpWidget(_host());
     await tester.pump(const Duration(milliseconds: 120));
-    expect(_progress(tester),
-        closeTo(paused * (1 - Curves.easeInOut.transform(.2)), 1e-6));
+    expect(
+      _progress(tester),
+      closeTo(paused * (1 - Curves.easeInOut.transform(.2)), 1e-6),
+    );
     await tester.pumpAndSettle();
     expect(_progress(tester), 0);
   });
 
-  testWidgets('retiming preserves position and scales the remaining time',
-      (tester) async {
+  testWidgets('retiming preserves position and scales the remaining time', (
+    tester,
+  ) async {
     await tester.pumpWidget(_host());
     await tester.pumpWidget(_host(flipped: true));
     await tester.pump(const Duration(milliseconds: 150));
     final before = _progress(tester);
     expect(before, closeTo(Curves.easeInOut.transform(.25), 1e-6));
-    await tester.pumpWidget(_host(
-      flipped: true,
-      duration: const Duration(milliseconds: 1200),
-    ));
+    await tester.pumpWidget(
+      _host(flipped: true, duration: const Duration(milliseconds: 1200)),
+    );
     expect(_progress(tester), before);
     await tester.pump(const Duration(milliseconds: 120));
     expect(_progress(tester), closeTo(Curves.easeInOut.transform(.35), 1e-6));
@@ -111,29 +122,31 @@ void main() {
     expect(_progress(tester), 1);
   });
 
-  testWidgets('shorter and zero durations keep continuity and finish correctly',
-      (tester) async {
-    await tester.pumpWidget(_host());
-    await tester.pumpWidget(_host(flipped: true));
-    await tester.pump(const Duration(milliseconds: 150));
-    final before = _progress(tester);
-    await tester.pumpWidget(_host(
-      flipped: true,
-      duration: const Duration(milliseconds: 300),
-    ));
-    expect(_progress(tester), before);
-    await tester.pump(const Duration(milliseconds: 75));
-    expect(_progress(tester), closeTo(Curves.easeInOut.transform(.5), 1e-6));
-    await tester.pumpWidget(_host(flipped: true, duration: Duration.zero));
-    expect(_progress(tester), 1);
-    await tester.pumpWidget(const SizedBox());
-    await tester.pump(const Duration(seconds: 1));
-    expect(tester.takeException(), isNull);
-    expect(tester.hasRunningAnimations, isFalse);
-  });
+  testWidgets(
+    'shorter and zero durations keep continuity and finish correctly',
+    (tester) async {
+      await tester.pumpWidget(_host());
+      await tester.pumpWidget(_host(flipped: true));
+      await tester.pump(const Duration(milliseconds: 150));
+      final before = _progress(tester);
+      await tester.pumpWidget(
+        _host(flipped: true, duration: const Duration(milliseconds: 300)),
+      );
+      expect(_progress(tester), before);
+      await tester.pump(const Duration(milliseconds: 75));
+      expect(_progress(tester), closeTo(Curves.easeInOut.transform(.5), 1e-6));
+      await tester.pumpWidget(_host(flipped: true, duration: Duration.zero));
+      expect(_progress(tester), 1);
+      await tester.pumpWidget(const SizedBox());
+      await tester.pump(const Duration(seconds: 1));
+      expect(tester.takeException(), isNull);
+      expect(tester.hasRunningAnimations, isFalse);
+    },
+  );
 
-  testWidgets('semantics follows the visible face through interruption',
-      (tester) async {
+  testWidgets('semantics follows the visible face through interruption', (
+    tester,
+  ) async {
     final handle = tester.ensureSemantics();
     await tester.pumpWidget(_host());
     expect(_hasSemanticsLabel('Front face'), isTrue);
@@ -155,8 +168,9 @@ void main() {
     handle.dispose();
   });
 
-  testWidgets('focus wrappers rebuild only when the visible face changes',
-      (tester) async {
+  testWidgets('focus wrappers rebuild only when the visible face changes', (
+    tester,
+  ) async {
     final box = find.byWidgetPredicate(
       (widget) => widget.runtimeType.toString() == '_NibFlipBox',
     );
@@ -165,9 +179,11 @@ void main() {
     final frontWidgets = tester.widget(box);
     for (var i = 0; i < 4; i++) {
       await tester.pump(const Duration(milliseconds: 60));
-      expect(identical(tester.widget(box), frontWidgets), isTrue,
-          reason:
-              'Progress must repaint without rebuilding widgets per frame.');
+      expect(
+        identical(tester.widget(box), frontWidgets),
+        isTrue,
+        reason: 'Progress must repaint without rebuilding widgets per frame.',
+      );
     }
     await tester.pump(const Duration(milliseconds: 120));
     final backWidgets = tester.widget(box);
@@ -177,25 +193,26 @@ void main() {
     await tester.pumpAndSettle();
   });
 
-  testWidgets('keyboard focus and activation exclude the hidden face',
-      (tester) async {
+  testWidgets('keyboard focus and activation exclude the hidden face', (
+    tester,
+  ) async {
     final frontFocus = FocusNode();
     final backFocus = FocusNode();
     var frontPresses = 0;
     var backPresses = 0;
     Widget host(bool flipped) => _host(
-          flipped: flipped,
-          front: TextButton(
-            focusNode: frontFocus,
-            onPressed: () => frontPresses++,
-            child: const Text('Front action'),
-          ),
-          back: TextButton(
-            focusNode: backFocus,
-            onPressed: () => backPresses++,
-            child: const Text('Back action'),
-          ),
-        );
+      flipped: flipped,
+      front: TextButton(
+        focusNode: frontFocus,
+        onPressed: () => frontPresses++,
+        child: const Text('Front action'),
+      ),
+      back: TextButton(
+        focusNode: backFocus,
+        onPressed: () => backPresses++,
+        child: const Text('Back action'),
+      ),
+    );
     await tester.pumpWidget(host(false));
     frontFocus.requestFocus();
     await tester.pump();

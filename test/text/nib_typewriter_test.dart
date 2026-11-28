@@ -1,10 +1,12 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:nib_motion/src/text/nib_typewriter.dart';
 
 Widget _wrap(Widget child) {
   return Directionality(
-      textDirection: TextDirection.ltr, child: Center(child: child));
+    textDirection: TextDirection.ltr,
+    child: Center(child: child),
+  );
 }
 
 void main() {
@@ -38,33 +40,38 @@ void main() {
       expect(textWidget.data, 'abc');
     });
 
-    testWidgets('calls onComplete exactly once after the full text is revealed',
-        (tester) async {
-      var completeCount = 0;
-      await tester.pumpWidget(
-        _wrap(
-          NibTypewriter(
-            'ab',
-            speed: const Duration(milliseconds: 10),
-            cursor: null,
-            onComplete: () => completeCount++,
+    testWidgets(
+      'calls onComplete exactly once after the full text is revealed',
+      (tester) async {
+        var completeCount = 0;
+        await tester.pumpWidget(
+          _wrap(
+            NibTypewriter(
+              'ab',
+              speed: const Duration(milliseconds: 10),
+              cursor: null,
+              onComplete: () => completeCount++,
+            ),
           ),
-        ),
-      );
+        );
 
-      await tester.pump(const Duration(milliseconds: 10)); // reveals 'a'
-      await tester.pump(const Duration(milliseconds: 10)); // reveals 'ab'
-      await tester.pump(const Duration(milliseconds: 10)); // detects completion
-      expect(completeCount, 1);
+        await tester.pump(const Duration(milliseconds: 10)); // reveals 'a'
+        await tester.pump(const Duration(milliseconds: 10)); // reveals 'ab'
+        await tester.pump(
+          const Duration(milliseconds: 10),
+        ); // detects completion
+        expect(completeCount, 1);
 
-      // Further pumps without repeat should not call onComplete again.
-      await tester.pump(const Duration(milliseconds: 10));
-      await tester.pump(const Duration(milliseconds: 10));
-      expect(completeCount, 1);
-    });
+        // Further pumps without repeat should not call onComplete again.
+        await tester.pump(const Duration(milliseconds: 10));
+        await tester.pump(const Duration(milliseconds: 10));
+        expect(completeCount, 1);
+      },
+    );
 
-    testWidgets('respects an initial delay before typing starts',
-        (tester) async {
+    testWidgets('respects an initial delay before typing starts', (
+      tester,
+    ) async {
       await tester.pumpWidget(
         _wrap(
           const NibTypewriter(

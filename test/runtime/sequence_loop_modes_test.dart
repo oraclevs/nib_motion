@@ -7,13 +7,15 @@ const _t = NibTransition(duration: Duration(milliseconds: 20));
 Future<(NibMotionController, List<double>)> _setup(WidgetTester tester) async {
   final controller = NibMotionController();
   addTearDown(controller.dispose);
-  await tester.pumpWidget(Directionality(
-    textDirection: TextDirection.ltr,
-    child: NibMotion(
-      controller: controller,
-      child: const SizedBox(width: 10, height: 10),
+  await tester.pumpWidget(
+    Directionality(
+      textDirection: TextDirection.ltr,
+      child: NibMotion(
+        controller: controller,
+        child: const SizedBox(width: 10, height: 10),
+      ),
     ),
-  ));
+  );
   RenderNibMotion? render;
   void visit(RenderObject o) {
     if (o is RenderNibMotion) render = o;
@@ -59,8 +61,9 @@ void main() {
     expect(_plateaus(seen, [10, 20]), [10, 20, 10, 20]);
   });
 
-  testWidgets('pingPong: alternates forward and backward through targets',
-      (tester) async {
+  testWidgets('pingPong: alternates forward and backward through targets', (
+    tester,
+  ) async {
     final (c, seen) = await _setup(tester);
     var calls = 0;
     final s = NibAnimationSequence(c)
@@ -90,8 +93,9 @@ void main() {
     expect(_plateaus(seen, [10, 20]), [10, 20, 10, 20]);
   });
 
-  testWidgets('seamless skips a first step that equals the last on repeats',
-      (tester) async {
+  testWidgets('seamless skips a first step that equals the last on repeats', (
+    tester,
+  ) async {
     final (c, seen) = await _setup(tester);
     var starts = 0;
     final s = NibAnimationSequence(c)
@@ -109,8 +113,9 @@ void main() {
     expect(starts, 3);
   });
 
-  testWidgets('seamless falls back to restart when first != last',
-      (tester) async {
+  testWidgets('seamless falls back to restart when first != last', (
+    tester,
+  ) async {
     final (c, seen) = await _setup(tester);
     final s = NibAnimationSequence(c)
         .animate(const NibAnim(x: 10), transition: _t)

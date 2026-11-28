@@ -95,7 +95,8 @@ class _NibNavBarState extends State<NibNavBar>
     }
     try {
       final program = await NibShaderLoader.load(
-          'packages/nib_motion/lib/shaders/nav_water.frag');
+        'packages/nib_motion/lib/shaders/nav_water.frag',
+      );
       if (mounted && _liquidShader == null) {
         setState(() => _liquidShader = program.fragmentShader());
       }
@@ -194,13 +195,17 @@ class _NibNavBarState extends State<NibNavBar>
     _syncIndicatorToCurrentIndex();
     for (var i = 0; i < widget.items.length; i++) {
       _go(
-          _itemScaleSolvers[i],
-          _itemScales[i],
-          i == widget.currentIndex
-              ? (widget.itemAnimation.whileActive?.scale ?? 1)
-              : 1);
-      _go(_itemOpacitySolvers[i], _itemOpacities[i],
-          i == widget.currentIndex ? 1 : 0);
+        _itemScaleSolvers[i],
+        _itemScales[i],
+        i == widget.currentIndex
+            ? (widget.itemAnimation.whileActive?.scale ?? 1)
+            : 1,
+      );
+      _go(
+        _itemOpacitySolvers[i],
+        _itemOpacities[i],
+        i == widget.currentIndex ? 1 : 0,
+      );
     }
   }
 
@@ -209,7 +214,8 @@ class _NibNavBarState extends State<NibNavBar>
   // ---------------------------------------------------------------------
 
   void _initItemMotion() {
-    final tapSpring = widget.itemAnimation.tapTransition.spring ??
+    final tapSpring =
+        widget.itemAnimation.tapTransition.spring ??
         NibSpringDescription.snappy;
     final activeScale = widget.itemAnimation.whileActive?.scale ?? 1.0;
 
@@ -289,11 +295,14 @@ class _NibNavBarState extends State<NibNavBar>
   void _syncIndicatorToCurrentIndex() {
     if (widget.items.isEmpty) return;
     final padding = widget.style.padding;
-    final contentWidth =
-        (_lastWidth - padding.horizontal).clamp(0.0, _lastWidth);
+    final contentWidth = (_lastWidth - padding.horizontal).clamp(
+      0.0,
+      _lastWidth,
+    );
     final itemWidth = contentWidth / widget.items.length;
     final targetWidth = _targetIndicatorWidth(itemWidth);
-    final targetX = padding.left +
+    final targetX =
+        padding.left +
         itemWidth * widget.currentIndex +
         (itemWidth - targetWidth) / 2;
     if (!_hasLaidOut) {
@@ -322,8 +331,10 @@ class _NibNavBarState extends State<NibNavBar>
   void _animateIndicatorTo(int index) {
     if (!_hasLaidOut || widget.items.isEmpty) return;
     final padding = widget.style.padding;
-    final contentWidth =
-        (_lastWidth - padding.horizontal).clamp(0.0, _lastWidth);
+    final contentWidth = (_lastWidth - padding.horizontal).clamp(
+      0.0,
+      _lastWidth,
+    );
     final itemWidth = contentWidth / widget.items.length;
     final targetWidth = _targetIndicatorWidth(itemWidth);
     final targetX =
@@ -438,15 +449,18 @@ class _NibNavBarState extends State<NibNavBar>
 
           final padding = widget.style.padding;
           final contentWidth = (width - padding.horizontal).clamp(0.0, width);
-          final itemWidth =
-              widget.items.isEmpty ? 0.0 : contentWidth / widget.items.length;
+          final itemWidth = widget.items.isEmpty
+              ? 0.0
+              : contentWidth / widget.items.length;
           final iconSize = widget.style.iconSize;
           final contentRect = Rect.fromLTWH(
             padding.left,
             padding.top,
             contentWidth,
-            (widget.style.height - padding.vertical)
-                .clamp(0.0, widget.style.height),
+            (widget.style.height - padding.vertical).clamp(
+              0.0,
+              widget.style.height,
+            ),
           );
           final iconCenterY = _iconCenterY(contentRect);
 
@@ -474,9 +488,10 @@ class _NibNavBarState extends State<NibNavBar>
                       : (details) {
                           final localX =
                               details.localPosition.dx - padding.left;
-                          final index = (localX / itemWidth)
-                              .floor()
-                              .clamp(0, widget.items.length - 1);
+                          final index = (localX / itemWidth).floor().clamp(
+                            0,
+                            widget.items.length - 1,
+                          );
                           _onItemTapped(index);
                         },
                   onTapUp: (_) => _onTapReleased(),
@@ -507,7 +522,8 @@ class _NibNavBarState extends State<NibNavBar>
                 if (itemWidth > 0)
                   for (var i = 0; i < widget.items.length; i++)
                     Positioned(
-                      left: padding.left +
+                      left:
+                          padding.left +
                           itemWidth * i +
                           (itemWidth - iconSize) / 2,
                       top: iconCenterY - iconSize / 2,
@@ -521,8 +537,8 @@ class _NibNavBarState extends State<NibNavBar>
                               _itemOpacities[i],
                             ]),
                             builder: (context, _) {
-                              final activeOpacity =
-                                  _itemOpacities[i].value.clamp(0.0, 1.0);
+                              final activeOpacity = _itemOpacities[i].value
+                                  .clamp(0.0, 1.0);
                               return Transform.scale(
                                 scale: _itemScales[i].value,
                                 child: Stack(
@@ -545,7 +561,8 @@ class _NibNavBarState extends State<NibNavBar>
                                           color: widget.style.activeColor,
                                           size: iconSize,
                                         ),
-                                        child: widget.items[i].activeIcon ??
+                                        child:
+                                            widget.items[i].activeIcon ??
                                             widget.items[i].icon,
                                       ),
                                     ),
@@ -613,44 +630,44 @@ class _NavTabTargetState extends State<_NavTabTarget> {
 
   @override
   Widget build(BuildContext context) => Semantics(
-        label: widget.label,
-        button: true,
-        selected: widget.selected,
-        onTap: widget.onActivate,
-        child: FocusableActionDetector(
-          mouseCursor: SystemMouseCursors.click,
-          onShowFocusHighlight: (show) => setState(() => _showFocus = show),
-          shortcuts: const <ShortcutActivator, Intent>{
-            SingleActivator(LogicalKeyboardKey.enter): ActivateIntent(),
-            SingleActivator(LogicalKeyboardKey.space): ActivateIntent(),
+    label: widget.label,
+    button: true,
+    selected: widget.selected,
+    onTap: widget.onActivate,
+    child: FocusableActionDetector(
+      mouseCursor: SystemMouseCursors.click,
+      onShowFocusHighlight: (show) => setState(() => _showFocus = show),
+      shortcuts: const <ShortcutActivator, Intent>{
+        SingleActivator(LogicalKeyboardKey.enter): ActivateIntent(),
+        SingleActivator(LogicalKeyboardKey.space): ActivateIntent(),
+      },
+      actions: <Type, Action<Intent>>{
+        ActivateIntent: CallbackAction<ActivateIntent>(
+          onInvoke: (_) {
+            widget.onActivate();
+            return null;
           },
-          actions: <Type, Action<Intent>>{
-            ActivateIntent: CallbackAction<ActivateIntent>(
-              onInvoke: (_) {
-                widget.onActivate();
-                return null;
-              },
+        ),
+      },
+      child: GestureDetector(
+        excludeFromSemantics: true,
+        behavior: HitTestBehavior.opaque,
+        onTapDown: (_) => widget.onTapDown(),
+        onTapUp: (_) => widget.onTapReleased(),
+        onTapCancel: widget.onTapReleased,
+        child: Padding(
+          padding: const EdgeInsets.all(3),
+          child: DecoratedBox(
+            decoration: BoxDecoration(
+              borderRadius: BorderRadius.circular(16),
+              border: _showFocus
+                  ? Border.all(color: widget.focusColor, width: 2)
+                  : null,
             ),
-          },
-          child: GestureDetector(
-            excludeFromSemantics: true,
-            behavior: HitTestBehavior.opaque,
-            onTapDown: (_) => widget.onTapDown(),
-            onTapUp: (_) => widget.onTapReleased(),
-            onTapCancel: widget.onTapReleased,
-            child: Padding(
-              padding: const EdgeInsets.all(3),
-              child: DecoratedBox(
-                decoration: BoxDecoration(
-                  borderRadius: BorderRadius.circular(16),
-                  border: _showFocus
-                      ? Border.all(color: widget.focusColor, width: 2)
-                      : null,
-                ),
-                child: const SizedBox.expand(),
-              ),
-            ),
+            child: const SizedBox.expand(),
           ),
         ),
-      );
+      ),
+    ),
+  );
 }

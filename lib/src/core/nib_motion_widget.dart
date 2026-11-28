@@ -190,28 +190,28 @@ class NibMotion extends StatefulWidget {
     this.onLayoutAnimationStart,
     this.onLayoutAnimationComplete,
     required this.child,
-  })  : _transition = transition,
-        assert(loopPhase >= 0 && loopPhase < 1),
-        assert(
-          transition == null || spring == null,
-          'NibMotion: pass either `transition` or the `spring` shorthand, not both.',
-        ),
-        assert(
-          layoutId == null || layout != NibLayout.none,
-          'NibMotion.layoutId requires layout to be position, size or both.',
-        ),
-        assert(
-          exit == null || key != null,
-          'NibMotion: exit animation requires a non-null key for NibPresence tracking.',
-        ),
-        assert(
-          initial == null || initial is String || initial is NibAnim,
-          'NibMotion.initial must be a String variant name or a NibAnim.',
-        ),
-        assert(
-          animate == null || animate is String || animate is NibAnim,
-          'NibMotion.animate must be a String variant name or a NibAnim.',
-        );
+  }) : _transition = transition,
+       assert(loopPhase >= 0 && loopPhase < 1),
+       assert(
+         transition == null || spring == null,
+         'NibMotion: pass either `transition` or the `spring` shorthand, not both.',
+       ),
+       assert(
+         layoutId == null || layout != NibLayout.none,
+         'NibMotion.layoutId requires layout to be position, size or both.',
+       ),
+       assert(
+         exit == null || key != null,
+         'NibMotion: exit animation requires a non-null key for NibPresence tracking.',
+       ),
+       assert(
+         initial == null || initial is String || initial is NibAnim,
+         'NibMotion.initial must be a String variant name or a NibAnim.',
+       ),
+       assert(
+         animate == null || animate is String || animate is NibAnim,
+         'NibMotion.animate must be a String variant name or a NibAnim.',
+       );
 
   /// The animation values applied immediately on first build, before any
   /// transition runs. Defaults to [NibAnim.identity].
@@ -491,42 +491,51 @@ class _NibMotionState extends State<NibMotion>
         ? computeAnimFromKeyframes(keyframes, 0.0, Curves.linear)
         : (_resolveAnim(widget.initial) ?? NibAnim.identity);
     final external = widget.motionValues;
-    _opacity = external?.opacity ??
+    _opacity =
+        external?.opacity ??
         MotionValue(start.opacity ?? NibAnim.identity.opacity!);
     final offset = external?.offset;
     if (offset is NibOffsetMotionValue) {
       _sharedOffsetChannels = true;
     }
-    _translateX = external?.translateX ??
+    _translateX =
+        external?.translateX ??
         (offset is NibOffsetMotionValue
             ? offset.x
             : offset != null
-                ? DerivedMotionValue<Offset, double>(offset, (o) => o.dx)
-                : MotionValue(start.x ?? NibAnim.identity.x!));
-    _translateY = external?.translateY ??
+            ? DerivedMotionValue<Offset, double>(offset, (o) => o.dx)
+            : MotionValue(start.x ?? NibAnim.identity.x!));
+    _translateY =
+        external?.translateY ??
         (offset is NibOffsetMotionValue
             ? offset.y
             : offset != null
-                ? DerivedMotionValue<Offset, double>(offset, (o) => o.dy)
-                : MotionValue(start.y ?? NibAnim.identity.y!));
-    _scaleX = external?.scaleX ??
+            ? DerivedMotionValue<Offset, double>(offset, (o) => o.dy)
+            : MotionValue(start.y ?? NibAnim.identity.y!));
+    _scaleX =
+        external?.scaleX ??
         MotionValue(_resolveScaleX(start) ?? NibAnim.identity.scaleX!);
-    _scaleY = external?.scaleY ??
+    _scaleY =
+        external?.scaleY ??
         MotionValue(_resolveScaleY(start) ?? NibAnim.identity.scaleY!);
-    _rotate = external?.rotate ??
+    _rotate =
+        external?.rotate ??
         MotionValue(start.rotate ?? NibAnim.identity.rotate!);
     _skewX =
         external?.skewX ?? MotionValue(start.skewX ?? NibAnim.identity.skewX!);
     _skewY =
         external?.skewY ?? MotionValue(start.skewY ?? NibAnim.identity.skewY!);
-    _rotateX = external?.rotateX ??
+    _rotateX =
+        external?.rotateX ??
         MotionValue(start.rotateX ?? NibAnim.identity.rotateX!);
-    _rotateY = external?.rotateY ??
+    _rotateY =
+        external?.rotateY ??
         MotionValue(start.rotateY ?? NibAnim.identity.rotateY!);
     _blur = external?.blur ?? MotionValue(start.blur ?? NibAnim.identity.blur!);
     _tint = external?.tint ?? MotionValue<Color?>(start.tint);
     _color = external?.color ?? MotionValue<Color?>(start.color);
-    _borderRadius = external?.borderRadius ??
+    _borderRadius =
+        external?.borderRadius ??
         MotionValue<BorderRadius?>(start.borderRadius);
     _boxShadow =
         external?.boxShadow ?? MotionValue<List<BoxShadow>?>(start.boxShadow);
@@ -657,18 +666,23 @@ class _NibMotionState extends State<NibMotion>
 
     if (NibMotionConfig.shouldReduceMotion(context)) {
       setImmediately(
-          computeAnimFromKeyframes(keyframes, 1.0, transition.curve));
+        computeAnimFromKeyframes(keyframes, 1.0, transition.curve),
+      );
       return;
     }
 
-    final controller =
-        AnimationController(vsync: this, duration: transition.duration);
+    final controller = AnimationController(
+      vsync: this,
+      duration: transition.duration,
+    );
     _keyframeController = controller;
     _keyframeFinish = () => setImmediately(
-        computeAnimFromKeyframes(keyframes, 1.0, transition.curve));
+      computeAnimFromKeyframes(keyframes, 1.0, transition.curve),
+    );
     controller.addListener(() {
-      setImmediately(computeAnimFromKeyframes(
-          keyframes, controller.value, transition.curve));
+      setImmediately(
+        computeAnimFromKeyframes(keyframes, controller.value, transition.curve),
+      );
     });
     _afterEntranceGate(() {
       if (!mounted) return;
@@ -698,32 +712,43 @@ class _NibMotionState extends State<NibMotion>
     if (NibMotionConfig.shouldReduceMotion(context)) {
       if (keyframes != null) {
         setImmediately(
-            computeAnimFromKeyframes(keyframes, 1.0, transition.curve));
+          computeAnimFromKeyframes(keyframes, 1.0, transition.curve),
+        );
       } else {
-        final from =
-            _withIdentity(_resolveAnim(widget.initial) ?? NibAnim.identity);
+        final from = _withIdentity(
+          _resolveAnim(widget.initial) ?? NibAnim.identity,
+        );
         final to = _withIdentity(_resolveAnim(widget.animate) ?? from);
         setImmediately(to);
       }
       return;
     }
 
-    final controller =
-        AnimationController(vsync: this, duration: transition.duration);
+    final controller = AnimationController(
+      vsync: this,
+      duration: transition.duration,
+    );
     _loopController = controller;
 
     if (keyframes != null) {
       controller.addListener(() {
-        setImmediately(computeAnimFromKeyframes(
-            keyframes, controller.value, transition.curve));
+        setImmediately(
+          computeAnimFromKeyframes(
+            keyframes,
+            controller.value,
+            transition.curve,
+          ),
+        );
       });
     } else {
-      final from =
-          _withIdentity(_resolveAnim(widget.initial) ?? NibAnim.identity);
+      final from = _withIdentity(
+        _resolveAnim(widget.initial) ?? NibAnim.identity,
+      );
       final to = _withIdentity(_resolveAnim(widget.animate) ?? from);
       controller.addListener(() {
         setImmediately(
-            from.lerp(to, transition.curve.transform(controller.value)));
+          from.lerp(to, transition.curve.transform(controller.value)),
+        );
       });
     }
 
@@ -742,8 +767,9 @@ class _NibMotionState extends State<NibMotion>
   static double? _resolveScaleY(NibAnim anim) => anim.scaleY ?? anim.scale;
 
   // Resolve shorthand before identity axes can shadow it during interpolation.
-  static NibAnim _withIdentity(NibAnim anim) => NibAnim.identity.merge(anim
-      .copyWith(scaleX: _resolveScaleX(anim), scaleY: _resolveScaleY(anim)));
+  static NibAnim _withIdentity(NibAnim anim) => NibAnim.identity.merge(
+    anim.copyWith(scaleX: _resolveScaleX(anim), scaleY: _resolveScaleY(anim)),
+  );
 
   /// Resolves [value] (a [NibMotion.initial]/[NibMotion.animate]) to a
   /// [NibAnim]: returns it directly if it already is one, looks it up in
@@ -885,10 +911,11 @@ class _NibMotionState extends State<NibMotion>
       if (!_warnedInitialChange && widget.initial != oldWidget.initial) {
         _warnedInitialChange = true;
         debugPrint(
-            'NibMotion.initial changed on rebuild (${oldWidget.initial} -> '
-            '${widget.initial}). `initial` is read once, so the change is '
-            'ignored. Give the widget a new Key to restart from a different '
-            'initial, or change `animate` to move an existing widget.');
+          'NibMotion.initial changed on rebuild (${oldWidget.initial} -> '
+          '${widget.initial}). `initial` is read once, so the change is '
+          'ignored. Give the widget a new Key to restart from a different '
+          'initial, or change `animate` to move an existing widget.',
+        );
       }
       return true;
     }());
@@ -933,7 +960,8 @@ class _NibMotionState extends State<NibMotion>
   /// is left untouched). Debug builds throw an [ArgumentError] instead.
   NibAnim _finiteOnly(NibAnim target) {
     bool ok(String name, double? v) => v == null || nibAcceptFinite(name, v);
-    final allFinite = ok('x', target.x) &&
+    final allFinite =
+        ok('x', target.x) &&
         ok('y', target.y) &&
         ok('scale', target.scale) &&
         ok('scaleX', target.scaleX) &&
@@ -979,7 +1007,8 @@ class _NibMotionState extends State<NibMotion>
     // Bad numbers are loud in debug builds and dropped in release builds,
     // rather than leaving NaN in a transform forever.
     target = _finiteOnly(target);
-    var effective = transition ??
+    var effective =
+        transition ??
         widget.transition ??
         NibMotionConfig.defaultTransitionOf(context);
     if (kDebugMode) {
@@ -1042,33 +1071,59 @@ class _NibMotionState extends State<NibMotion>
 
     final tint = target.tint;
     if (tint != null) {
-      futures.add(_animateWithTween<Color?>(
-          _tint, 'tint', tint, effective, Color.lerp));
+      futures.add(
+        _animateWithTween<Color?>(_tint, 'tint', tint, effective, Color.lerp),
+      );
     }
 
     final color = target.color;
     if (color != null) {
-      futures.add(_animateWithTween<Color?>(
-          _color, 'color', color, effective, Color.lerp));
+      futures.add(
+        _animateWithTween<Color?>(
+          _color,
+          'color',
+          color,
+          effective,
+          Color.lerp,
+        ),
+      );
     }
 
     final borderRadius = target.borderRadius;
     if (borderRadius != null) {
-      futures.add(_animateWithTween<BorderRadius?>(_borderRadius,
-          'borderRadius', borderRadius, effective, BorderRadius.lerp));
+      futures.add(
+        _animateWithTween<BorderRadius?>(
+          _borderRadius,
+          'borderRadius',
+          borderRadius,
+          effective,
+          BorderRadius.lerp,
+        ),
+      );
     }
 
     final boxShadow = target.boxShadow;
     if (boxShadow != null) {
-      futures.add(_animateWithTween<List<BoxShadow>?>(
-          _boxShadow, 'boxShadow', boxShadow, effective, BoxShadow.lerpList));
+      futures.add(
+        _animateWithTween<List<BoxShadow>?>(
+          _boxShadow,
+          'boxShadow',
+          boxShadow,
+          effective,
+          BoxShadow.lerpList,
+        ),
+      );
     }
 
     return Future.wait(futures).then((_) {});
   }
 
-  Future<void>? _animateDouble(MotionValue<double> value, String key,
-      double? target, NibTransition transition) {
+  Future<void>? _animateDouble(
+    MotionValue<double> value,
+    String key,
+    double? target,
+    NibTransition transition,
+  ) {
     if (target == null) return null;
 
     _inertiaSolvers[key]?.stop();
@@ -1077,15 +1132,26 @@ class _NibMotionState extends State<NibMotion>
     if (spring != null) {
       _stopTween(key);
       final solver = _springSolvers.putIfAbsent(
-          key, () => SpringSolver(vsync: this, value: value, spring: spring));
+        key,
+        () => SpringSolver(vsync: this, value: value, spring: spring),
+      );
       solver.spring = spring;
       return _trackTarget<double>(
-          key, value, target, solver.animateTo(target: target));
+        key,
+        value,
+        target,
+        solver.animateTo(target: target),
+      );
     }
 
     _springSolvers[key]?.stop();
     return _animateWithTween<double>(
-        value, key, target, transition, (a, b, t) => a + (b - a) * t);
+      value,
+      key,
+      target,
+      transition,
+      (a, b, t) => a + (b - a) * t,
+    );
   }
 
   Future<void> _animateWithTween<T>(
@@ -1099,7 +1165,9 @@ class _NibMotionState extends State<NibMotion>
     if (begin == target) return Future.value();
 
     final controller = _tweenControllers.putIfAbsent(
-        key, () => AnimationController(vsync: this));
+      key,
+      () => AnimationController(vsync: this),
+    );
     final oldListener = _tweenListeners.remove(key);
     if (oldListener != null) controller.removeListener(oldListener);
     final completer = _tweenCompleters.putIfAbsent(key, DriverCompleter.new);
@@ -1137,7 +1205,11 @@ class _NibMotionState extends State<NibMotion>
 
   /// Remembers how to snap [value] to [target] until [future] resolves.
   Future<void> _trackTarget<T>(
-      String key, MotionValue<T> value, T target, Future<void> future) {
+    String key,
+    MotionValue<T> value,
+    T target,
+    Future<void> future,
+  ) {
     void snap() => value.update(target);
     _snapToTarget[key] = snap;
     future.whenComplete(() {
@@ -1152,8 +1224,9 @@ class _NibMotionState extends State<NibMotion>
   void _finishForReducedMotion() {
     final snaps = _snapToTarget.values.toList();
     final pending = List<_PendingDelay>.of(_pendingDelays);
-    final keyframeFinish =
-        (_keyframeController?.isAnimating ?? false) ? _keyframeFinish : null;
+    final keyframeFinish = (_keyframeController?.isAnimating ?? false)
+        ? _keyframeFinish
+        : null;
     final loopRunning = _loopController?.isAnimating ?? false;
 
     stopAnimations(); // also cancels pending delays and resolves futures
@@ -1179,22 +1252,22 @@ class _NibMotionState extends State<NibMotion>
   }
 
   static Set<String> _propertyKeys(NibAnim a) => <String>{
-        if (a.opacity != null) 'opacity',
-        if (a.x != null) 'translateX',
-        if (a.y != null) 'translateY',
-        if (_resolveScaleX(a) != null) 'scaleX',
-        if (_resolveScaleY(a) != null) 'scaleY',
-        if (a.rotate != null) 'rotate',
-        if (a.skewX != null) 'skewX',
-        if (a.skewY != null) 'skewY',
-        if (a.rotateX != null) 'rotateX',
-        if (a.rotateY != null) 'rotateY',
-        if (a.blur != null) 'blur',
-        if (a.tint != null) 'tint',
-        if (a.color != null) 'color',
-        if (a.borderRadius != null) 'borderRadius',
-        if (a.boxShadow != null) 'boxShadow',
-      };
+    if (a.opacity != null) 'opacity',
+    if (a.x != null) 'translateX',
+    if (a.y != null) 'translateY',
+    if (_resolveScaleX(a) != null) 'scaleX',
+    if (_resolveScaleY(a) != null) 'scaleY',
+    if (a.rotate != null) 'rotate',
+    if (a.skewX != null) 'skewX',
+    if (a.skewY != null) 'skewY',
+    if (a.rotateX != null) 'rotateX',
+    if (a.rotateY != null) 'rotateY',
+    if (a.blur != null) 'blur',
+    if (a.tint != null) 'tint',
+    if (a.color != null) 'color',
+    if (a.borderRadius != null) 'borderRadius',
+    if (a.boxShadow != null) 'boxShadow',
+  };
 
   void _cancelPendingDelays([Set<String>? keys]) {
     for (final pending in List<_PendingDelay>.of(_pendingDelays)) {
@@ -1426,18 +1499,18 @@ class _NibMotionState extends State<NibMotion>
   }
 
   Iterable<MotionValue<double>> get _animatableDoubles => [
-        _opacity,
-        _translateX,
-        _translateY,
-        _scaleX,
-        _scaleY,
-        _rotate,
-        _skewX,
-        _skewY,
-        _rotateX,
-        _rotateY,
-        _blur,
-      ];
+    _opacity,
+    _translateX,
+    _translateY,
+    _scaleX,
+    _scaleY,
+    _rotate,
+    _skewX,
+    _skewY,
+    _rotateX,
+    _rotateY,
+    _blur,
+  ];
 
   @override
   Future<void> replayEntrance() {
@@ -1446,11 +1519,14 @@ class _NibMotionState extends State<NibMotion>
   }
 
   @override
-  Future<void> playKeyframes(List<NibKeyframe> keyframes,
-      {NibTransition? transition}) {
+  Future<void> playKeyframes(
+    List<NibKeyframe> keyframes, {
+    NibTransition? transition,
+  }) {
     if (_deactivated || !context.mounted) return Future.value();
 
-    final effective = transition ??
+    final effective =
+        transition ??
         widget.transition ??
         NibMotionConfig.defaultTransitionOf(context);
 
@@ -1462,14 +1538,18 @@ class _NibMotionState extends State<NibMotion>
     _stopKeyframes();
     _keyframeController?.dispose();
 
-    final controller =
-        AnimationController(vsync: this, duration: effective.duration);
+    final controller = AnimationController(
+      vsync: this,
+      duration: effective.duration,
+    );
     _keyframeController = controller;
     _keyframeFinish = () => setImmediately(
-        computeAnimFromKeyframes(keyframes, 1.0, effective.curve));
+      computeAnimFromKeyframes(keyframes, 1.0, effective.curve),
+    );
     controller.addListener(() {
-      setImmediately(computeAnimFromKeyframes(
-          keyframes, controller.value, effective.curve));
+      setImmediately(
+        computeAnimFromKeyframes(keyframes, controller.value, effective.curve),
+      );
     });
 
     // The completer outlives superseded controllers: a canceled
@@ -1553,8 +1633,8 @@ class _NibMotionState extends State<NibMotion>
     final target = _gestureState == NibGestureState.hover && hoverTarget != null
         ? hoverTarget
         : (_resolveAnim(widget.animate) ??
-            _resolveAnim(widget.initial) ??
-            NibAnim.identity);
+              _resolveAnim(widget.initial) ??
+              NibAnim.identity);
     animateTo(target, transition: widget.reverseTransition);
   }
 
@@ -1650,8 +1730,12 @@ class _NibMotionState extends State<NibMotion>
     if (size.isEmpty) return;
 
     final topLeft = renderObject.localToGlobal(Offset.zero);
-    final bounds =
-        Rect.fromLTWH(topLeft.dx, topLeft.dy, size.width, size.height);
+    final bounds = Rect.fromLTWH(
+      topLeft.dx,
+      topLeft.dy,
+      size.width,
+      size.height,
+    );
 
     final config = widget.viewport ?? const NibInViewConfig();
     final screenSize = MediaQuery.sizeOf(context);
@@ -1684,8 +1768,9 @@ class _NibMotionState extends State<NibMotion>
       }
       return !intersection.isEmpty;
     });
-    final visibleArea =
-        intersection.isEmpty ? 0.0 : intersection.width * intersection.height;
+    final visibleArea = intersection.isEmpty
+        ? 0.0
+        : intersection.width * intersection.height;
     final totalArea = bounds.width * bounds.height;
     final visibleFraction = totalArea <= 0 ? 0.0 : visibleArea / totalArea;
 
@@ -1718,7 +1803,8 @@ class _NibMotionState extends State<NibMotion>
   }
 
   void _revertFromInView() {
-    final target = _resolveAnim(widget.animate) ??
+    final target =
+        _resolveAnim(widget.animate) ??
         _resolveAnim(widget.initial) ??
         NibAnim.identity;
     animateTo(target, transition: widget.reverseTransition);
@@ -1772,7 +1858,8 @@ class _NibMotionState extends State<NibMotion>
       // just where it is, so a flick lands on the next point.
       final projectionSeconds =
           drag.snapProjection.inMicroseconds / Duration.microsecondsPerSecond;
-      final current = Offset(_translateX.value, _translateY.value) +
+      final current =
+          Offset(_translateX.value, _translateY.value) +
           velocity.pixelsPerSecond * projectionSeconds;
       final nearest = snapPoints.reduce(
         (a, b) => (a - current).distanceSquared <= (b - current).distanceSquared
@@ -1792,7 +1879,8 @@ class _NibMotionState extends State<NibMotion>
     }
 
     if (widget.whileDrag != null) {
-      final base = _resolveAnim(widget.animate) ??
+      final base =
+          _resolveAnim(widget.animate) ??
           _resolveAnim(widget.initial) ??
           NibAnim.identity;
       animateTo(
@@ -1826,17 +1914,25 @@ class _NibMotionState extends State<NibMotion>
     _inertiaSolvers['translateX']?.stop();
     _inertiaSolvers['translateY']?.stop();
 
-    final solverX = _springSolvers.putIfAbsent('translateX',
-        () => SpringSolver(vsync: this, value: _translateX, spring: spring));
+    final solverX = _springSolvers.putIfAbsent(
+      'translateX',
+      () => SpringSolver(vsync: this, value: _translateX, spring: spring),
+    );
     solverX.spring = spring;
     solverX.animateTo(
-        target: target.dx, initialVelocity: velocity.pixelsPerSecond.dx);
+      target: target.dx,
+      initialVelocity: velocity.pixelsPerSecond.dx,
+    );
 
-    final solverY = _springSolvers.putIfAbsent('translateY',
-        () => SpringSolver(vsync: this, value: _translateY, spring: spring));
+    final solverY = _springSolvers.putIfAbsent(
+      'translateY',
+      () => SpringSolver(vsync: this, value: _translateY, spring: spring),
+    );
     solverY.spring = spring;
     solverY.animateTo(
-        target: target.dy, initialVelocity: velocity.pixelsPerSecond.dy);
+      target: target.dy,
+      initialVelocity: velocity.pixelsPerSecond.dy,
+    );
   }
 
   /// Resolves this widget's `animate` against the variant name set by its
@@ -1860,7 +1956,8 @@ class _NibMotionState extends State<NibMotion>
         ancestorScope != null) {
       variantName = ancestorScope.variant;
       _staggerIndex ??= ancestorScope.indexCounter.next();
-      delay = ancestorScope.delayChildren +
+      delay =
+          ancestorScope.delayChildren +
           ancestorScope.staggerChildren * _staggerIndex!;
     }
 
@@ -1885,7 +1982,9 @@ class _NibMotionState extends State<NibMotion>
     _springSolvers['translateY']?.stop();
 
     final solverX = _inertiaSolvers.putIfAbsent(
-        'translateX', () => InertiaSolver(vsync: this, value: _translateX));
+      'translateX',
+      () => InertiaSolver(vsync: this, value: _translateX),
+    );
     final constraints = widget.drag?.constraints;
     solverX.animateTo(
       velocity: velocity.pixelsPerSecond.dx,
@@ -1894,7 +1993,9 @@ class _NibMotionState extends State<NibMotion>
     );
 
     final solverY = _inertiaSolvers.putIfAbsent(
-        'translateY', () => InertiaSolver(vsync: this, value: _translateY));
+      'translateY',
+      () => InertiaSolver(vsync: this, value: _translateY),
+    );
     solverY.animateTo(
       velocity: velocity.pixelsPerSecond.dy,
       min: constraints == null ? null : _dragBase.dy + constraints.top,
@@ -2033,8 +2134,9 @@ class _NibMotionState extends State<NibMotion>
     _maybeSyncVariant(ancestorScope);
 
     final animate = widget.animate;
-    final propagatedVariant =
-        animate is String ? animate : ancestorScope?.variant;
+    final propagatedVariant = animate is String
+        ? animate
+        : ancestorScope?.variant;
     final effectiveTransition =
         widget.transition ?? NibMotionConfig.defaultTransitionOf(context);
 
@@ -2054,7 +2156,10 @@ class _NibMotionState extends State<NibMotion>
 
     if (widget.whileHover != null) {
       inner = MouseRegion(
-          onEnter: _onHoverEnter, onExit: _onHoverExit, child: inner);
+        onEnter: _onHoverEnter,
+        onExit: _onHoverExit,
+        child: inner,
+      );
     }
 
     if (widget.whileTap != null || widget.drag != null) {
@@ -2094,8 +2199,9 @@ class _NibMotionState extends State<NibMotion>
       layoutId: widget.layoutId,
       layoutScope: NibLayoutScope.maybeOf(context),
       onLayoutFlip: _onLayoutFlip,
-      onPaintBoundsChanged:
-          widget.whileInView == null ? null : _onPaintBoundsChanged,
+      onPaintBoundsChanged: widget.whileInView == null
+          ? null
+          : _onPaintBoundsChanged,
       child: inner,
     );
   }

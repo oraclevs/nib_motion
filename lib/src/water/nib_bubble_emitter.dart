@@ -1,5 +1,6 @@
 import 'dart:math' as math;
 import 'dart:ui';
+
 import 'nib_water_controller.dart';
 
 /// Deterministic, bounded decorative air-bubble motion for one water controller.
@@ -8,16 +9,16 @@ import 'nib_water_controller.dart';
 /// The controller owns advancement. Do not share an emitter between controllers.
 class NibBubbleEmitter {
   /// Creates at most ten bubbles; defaults match a quiet, slow rise.
-  NibBubbleEmitter(
-      {this.seed = 1,
-      this.maxBubbles = 6,
-      this.interval = .55,
-      this.minRadius = 11,
-      this.maxRadius = 24,
-      this.minLifetime = 4.5,
-      this.maxLifetime = 6.7,
-      this.drift = 25})
-      : _random = math.Random(seed) {
+  NibBubbleEmitter({
+    this.seed = 1,
+    this.maxBubbles = 6,
+    this.interval = .55,
+    this.minRadius = 11,
+    this.maxRadius = 24,
+    this.minLifetime = 4.5,
+    this.maxLifetime = 6.7,
+    this.drift = 25,
+  }) : _random = math.Random(seed) {
     if (maxBubbles < 1 || maxBubbles > 10) {
       throw ArgumentError.value(maxBubbles, 'maxBubbles');
     }
@@ -104,28 +105,34 @@ class NibBubbleEmitter {
     if (_untilSpawn <= 0) {
       _untilSpawn = interval;
       if (_emitting && _bubbles.length < maxBubbles) {
-        _bubbles.add(_Bubble(
+        _bubbles.add(
+          _Bubble(
             _nextId++,
             _random.nextDouble(),
             minRadius + _random.nextDouble() * (maxRadius - minRadius),
             minLifetime + _random.nextDouble() * (maxLifetime - minLifetime),
-            _random.nextDouble() * math.pi * 2));
+            _random.nextDouble() * math.pi * 2,
+          ),
+        );
       }
     }
     return [
       for (final bubble in _bubbles)
         NibWaterDrop(
-            id: bubble.id,
-            center: Offset(
-                bubble.x * bounds.width +
-                    math.sin(bubble.age * 1.5 + bubble.phase) * drift,
-                bounds.height +
-                    bubble.radius -
-                    bubble.age /
-                        bubble.lifetime *
-                        (bounds.height + bubble.radius * 3)),
-            radius: bubble.radius *
-                (1 + math.max(0, bubble.age / bubble.lifetime - .92) * 5))
+          id: bubble.id,
+          center: Offset(
+            bubble.x * bounds.width +
+                math.sin(bubble.age * 1.5 + bubble.phase) * drift,
+            bounds.height +
+                bubble.radius -
+                bubble.age /
+                    bubble.lifetime *
+                    (bounds.height + bubble.radius * 3),
+          ),
+          radius:
+              bubble.radius *
+              (1 + math.max(0, bubble.age / bubble.lifetime - .92) * 5),
+        ),
     ];
   }
 }

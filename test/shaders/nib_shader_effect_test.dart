@@ -51,12 +51,12 @@ void main() {
     test('reads live values at call time', () {
       final a = MotionValue<double>(1);
       List<double> read() => NibShaderEffect.floatsFor(
-            time: 0,
-            size: Size.zero,
-            uniforms: [a],
-            includeTime: false,
-            includeSize: false,
-          );
+        time: 0,
+        size: Size.zero,
+        uniforms: [a],
+        includeTime: false,
+        includeSize: false,
+      );
       expect(read(), [1]);
       a.value = 2;
       expect(read(), [2]);
@@ -66,74 +66,104 @@ void main() {
   group('NibShaderEffect widget', () {
     testWidgets('requires exactly one of program / asset', (tester) async {
       expect(
-          () => NibShaderEffect(child: const SizedBox()), throwsAssertionError);
+        () => NibShaderEffect(child: const SizedBox()),
+        throwsAssertionError,
+      );
     });
 
     testWidgets('paints the child while the shader is loading', (tester) async {
-      await tester.pumpWidget(_host(const NibShaderEffect(
-        asset: NibShaderAssets.shimmer,
-        child: Text('content', textDirection: TextDirection.ltr),
-      )));
+      await tester.pumpWidget(
+        _host(
+          const NibShaderEffect(
+            asset: NibShaderAssets.shimmer,
+            child: Text('content', textDirection: TextDirection.ltr),
+          ),
+        ),
+      );
       expect(find.text('content'), findsOneWidget);
       expect(tester.takeException(), isNull);
     });
 
-    testWidgets('a missing asset reports the error and keeps the child',
-        (tester) async {
+    testWidgets('a missing asset reports the error and keeps the child', (
+      tester,
+    ) async {
       Object? error;
-      await tester.pumpWidget(_host(NibShaderEffect(
-        asset: 'shaders/does_not_exist.frag',
-        onLoadError: (e) => error = e,
-        child: const Text('content', textDirection: TextDirection.ltr),
-      )));
+      await tester.pumpWidget(
+        _host(
+          NibShaderEffect(
+            asset: 'shaders/does_not_exist.frag',
+            onLoadError: (e) => error = e,
+            child: const Text('content', textDirection: TextDirection.ltr),
+          ),
+        ),
+      );
       await tester.runAsync(
-          () => Future<void>.delayed(const Duration(milliseconds: 100)));
+        () => Future<void>.delayed(const Duration(milliseconds: 100)),
+      );
       await tester.pump();
       expect(error, isNotNull);
       expect(find.text('content'), findsOneWidget);
     });
 
     testWidgets('enabled:false never starts the time ticker', (tester) async {
-      await tester.pumpWidget(_host(const NibShaderEffect(
-        asset: NibShaderAssets.shimmer,
-        includeTime: true,
-        enabled: false,
-        child: SizedBox(width: 10, height: 10),
-      )));
+      await tester.pumpWidget(
+        _host(
+          const NibShaderEffect(
+            asset: NibShaderAssets.shimmer,
+            includeTime: true,
+            enabled: false,
+            child: SizedBox(width: 10, height: 10),
+          ),
+        ),
+      );
       await tester.pump();
       expect(tester.binding.transientCallbackCount, 0);
     });
 
-    testWidgets('includeTime runs a ticker; reduced motion does not',
-        (tester) async {
-      await tester.pumpWidget(_host(const NibShaderEffect(
-        asset: NibShaderAssets.shimmer,
-        includeTime: true,
-        child: SizedBox(width: 10, height: 10),
-      )));
+    testWidgets('includeTime runs a ticker; reduced motion does not', (
+      tester,
+    ) async {
+      await tester.pumpWidget(
+        _host(
+          const NibShaderEffect(
+            asset: NibShaderAssets.shimmer,
+            includeTime: true,
+            child: SizedBox(width: 10, height: 10),
+          ),
+        ),
+      );
       await tester.pump();
       expect(tester.binding.transientCallbackCount, greaterThan(0));
 
       NibMotionConfig.setReducedMotion(true);
       addTearDown(() => NibMotionConfig.setReducedMotion(null));
-      await tester.pumpWidget(_host(const NibShaderEffect(
-        asset: NibShaderAssets.shimmer,
-        includeTime: true,
-        child: SizedBox(width: 10, height: 11),
-      )));
+      await tester.pumpWidget(
+        _host(
+          const NibShaderEffect(
+            asset: NibShaderAssets.shimmer,
+            includeTime: true,
+            child: SizedBox(width: 10, height: 11),
+          ),
+        ),
+      );
       await tester.pump();
       expect(tester.binding.transientCallbackCount, 0);
     });
 
-    testWidgets('unmount mid-run leaves no ticker and no listeners',
-        (tester) async {
+    testWidgets('unmount mid-run leaves no ticker and no listeners', (
+      tester,
+    ) async {
       final u = MotionValue<double>(0);
-      await tester.pumpWidget(_host(NibShaderEffect(
-        asset: NibShaderAssets.shimmer,
-        includeTime: true,
-        uniforms: [u],
-        child: const SizedBox(width: 10, height: 10),
-      )));
+      await tester.pumpWidget(
+        _host(
+          NibShaderEffect(
+            asset: NibShaderAssets.shimmer,
+            includeTime: true,
+            uniforms: [u],
+            child: const SizedBox(width: 10, height: 10),
+          ),
+        ),
+      );
       await tester.pump(const Duration(milliseconds: 50));
       await tester.pumpWidget(const SizedBox());
       expect(tester.binding.transientCallbackCount, 0);
@@ -142,8 +172,9 @@ void main() {
       expect(u.hasListeners, isFalse);
     });
 
-    testWidgets('with a real program: uniform change repaints, no rebuild',
-        (tester) async {
+    testWidgets('with a real program: uniform change repaints, no rebuild', (
+      tester,
+    ) async {
       // Inside this package's own tests the shader asset key is the root one.
       FragmentProgram? program;
       await tester.runAsync(() async {
@@ -152,15 +183,21 @@ void main() {
       expect(program, isNotNull, reason: 'the real shader must load');
       var builds = 0;
       final u = MotionValue<double>(1);
-      await tester.pumpWidget(_host(NibShaderEffect(
-        program: program,
-        uniforms: [u], // shimmer.frag: uTime, uSpeed, ... (layout differs)
-        includeSize: false,
-        child: Builder(builder: (_) {
-          builds++;
-          return const SizedBox(width: 40, height: 40);
-        }),
-      )));
+      await tester.pumpWidget(
+        _host(
+          NibShaderEffect(
+            program: program,
+            uniforms: [u], // shimmer.frag: uTime, uSpeed, ... (layout differs)
+            includeSize: false,
+            child: Builder(
+              builder: (_) {
+                builds++;
+                return const SizedBox(width: 40, height: 40);
+              },
+            ),
+          ),
+        ),
+      );
       final mounted = builds;
       u.value = 2;
       await tester.pump();

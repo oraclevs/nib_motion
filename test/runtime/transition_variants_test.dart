@@ -3,9 +3,9 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:nib_motion/nib_motion.dart';
 
 Widget _wrap(Widget child) => Directionality(
-      textDirection: TextDirection.ltr,
-      child: Align(alignment: Alignment.topLeft, child: child),
-    );
+  textDirection: TextDirection.ltr,
+  child: Align(alignment: Alignment.topLeft, child: child),
+);
 
 RenderNibMotion _render(WidgetTester tester) {
   RenderNibMotion? found;
@@ -29,8 +29,12 @@ void main() {
     });
 
     test('a critically damped spring never overshoots', () {
-      final curve = NibSpringCurve(NibSpringDescription.fromDuration(
-          duration: const Duration(milliseconds: 400), bounce: 0));
+      final curve = NibSpringCurve(
+        NibSpringDescription.fromDuration(
+          duration: const Duration(milliseconds: 400),
+          bounce: 0,
+        ),
+      );
       final samples = [for (var i = 0; i <= 100; i++) curve.transform(i / 100)];
       expect(samples.every((v) => v <= 1.0 + 1e-9), isTrue);
       for (var i = 1; i < samples.length; i++) {
@@ -44,9 +48,10 @@ void main() {
       const frames = [
         NibKeyframe(at: 0, value: NibAnim(x: 0)),
         NibKeyframe(
-            at: 0.5,
-            value: NibAnim(x: 100),
-            spring: NibSpringDescription.wobbly),
+          at: 0.5,
+          value: NibAnim(x: 100),
+          spring: NibSpringDescription.wobbly,
+        ),
         NibKeyframe(at: 1, value: NibAnim(x: 0)),
       ];
       var peak = 0.0;
@@ -64,23 +69,31 @@ void main() {
 
     test('curve and spring are mutually exclusive', () {
       expect(
-          () => NibKeyframe(
-              at: 1,
-              value: const NibAnim(),
-              curve: Curves.easeIn,
-              spring: NibSpringDescription.gentle),
-          throwsAssertionError);
+        () => NibKeyframe(
+          at: 1,
+          value: const NibAnim(),
+          curve: Curves.easeIn,
+          spring: NibSpringDescription.gentle,
+        ),
+        throwsAssertionError,
+      );
     });
   });
 
   group('reverse and exit transitions', () {
     testWidgets('whileTap release uses reverseTransition', (tester) async {
-      await tester.pumpWidget(_wrap(const NibMotion(
-        whileTap: NibAnim(scale: 0.5),
-        transition: NibTransition(duration: Duration(milliseconds: 1000)),
-        reverseTransition: NibTransition(duration: Duration(milliseconds: 100)),
-        child: SizedBox(width: 50, height: 50),
-      )));
+      await tester.pumpWidget(
+        _wrap(
+          const NibMotion(
+            whileTap: NibAnim(scale: 0.5),
+            transition: NibTransition(duration: Duration(milliseconds: 1000)),
+            reverseTransition: NibTransition(
+              duration: Duration(milliseconds: 100),
+            ),
+            child: SizedBox(width: 50, height: 50),
+          ),
+        ),
+      );
       final g = await tester.startGesture(const Offset(25, 25));
       await tester.pump();
       await tester.pump(const Duration(seconds: 2));
@@ -88,17 +101,25 @@ void main() {
       await g.up();
       await tester.pump();
       await tester.pump(const Duration(milliseconds: 150));
-      expect(_render(tester).scaleX.value, closeTo(1.0, 0.02),
-          reason: 'reverse uses the fast 100ms transition');
+      expect(
+        _render(tester).scaleX.value,
+        closeTo(1.0, 0.02),
+        reason: 'reverse uses the fast 100ms transition',
+      );
     });
 
-    testWidgets('without reverseTransition the default transition is used',
-        (tester) async {
-      await tester.pumpWidget(_wrap(const NibMotion(
-        whileTap: NibAnim(scale: 0.5),
-        transition: NibTransition(duration: Duration(milliseconds: 1000)),
-        child: SizedBox(width: 50, height: 50),
-      )));
+    testWidgets('without reverseTransition the default transition is used', (
+      tester,
+    ) async {
+      await tester.pumpWidget(
+        _wrap(
+          const NibMotion(
+            whileTap: NibAnim(scale: 0.5),
+            transition: NibTransition(duration: Duration(milliseconds: 1000)),
+            child: SizedBox(width: 50, height: 50),
+          ),
+        ),
+      );
       final g = await tester.startGesture(const Offset(25, 25));
       await tester.pump();
       await tester.pump(const Duration(seconds: 2));
@@ -111,59 +132,77 @@ void main() {
 
     testWidgets('presence exit uses exitTransition', (tester) async {
       Widget host(bool on) => Directionality(
-            textDirection: TextDirection.ltr,
-            child: NibPresence(children: [
-              if (on)
-                const NibMotion(
-                  key: ValueKey('a'),
-                  exit: NibAnim(opacity: 0),
-                  transition:
-                      NibTransition(duration: Duration(milliseconds: 2000)),
-                  exitTransition:
-                      NibTransition(duration: Duration(milliseconds: 100)),
-                  child: SizedBox(width: 10, height: 10),
+        textDirection: TextDirection.ltr,
+        child: NibPresence(
+          children: [
+            if (on)
+              const NibMotion(
+                key: ValueKey('a'),
+                exit: NibAnim(opacity: 0),
+                transition: NibTransition(
+                  duration: Duration(milliseconds: 2000),
                 ),
-            ]),
-          );
+                exitTransition: NibTransition(
+                  duration: Duration(milliseconds: 100),
+                ),
+                child: SizedBox(width: 10, height: 10),
+              ),
+          ],
+        ),
+      );
       await tester.pumpWidget(host(true));
       await tester.pumpWidget(host(false));
       await tester.pump();
       await tester.pump(const Duration(milliseconds: 200));
-      expect(find.byKey(const ValueKey('a')), findsNothing,
-          reason: 'the 100ms exit transition finished');
+      expect(
+        find.byKey(const ValueKey('a')),
+        findsNothing,
+        reason: 'the 100ms exit transition finished',
+      );
     });
   });
 
   group('loop modes on NibMotion', () {
-    Widget loop(NibLoopMode? mode) => _wrap(NibMotionConfig(
-          entranceWarmup: Duration.zero,
-          child: NibMotion(
-            initial: const NibAnim(x: 0),
-            animate: const NibAnim(x: 100),
-            repeatAnimationInLoop: true,
-            loopMode: mode ?? NibLoopMode.pingPong,
-            transition: const NibTransition(
-                duration: Duration(milliseconds: 1000), curve: Curves.linear),
-            child: const SizedBox(width: 10, height: 10),
+    Widget loop(NibLoopMode? mode) => _wrap(
+      NibMotionConfig(
+        entranceWarmup: Duration.zero,
+        child: NibMotion(
+          initial: const NibAnim(x: 0),
+          animate: const NibAnim(x: 100),
+          repeatAnimationInLoop: true,
+          loopMode: mode ?? NibLoopMode.pingPong,
+          transition: const NibTransition(
+            duration: Duration(milliseconds: 1000),
+            curve: Curves.linear,
           ),
-        ));
+          child: const SizedBox(width: 10, height: 10),
+        ),
+      ),
+    );
 
     testWidgets('restart mode jumps back instead of reversing', (tester) async {
       await tester.pumpWidget(loop(NibLoopMode.restart));
       await tester.pump();
       await tester.pump(const Duration(milliseconds: 1250));
-      expect(_render(tester).translateX.value, closeTo(25, 8),
-          reason: 'second cycle restarted from the start');
+      expect(
+        _render(tester).translateX.value,
+        closeTo(25, 8),
+        reason: 'second cycle restarted from the start',
+      );
       await tester.pumpWidget(const SizedBox());
     });
 
-    testWidgets('pingPong (default) returns along the same path',
-        (tester) async {
+    testWidgets('pingPong (default) returns along the same path', (
+      tester,
+    ) async {
       await tester.pumpWidget(loop(null));
       await tester.pump();
       await tester.pump(const Duration(milliseconds: 1250));
-      expect(_render(tester).translateX.value, closeTo(75, 8),
-          reason: 'coming back from the far end');
+      expect(
+        _render(tester).translateX.value,
+        closeTo(75, 8),
+        reason: 'coming back from the far end',
+      );
       await tester.pumpWidget(const SizedBox());
     });
   });

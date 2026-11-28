@@ -2,6 +2,7 @@ import 'dart:math' as math;
 import 'dart:ui';
 
 import 'package:flutter/foundation.dart';
+
 import 'nib_bubble_emitter.dart';
 
 /// The current decorative body's coalescence or separation phase.
@@ -73,16 +74,15 @@ class NibWaterConfig {
     double? recovery,
     double? refraction,
     double? highlight,
-  }) =>
-      NibWaterConfig(
-        waveSpeed: waveSpeed ?? this.waveSpeed,
-        damping: damping ?? this.damping,
-        impulseStrength: impulseStrength ?? this.impulseStrength,
-        wavelength: wavelength ?? this.wavelength,
-        recovery: recovery ?? this.recovery,
-        refraction: refraction ?? this.refraction,
-        highlight: highlight ?? this.highlight,
-      );
+  }) => NibWaterConfig(
+    waveSpeed: waveSpeed ?? this.waveSpeed,
+    damping: damping ?? this.damping,
+    impulseStrength: impulseStrength ?? this.impulseStrength,
+    wavelength: wavelength ?? this.wavelength,
+    recovery: recovery ?? this.recovery,
+    refraction: refraction ?? this.refraction,
+    highlight: highlight ?? this.highlight,
+  );
 
   void _validate() {
     _checkRange(waveSpeed, 'waveSpeed', 0, 1000);
@@ -237,16 +237,16 @@ class NibWaterController extends ChangeNotifier {
 
   /// Immutable snapshots of current constituent position, identity and speed.
   List<NibWaterDrop> get drops => List.unmodifiable(
-        _drops.map(
-          (drop) => NibWaterDrop(
-            id: drop.id,
-            center: drop.center,
-            radius: drop.radius,
-            bodyId: drop.bodyId,
-            velocity: drop.velocity,
-          ),
-        ),
-      );
+    _drops.map(
+      (drop) => NibWaterDrop(
+        id: drop.id,
+        center: drop.center,
+        radius: drop.radius,
+        bodyId: drop.bodyId,
+        velocity: drop.velocity,
+      ),
+    ),
+  );
 
   /// Immutable snapshots of at most twelve live analytical wave impulses.
   List<NibWaterImpulse> get impulses => List.unmodifiable(_impulses);
@@ -271,9 +271,9 @@ class NibWaterController extends ChangeNotifier {
   ///
   /// Conserved between explicit scene replacement or emission operations. This is not the visible union area or 3D volume.
   double get massProxy => _drops.fold(
-        0,
-        (total, drop) => total + math.pi * drop.radius * drop.radius,
-      );
+    0,
+    (total, drop) => total + math.pi * drop.radius * drop.radius,
+  );
 
   /// Accepted active simulation seconds; paused or discarded time is excluded.
   double get simulationTime => _simulationTime;
@@ -357,10 +357,10 @@ class NibWaterController extends ChangeNotifier {
 
   /// Adds or moves one decorative body, preserving other body snapshots.
   void putDrop(NibWaterDrop drop) => setDrops([
-        for (final old in drops)
-          if (old.id != drop.id) old,
-        drop
-      ]);
+    for (final old in drops)
+      if (old.id != drop.id) old,
+    drop,
+  ]);
 
   /// Removes a decorative body by stable ID; no change if it is absent.
   void removeDrop(int id) {
@@ -565,9 +565,12 @@ class NibWaterController extends ChangeNotifier {
       final initial = group
           .map((drop) => _initial.firstWhere((item) => item.id == drop.id))
           .toList();
-      final total =
-          initial.fold(0.0, (sum, drop) => sum + _weight(drop.radius));
-      final origin = initial.fold(
+      final total = initial.fold(
+        0.0,
+        (sum, drop) => sum + _weight(drop.radius),
+      );
+      final origin =
+          initial.fold(
             Offset.zero,
             (sum, drop) => sum + drop.center * _weight(drop.radius),
           ) /
@@ -589,9 +592,11 @@ class NibWaterController extends ChangeNotifier {
         }
       }
       final expanded = offsets.map((offset) => offset * expansion).toList();
-      final extentX = expanded.map((offset) => offset.dx).reduce(math.max) -
+      final extentX =
+          expanded.map((offset) => offset.dx).reduce(math.max) -
           expanded.map((offset) => offset.dx).reduce(math.min);
-      final extentY = expanded.map((offset) => offset.dy).reduce(math.max) -
+      final extentY =
+          expanded.map((offset) => offset.dy).reduce(math.max) -
           expanded.map((offset) => offset.dy).reduce(math.min);
       if (coincident || extentX > 2000000 || extentY > 2000000) {
         var x = 0.0;
@@ -607,8 +612,9 @@ class NibWaterController extends ChangeNotifier {
         offsets = offsets.map((offset) => offset - weighted / total).toList();
         expansion = 1;
       }
-      final targets =
-          offsets.map((offset) => center + offset * expansion).toList();
+      final targets = offsets
+          .map((offset) => center + offset * expansion)
+          .toList();
       final minimumX = targets.map((target) => target.dx).reduce(math.min);
       final maximumX = targets.map((target) => target.dx).reduce(math.max);
       final minimumY = targets.map((target) => target.dy).reduce(math.min);
@@ -617,13 +623,13 @@ class NibWaterController extends ChangeNotifier {
         minimumX < -1000000
             ? -1000000 - minimumX
             : maximumX > 1000000
-                ? 1000000 - maximumX
-                : 0,
+            ? 1000000 - maximumX
+            : 0,
         minimumY < -1000000
             ? -1000000 - minimumY
             : maximumY > 1000000
-                ? 1000000 - maximumY
-                : 0,
+            ? 1000000 - maximumY
+            : 0,
       );
       for (var i = 0; i < group.length; i++) {
         group[i].target = _boundedPoint(targets[i] + translation);
@@ -715,8 +721,10 @@ class NibWaterController extends ChangeNotifier {
     final desired = drop.target + (error + combined * dt) * decay;
     final movement = _limit(desired - drop.center, _maxSpeed * dt);
     drop.center = _boundedPoint(drop.center + movement);
-    drop.velocity =
-        _limit((drop.velocity - combined * (rate * dt)) * decay, _maxSpeed);
+    drop.velocity = _limit(
+      (drop.velocity - combined * (rate * dt)) * decay,
+      _maxSpeed,
+    );
   }
 
   void _mergeConnected() {
@@ -751,7 +759,8 @@ class NibWaterController extends ChangeNotifier {
     for (var i = 0; i < 32; i++) {
       final farA = distance * (i + 1) / 32;
       final farB = distance * (1 - i / 32);
-      final lower = math.exp(-_ln2 * farA * farA / _weight(a.radius)) +
+      final lower =
+          math.exp(-_ln2 * farA * farA / _weight(a.radius)) +
           math.exp(-_ln2 * farB * farB / _weight(b.radius));
       if (lower < .52) return false;
     }
@@ -810,8 +819,8 @@ class NibWaterController extends ChangeNotifier {
   }
 
   static double _field(_Drop drop, Offset point) => math.exp(
-        -_ln2 * (point - drop.center).distanceSquared / _weight(drop.radius),
-      );
+    -_ln2 * (point - drop.center).distanceSquared / _weight(drop.radius),
+  );
 
   static Offset _centroid(List<_Drop> group) {
     var sum = Offset.zero;
@@ -830,19 +839,19 @@ class NibWaterController extends ChangeNotifier {
       value.distance > maximum ? value / value.distance * maximum : value;
 
   static Offset _boundedPoint(Offset point) => Offset(
-        point.dx.clamp(-1000000, 1000000).toDouble(),
-        point.dy.clamp(-1000000, 1000000).toDouble(),
-      );
+    point.dx.clamp(-1000000, 1000000).toDouble(),
+    point.dy.clamp(-1000000, 1000000).toDouble(),
+  );
 }
 
 class _Drop {
   _Drop(NibWaterDrop drop)
-      : id = drop.id,
-        radius = drop.radius,
-        bodyId = drop.bodyId,
-        center = drop.center,
-        target = drop.center,
-        velocity = drop.velocity;
+    : id = drop.id,
+      radius = drop.radius,
+      bodyId = drop.bodyId,
+      center = drop.center,
+      target = drop.center,
+      velocity = drop.velocity;
 
   final int id;
   final double radius;
@@ -865,7 +874,10 @@ class _Drag {
 void _checkRange(double value, String name, double minimum, double maximum) {
   if (!value.isFinite || value < minimum || value > maximum) {
     throw ArgumentError.value(
-        value, name, 'Must be finite and in $minimum..$maximum');
+      value,
+      name,
+      'Must be finite and in $minimum..$maximum',
+    );
   }
 }
 

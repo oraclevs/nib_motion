@@ -141,22 +141,22 @@ class NibNavBarStyle {
 
   @override
   int get hashCode => Object.hash(
-        backgroundColor,
-        activeColor,
-        inactiveColor,
-        height,
-        padding,
-        margin,
-        elevation,
-        borderRadius,
-        border,
-        iconSize,
-        labelStyle,
-        glass,
-        glassTint,
-        glassBlur,
-        glassHighlight,
-      );
+    backgroundColor,
+    activeColor,
+    inactiveColor,
+    height,
+    padding,
+    margin,
+    elevation,
+    borderRadius,
+    border,
+    iconSize,
+    labelStyle,
+    glass,
+    glassTint,
+    glassBlur,
+    glassHighlight,
+  );
 }
 
 /// The visual style of the active-item indicator drawn by a `NibNavBar`.

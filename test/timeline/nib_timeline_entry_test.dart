@@ -12,10 +12,11 @@ void main() {
       const transition = NibTransition(duration: Duration(milliseconds: 50));
 
       final entry = NibTimelineEntry(
-          controller: controller,
-          target: target,
-          at: at,
-          transition: transition);
+        controller: controller,
+        target: target,
+        at: at,
+        transition: transition,
+      );
 
       expect(entry.controller, same(controller));
       expect(entry.target, target);
@@ -28,9 +29,10 @@ void main() {
       addTearDown(controller.dispose);
 
       final entry = NibTimelineEntry(
-          controller: controller,
-          target: const NibAnim(opacity: 1.0),
-          at: Duration.zero);
+        controller: controller,
+        target: const NibAnim(opacity: 1.0),
+        at: Duration.zero,
+      );
 
       expect(entry.transition, isNull);
     });
@@ -42,10 +44,16 @@ void main() {
       const target = NibAnim(opacity: 1.0);
       const at = Duration(milliseconds: 100);
 
-      final a =
-          NibTimelineEntry(controller: controller, target: target, at: at);
-      final b =
-          NibTimelineEntry(controller: controller, target: target, at: at);
+      final a = NibTimelineEntry(
+        controller: controller,
+        target: target,
+        at: at,
+      );
+      final b = NibTimelineEntry(
+        controller: controller,
+        target: target,
+        at: at,
+      );
 
       expect(a, equals(b));
       expect(a.hashCode, equals(b.hashCode));

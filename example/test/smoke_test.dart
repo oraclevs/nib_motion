@@ -1,5 +1,5 @@
 // Pumps every demo screen and pokes its controls; fails on any exception.
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:nib_motion_example/demos.dart';
 import 'package:nib_motion_example/screens/interruption_screen.dart';
@@ -18,8 +18,7 @@ Future<void> _frames(WidgetTester tester, [int n = 6]) async {
 void main() {
   for (final size in const [Size(420, 900), Size(1200, 800)]) {
     for (final entry in demoEntries) {
-      testWidgets(
-          '${entry.title} builds, animates and takes input '
+      testWidgets('${entry.title} builds, animates and takes input '
           '(${size.width.toInt()}x${size.height.toInt()})', (tester) async {
         await tester.binding.setSurfaceSize(size);
         addTearDown(() => tester.binding.setSurfaceSize(null));
@@ -31,7 +30,7 @@ void main() {
           ActionChip,
           FilterChip,
           ChoiceChip,
-          Switch
+          Switch,
         ]) {
           final finder = find.byType(type);
           for (var i = 0; i < finder.evaluate().length && i < 4; i++) {
@@ -62,29 +61,36 @@ void main() {
     await tester.pumpWidget(const DemosApp(initialPath: '/'));
     await tester.pumpAndSettle();
     await tester.enterText(
-        find.byKey(const ValueKey('gallery-search')), 'Interruption');
+      find.byKey(const ValueKey('gallery-search')),
+      'Interruption',
+    );
     await tester.tap(find.byKey(const ValueKey('nav-interruption')));
     await tester.pumpAndSettle();
     expect(find.byType(InterruptionScreen), findsOneWidget);
     await tester.pumpWidget(const SizedBox());
   });
 
-  testWidgets('interruption demo: retargeting mid-flight reports live velocity',
-      (tester) async {
-    await tester.binding.setSurfaceSize(const Size(420, 900));
-    addTearDown(() => tester.binding.setSurfaceSize(null));
-    await tester.pumpWidget(const MaterialApp(home: InterruptionScreen()));
-    final track = find.byType(GestureDetector).first;
-    final topLeft = tester.getTopLeft(track);
-    await tester.tapAt(topLeft + const Offset(300, 40));
-    await tester.pump();
-    await tester.pump(const Duration(milliseconds: 120));
-    expect(find.textContaining('velocity = 0 px/s'), findsNothing,
-        reason: 'mid-flight the readout shows non-zero velocity');
-    await tester.pump(const Duration(seconds: 6));
-    expect(find.textContaining('velocity = 0 px/s'), findsOneWidget);
-    await tester.pumpWidget(const SizedBox());
-  });
+  testWidgets(
+    'interruption demo: retargeting mid-flight reports live velocity',
+    (tester) async {
+      await tester.binding.setSurfaceSize(const Size(420, 900));
+      addTearDown(() => tester.binding.setSurfaceSize(null));
+      await tester.pumpWidget(const MaterialApp(home: InterruptionScreen()));
+      final track = find.byType(GestureDetector).first;
+      final topLeft = tester.getTopLeft(track);
+      await tester.tapAt(topLeft + const Offset(300, 40));
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 120));
+      expect(
+        find.textContaining('velocity = 0 px/s'),
+        findsNothing,
+        reason: 'mid-flight the readout shows non-zero velocity',
+      );
+      await tester.pump(const Duration(seconds: 6));
+      expect(find.textContaining('velocity = 0 px/s'), findsOneWidget);
+      await tester.pumpWidget(const SizedBox());
+    },
+  );
 
   testWidgets('routes: dialog returns its result and closes', (tester) async {
     await tester.binding.setSurfaceSize(const Size(420, 900));
@@ -100,8 +106,9 @@ void main() {
     await tester.pumpWidget(const SizedBox());
   });
 
-  testWidgets('routes: back-swipe page pops when dragged past the threshold',
-      (tester) async {
+  testWidgets('routes: back-swipe page pops when dragged past the threshold', (
+    tester,
+  ) async {
     await tester.binding.setSurfaceSize(const Size(420, 900));
     addTearDown(() => tester.binding.setSurfaceSize(null));
     await tester.pumpWidget(const MaterialApp(home: RoutesScreen()));
@@ -114,8 +121,9 @@ void main() {
     await tester.pumpWidget(const SizedBox());
   });
 
-  testWidgets('sliver: inserting a row adds it and the list keeps working',
-      (tester) async {
+  testWidgets('sliver: inserting a row adds it and the list keeps working', (
+    tester,
+  ) async {
     await tester.binding.setSurfaceSize(const Size(420, 900));
     addTearDown(() => tester.binding.setSurfaceSize(null));
     await tester.pumpWidget(const MaterialApp(home: SliverScreen()));
@@ -130,16 +138,19 @@ void main() {
     await tester.pumpWidget(const SizedBox());
   });
 
-  testWidgets('velocity: the readout is non-zero after a fling',
-      (tester) async {
+  testWidgets('velocity: the readout is non-zero after a fling', (
+    tester,
+  ) async {
     await tester.binding.setSurfaceSize(const Size(420, 900));
     addTearDown(() => tester.binding.setSurfaceSize(null));
     await tester.pumpWidget(const MaterialApp(home: VelocityScreen()));
     await _frames(tester);
     final g = await tester.startGesture(tester.getCenter(find.text('fling')));
     for (var i = 1; i <= 4; i++) {
-      await g.moveBy(const Offset(25, 0),
-          timeStamp: Duration(milliseconds: 8 * i));
+      await g.moveBy(
+        const Offset(25, 0),
+        timeStamp: Duration(milliseconds: 8 * i),
+      );
     }
     await g.up(timeStamp: const Duration(milliseconds: 40));
     await tester.pump();
@@ -163,8 +174,9 @@ void main() {
     await tester.pumpWidget(const SizedBox());
   });
 
-  testWidgets('pages: swiping the PageView moves to the next page',
-      (tester) async {
+  testWidgets('pages: swiping the PageView moves to the next page', (
+    tester,
+  ) async {
     await tester.binding.setSurfaceSize(const Size(420, 1000));
     addTearDown(() => tester.binding.setSurfaceSize(null));
     await tester.pumpWidget(const MaterialApp(home: PagesScreen()));

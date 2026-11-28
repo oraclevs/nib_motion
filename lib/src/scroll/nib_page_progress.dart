@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart' show TabController;
+import 'package:material_ui/material_ui.dart' show TabController;
 import 'package:flutter/widgets.dart';
 
 import '../values/derived_motion_value.dart';
@@ -18,9 +18,9 @@ import '../values/motion_value.dart';
 class NibPageProgress {
   /// Starts following [controller]. Call [dispose] when done.
   NibPageProgress(PageController pageController)
-      : controller = pageController,
-        tabController = null,
-        page = MotionValue<double>(_currentPage(pageController)) {
+    : controller = pageController,
+      tabController = null,
+      page = MotionValue<double>(_currentPage(pageController)) {
     pageController.addListener(_onScroll);
   }
 
@@ -28,9 +28,9 @@ class NibPageProgress {
   /// it moves continuously through both taps (`animateTo`) and swipes of an
   /// attached `TabBarView`. Call [dispose] when done.
   NibPageProgress.tab(TabController controller)
-      : controller = null,
-        tabController = controller,
-        page = MotionValue<double>(_tabPage(controller)) {
+    : controller = null,
+      tabController = controller,
+      page = MotionValue<double>(_tabPage(controller)) {
     controller.animation?.addListener(_onScroll);
     controller.addListener(_onScroll);
   }
@@ -47,8 +47,8 @@ class NibPageProgress {
 
   static double _currentPage(PageController c) =>
       c.hasClients && c.position.haveDimensions
-          ? (c.page ?? c.initialPage.toDouble())
-          : c.initialPage.toDouble();
+      ? (c.page ?? c.initialPage.toDouble())
+      : c.initialPage.toDouble();
 
   static double _tabPage(TabController c) =>
       c.animation?.value ?? c.index.toDouble();

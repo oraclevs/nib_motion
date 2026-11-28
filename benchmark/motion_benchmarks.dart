@@ -11,8 +11,10 @@ import 'package:nib_motion/nib_motion.dart';
 void _report(String name, Stopwatch sw, int ops, [String extra = '']) {
   final perOp = sw.elapsedMicroseconds / ops;
   // ignore: avoid_print
-  print('BENCH $name: ${sw.elapsedMilliseconds} ms total, '
-      '${perOp.toStringAsFixed(3)} us/op $extra');
+  print(
+    'BENCH $name: ${sw.elapsedMilliseconds} ms total, '
+    '${perOp.toStringAsFixed(3)} us/op $extra',
+  );
 }
 
 void main() {
@@ -59,14 +61,20 @@ void main() {
       }
     }
     sw.stop();
-    _report('1000 mapRange fan-out per frame', sw, frames,
-        '(per-frame; sink=$sink)');
+    _report(
+      '1000 mapRange fan-out per frame',
+      sw,
+      frames,
+      '(per-frame; sink=$sink)',
+    );
   });
 
   test('reactive: computed value over 8 dependencies, read at paint', () {
     final deps = [for (var i = 0; i < 8; i++) MotionValue<double>(0)];
     final c = MotionValue.computed(
-        deps, () => deps.fold<double>(0, (a, d) => a + d.value));
+      deps,
+      () => deps.fold<double>(0, (a, d) => a + d.value),
+    );
     var sink = 0.0;
     c.addListener(() {});
     const frames = 100000;
@@ -81,15 +89,17 @@ void main() {
     _report('computed(8 deps): 8 writes + 1 read', sw, frames, 'sink=$sink');
   });
 
-  testWidgets('physics: 500 concurrent springs stepping 60 frames',
-      (tester) async {
+  testWidgets('physics: 500 concurrent springs stepping 60 frames', (
+    tester,
+  ) async {
     final values = [for (var i = 0; i < 500; i++) MotionValue<double>(0)];
     final solvers = [
       for (final v in values)
         SpringSolver(
-            vsync: const TestVSync(),
-            value: v,
-            spring: NibSpringDescription.wobbly),
+          vsync: const TestVSync(),
+          value: v,
+          spring: NibSpringDescription.wobbly,
+        ),
     ];
     var notifications = 0;
     for (final v in values) {
@@ -104,30 +114,41 @@ void main() {
       await tester.pump(const Duration(milliseconds: 16));
     }
     sw.stop();
-    _report('500 springs, 60 frames', sw, 60,
-        '(per-frame incl. test harness; notifications=$notifications)');
+    _report(
+      '500 springs, 60 frames',
+      sw,
+      60,
+      '(per-frame incl. test harness; notifications=$notifications)',
+    );
     for (final s in solvers) {
       s.dispose();
     }
   });
 
-  testWidgets('widgets: 200 NibMotion springing, rebuild count',
-      (tester) async {
+  testWidgets('widgets: 200 NibMotion springing, rebuild count', (
+    tester,
+  ) async {
     var builds = 0;
     final controllers = [for (var i = 0; i < 200; i++) NibMotionController()];
-    await tester.pumpWidget(Directionality(
-      textDirection: TextDirection.ltr,
-      child: Wrap(children: [
-        for (final c in controllers)
-          NibMotion(
-            controller: c,
-            child: Builder(builder: (_) {
-              builds++;
-              return const SizedBox(width: 10, height: 10);
-            }),
-          ),
-      ]),
-    ));
+    await tester.pumpWidget(
+      Directionality(
+        textDirection: TextDirection.ltr,
+        child: Wrap(
+          children: [
+            for (final c in controllers)
+              NibMotion(
+                controller: c,
+                child: Builder(
+                  builder: (_) {
+                    builds++;
+                    return const SizedBox(width: 10, height: 10);
+                  },
+                ),
+              ),
+          ],
+        ),
+      ),
+    );
     final mounted = builds;
     for (final c in controllers) {
       c.start(target: const NibAnim(x: 40, scale: 1.4));
@@ -137,24 +158,29 @@ void main() {
       await tester.pump(const Duration(milliseconds: 16));
     }
     sw.stop();
-    _report('200 NibMotion, 60 frames', sw, 60,
-        '(per-frame incl. harness; rebuilds during animation=${builds - mounted})');
+    _report(
+      '200 NibMotion, 60 frames',
+      sw,
+      60,
+      '(per-frame incl. harness; rebuilds during animation=${builds - mounted})',
+    );
     expect(builds - mounted, 0);
   });
 
   testWidgets('presence: 100 items x 40 rapid toggles', (tester) async {
     Widget item(int i) => NibMotion(
-          key: ValueKey(i),
-          initial: const NibAnim(opacity: 0),
-          animate: const NibAnim(opacity: 1),
-          exit: const NibAnim(opacity: 0),
-          child: const SizedBox(width: 10, height: 10),
-        );
+      key: ValueKey(i),
+      initial: const NibAnim(opacity: 0),
+      animate: const NibAnim(opacity: 1),
+      exit: const NibAnim(opacity: 0),
+      child: const SizedBox(width: 10, height: 10),
+    );
     Widget host(bool on) => Directionality(
-          textDirection: TextDirection.ltr,
-          child: NibPresence(
-              children: [for (var i = 0; i < (on ? 100 : 20); i++) item(i)]),
-        );
+      textDirection: TextDirection.ltr,
+      child: NibPresence(
+        children: [for (var i = 0; i < (on ? 100 : 20); i++) item(i)],
+      ),
+    );
     await tester.pumpWidget(host(true));
     final sw = Stopwatch()..start();
     for (var i = 0; i < 40; i++) {

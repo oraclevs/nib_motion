@@ -31,7 +31,10 @@ Widget _host({
                     const Align(
                       alignment: Alignment.topLeft,
                       child: SizedBox(
-                          key: ValueKey('homeBox'), width: 40, height: 40),
+                        key: ValueKey('homeBox'),
+                        width: 40,
+                        height: 40,
+                      ),
                     ),
               ),
             ),
@@ -47,19 +50,22 @@ double _homeX(WidgetTester tester) => tester
     .dx;
 
 Future<void> _pushDetail(WidgetTester tester, {bool backSwipe = true}) async {
-  _navKey.currentState!.push(NibPageRoute<void>(
-    backSwipe: backSwipe,
-    initial: NibAnim.identity,
-    transition: NibTransition.springSnappy,
-    builder: (_) => const SizedBox.expand(key: ValueKey('detail')),
-  ));
+  _navKey.currentState!.push(
+    NibPageRoute<void>(
+      backSwipe: backSwipe,
+      initial: NibAnim.identity,
+      transition: NibTransition.springSnappy,
+      builder: (_) => const SizedBox.expand(key: ValueKey('detail')),
+    ),
+  );
   await tester.pumpAndSettle();
 }
 
 void main() {
   group('back-swipe parallax of the route below', () {
-    testWidgets('the page below slides in from the side as the top page drags',
-        (tester) async {
+    testWidgets('the page below slides in from the side as the top page drags', (
+      tester,
+    ) async {
       await tester.pumpWidget(_host());
       await tester.pumpAndSettle();
       await _pushDetail(tester);
@@ -106,35 +112,45 @@ void main() {
       await tester.pumpAndSettle();
     });
 
-    testWidgets('a cancelled swipe leaves the page below at rest',
-        (tester) async {
+    testWidgets('a cancelled swipe leaves the page below at rest', (
+      tester,
+    ) async {
       await tester.pumpWidget(_host());
       await tester.pumpAndSettle();
       await _pushDetail(tester);
       final g = await tester.startGesture(const Offset(5, 300));
-      await g.moveBy(const Offset(30, 0),
-          timeStamp: const Duration(milliseconds: 100));
-      await g.moveBy(const Offset(30, 0),
-          timeStamp: const Duration(milliseconds: 600));
+      await g.moveBy(
+        const Offset(30, 0),
+        timeStamp: const Duration(milliseconds: 100),
+      );
+      await g.moveBy(
+        const Offset(30, 0),
+        timeStamp: const Duration(milliseconds: 600),
+      );
       await g.up(timeStamp: const Duration(milliseconds: 1200));
       await tester.pumpAndSettle();
       expect(find.byKey(const ValueKey('detail')), findsOneWidget);
       expect(_homeX(tester), 0);
     });
 
-    testWidgets(
-        'a committed swipe ends with the page below at rest and '
+    testWidgets('a committed swipe ends with the page below at rest and '
         'current, moving monotonically', (tester) async {
       await tester.pumpWidget(_host());
       await tester.pumpAndSettle();
       await _pushDetail(tester);
       final g = await tester.startGesture(const Offset(5, 300));
-      await g.moveBy(const Offset(60, 0),
-          timeStamp: const Duration(milliseconds: 8));
-      await g.moveBy(const Offset(60, 0),
-          timeStamp: const Duration(milliseconds: 16));
-      await g.moveBy(const Offset(60, 0),
-          timeStamp: const Duration(milliseconds: 24));
+      await g.moveBy(
+        const Offset(60, 0),
+        timeStamp: const Duration(milliseconds: 8),
+      );
+      await g.moveBy(
+        const Offset(60, 0),
+        timeStamp: const Duration(milliseconds: 16),
+      );
+      await g.moveBy(
+        const Offset(60, 0),
+        timeStamp: const Duration(milliseconds: 24),
+      );
       await g.up(timeStamp: const Duration(milliseconds: 25));
       await tester.pump();
       var previous = _homeX(tester);
@@ -142,8 +158,11 @@ void main() {
       for (var i = 0; i < 40; i++) {
         await tester.pump(const Duration(milliseconds: 16));
         final x = _homeX(tester);
-        expect(x, greaterThanOrEqualTo(previous - 0.01),
-            reason: 'follows the departing page toward rest');
+        expect(
+          x,
+          greaterThanOrEqualTo(previous - 0.01),
+          reason: 'follows the departing page toward rest',
+        );
         previous = x;
       }
       await tester.pumpAndSettle();
@@ -151,8 +170,7 @@ void main() {
       expect(_homeX(tester), 0);
     });
 
-    testWidgets(
-        'a normal (non-swipe) push or pop never offsets the page '
+    testWidgets('a normal (non-swipe) push or pop never offsets the page '
         'below', (tester) async {
       await tester.pumpWidget(_host());
       await tester.pumpAndSettle();
@@ -170,20 +188,24 @@ void main() {
     final source = GlobalKey();
 
     Widget homeWithSource() => Center(
-          child: NibSharedSource(
-            sourceKey: source,
-            child: const SizedBox(key: ValueKey('src'), width: 80, height: 80),
-          ),
-        );
+      child: NibSharedSource(
+        sourceKey: source,
+        child: const SizedBox(key: ValueKey('src'), width: 80, height: 80),
+      ),
+    );
 
     double sourceOpacity(WidgetTester tester) => tester
-        .widget<Opacity>(find.ancestor(
+        .widget<Opacity>(
+          find.ancestor(
             of: find.byKey(const ValueKey('src')),
-            matching: find.byType(Opacity)))
+            matching: find.byType(Opacity),
+          ),
+        )
         .opacity;
 
-    testWidgets('hidden once the route enters, restored when it is gone',
-        (tester) async {
+    testWidgets('hidden once the route enters, restored when it is gone', (
+      tester,
+    ) async {
       await tester.pumpWidget(_host(homeChild: homeWithSource()));
       await tester.pumpAndSettle();
       expect(sourceOpacity(tester), 1);
@@ -203,14 +225,16 @@ void main() {
       _navKey.currentState!.pop();
       await tester.pump();
       await tester.pump(const Duration(milliseconds: 30));
-      expect(sourceOpacity(tester), 0,
-          reason: 'not shown until the content is back over it');
+      expect(
+        sourceOpacity(tester),
+        0,
+        reason: 'not shown until the content is back over it',
+      );
       await tester.pumpAndSettle();
       expect(sourceOpacity(tester), 1);
     });
 
-    testWidgets(
-        'popping before the route finished entering still restores '
+    testWidgets('popping before the route finished entering still restores '
         'the source', (tester) async {
       await tester.pumpWidget(_host(homeChild: homeWithSource()));
       await tester.pumpAndSettle();
@@ -226,8 +250,7 @@ void main() {
       expect(sourceOpacity(tester), 1);
     });
 
-    testWidgets(
-        'two routes sharing one source: shown only when both are '
+    testWidgets('two routes sharing one source: shown only when both are '
         'gone', (tester) async {
       await tester.pumpWidget(_host(homeChild: homeWithSource()));
       await tester.pumpAndSettle();
@@ -248,12 +271,15 @@ void main() {
       expect(sourceOpacity(tester), 1);
     });
 
-    testWidgets('a plain GlobalKey (no NibSharedSource) still works',
-        (tester) async {
+    testWidgets('a plain GlobalKey (no NibSharedSource) still works', (
+      tester,
+    ) async {
       final plain = GlobalKey();
-      await tester.pumpWidget(_host(
-        homeChild: Center(child: SizedBox(key: plain, width: 80, height: 80)),
-      ));
+      await tester.pumpWidget(
+        _host(
+          homeChild: Center(child: SizedBox(key: plain, width: 80, height: 80)),
+        ),
+      );
       await tester.pumpAndSettle();
       showNibDialog<void>(
         context: _navKey.currentContext!,
@@ -268,8 +294,9 @@ void main() {
       expect(tester.takeException(), isNull);
     });
 
-    testWidgets('a source that unmounted while the route is open is safe',
-        (tester) async {
+    testWidgets('a source that unmounted while the route is open is safe', (
+      tester,
+    ) async {
       await tester.pumpWidget(_host(homeChild: homeWithSource()));
       await tester.pumpAndSettle();
       showNibDialog<void>(

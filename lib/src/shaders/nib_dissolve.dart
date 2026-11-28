@@ -195,7 +195,9 @@ class _NibDissolveLayer extends SingleChildRenderObjectWidget {
 
   @override
   void updateRenderObject(
-      BuildContext context, RenderNibDissolve renderObject) {
+    BuildContext context,
+    RenderNibDissolve renderObject,
+  ) {
     renderObject
       ..progress = progress
       ..program = program
@@ -219,9 +221,9 @@ class RenderNibDissolve extends RenderRepaintBoundary {
     required FragmentProgram program,
     required double noiseScale,
     super.child,
-  })  : _progress = progress,
-        _program = program,
-        _noiseScale = noiseScale {
+  }) : _progress = progress,
+       _program = program,
+       _noiseScale = noiseScale {
     _shader = _program.fragmentShader();
     _progress.addListener(_onProgressChanged);
   }

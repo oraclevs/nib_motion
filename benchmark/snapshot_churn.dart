@@ -13,8 +13,10 @@ void main() {
     final owners = List<RenderBox>.generate(
       count,
       (_) => RenderConstrainedBox(
-        additionalConstraints:
-            const BoxConstraints.tightFor(width: 1, height: 1),
+        additionalConstraints: const BoxConstraints.tightFor(
+          width: 1,
+          height: 1,
+        ),
       ),
     );
     final rect = const Rect.fromLTWH(0, 0, 1, 1);
@@ -44,15 +46,21 @@ void main() {
       detachUs.add(watch.elapsedMicroseconds);
       rssDeltas.add(ProcessInfo.currentRss - beforeRss);
       expect(scope.length, count);
-      await tester
-          .pump(NibLayoutScopeData.maxAge + const Duration(milliseconds: 1));
-      expect(scope.length, 0,
-          reason: 'timers must release quiet detached snapshots');
+      await tester.pump(
+        NibLayoutScopeData.maxAge + const Duration(milliseconds: 1),
+      );
+      expect(
+        scope.length,
+        0,
+        reason: 'timers must release quiet detached snapshots',
+      );
       scope.dispose();
     }
     // ignore: avoid_print
-    print('SNAPSHOT_CHURN count=$count rounds=$rounds '
-        'record_only_us=$recordOnlyUs record_plus_detach_us=$detachUs '
-        'rss_delta_bytes=$rssDeltas');
+    print(
+      'SNAPSHOT_CHURN count=$count rounds=$rounds '
+      'record_only_us=$recordOnlyUs record_plus_detach_us=$detachUs '
+      'rss_delta_bytes=$rssDeltas',
+    );
   });
 }

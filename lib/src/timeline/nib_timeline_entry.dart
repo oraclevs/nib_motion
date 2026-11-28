@@ -44,9 +44,9 @@ class NibTimelineEntry {
     this.transition,
     this.label,
     this.from,
-  })  : anchor = NibTimelineAnchor.absolute,
-        reference = null,
-        offset = Duration.zero;
+  }) : anchor = NibTimelineAnchor.absolute,
+       reference = null,
+       offset = Duration.zero;
 
   /// An entry that starts when [reference] (a [label]) has finished, or when
   /// the previous entry in the list has finished if [reference] is `null`,
@@ -59,8 +59,8 @@ class NibTimelineEntry {
     this.transition,
     this.label,
     this.from,
-  })  : anchor = NibTimelineAnchor.afterEnd,
-        at = Duration.zero;
+  }) : anchor = NibTimelineAnchor.afterEnd,
+       at = Duration.zero;
 
   /// An entry that starts together with the entry labelled [reference], plus
   /// [offset].
@@ -72,8 +72,8 @@ class NibTimelineEntry {
     this.transition,
     this.label,
     this.from,
-  })  : anchor = NibTimelineAnchor.withStart,
-        at = Duration.zero;
+  }) : anchor = NibTimelineAnchor.withStart,
+       at = Duration.zero;
 
   /// The controller to drive.
   final NibMotionController controller;
@@ -111,13 +111,13 @@ class NibTimelineEntry {
 
   /// Returns a copy with absolute start [at].
   NibTimelineEntry resolvedAt(Duration at) => NibTimelineEntry(
-        controller: controller,
-        target: target,
-        at: at,
-        transition: transition,
-        label: label,
-        from: from,
-      );
+    controller: controller,
+    target: target,
+    at: at,
+    transition: transition,
+    label: label,
+    from: from,
+  );
 
   @override
   bool operator ==(Object other) {
@@ -135,6 +135,15 @@ class NibTimelineEntry {
   }
 
   @override
-  int get hashCode => Object.hash(controller, target, at, transition, label,
-      from, anchor, reference, offset);
+  int get hashCode => Object.hash(
+    controller,
+    target,
+    at,
+    transition,
+    label,
+    from,
+    anchor,
+    reference,
+    offset,
+  );
 }

@@ -1,6 +1,6 @@
 import 'dart:math' as math;
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter/physics.dart';
 import 'package:nib_motion/nib_motion.dart';
 
@@ -20,8 +20,10 @@ class _SimulationScreenState extends State<SimulationScreen>
   static const double _gravity = 2400;
   static const double _ball = 48;
   final MotionValue<double> _y = MotionValue<double>(0);
-  late final NibSimulationDriver _driver =
-      NibSimulationDriver(vsync: this, value: _y);
+  late final NibSimulationDriver _driver = NibSimulationDriver(
+    vsync: this,
+    value: _y,
+  );
   double _floor = 300;
   int _bounces = 0;
   int _run = 0;
@@ -34,8 +36,9 @@ class _SimulationScreenState extends State<SimulationScreen>
   }
 
   void _fall(double from, double velocity, int run) {
-    final impact =
-        math.sqrt(velocity * velocity + 2 * _gravity * (_floor - from));
+    final impact = math.sqrt(
+      velocity * velocity + 2 * _gravity * (_floor - from),
+    );
     _driver.run(GravitySimulation(_gravity, from, _floor, velocity)).then((_) {
       if (!mounted || run != _run) return;
       final bounce = impact * 0.6;
@@ -71,32 +74,39 @@ class _SimulationScreenState extends State<SimulationScreen>
   Widget build(BuildContext context) {
     return DemoScaffold(
       title: 'Custom Simulation',
-      blurb: 'NibSimulationDriver runs any Flutter Simulation on a '
+      blurb:
+          'NibSimulationDriver runs any Flutter Simulation on a '
           'MotionValue. Here a GravitySimulation drops the ball; each impact '
           'restarts gravity upward at 60% speed.',
-      child: LayoutBuilder(builder: (context, c) {
-        _floor = math.max(0, c.maxHeight - _ball - 72);
-        return Column(children: [
-          Expanded(
-            child: Container(
-              color: Colors.indigo.withAlpha(16),
-              alignment: Alignment.topCenter,
-              child: NibMotion(
-                motionValues: NibMotionValues(translateY: _y),
-                child: const DemoBox(size: _ball, color: Colors.orange),
+      child: LayoutBuilder(
+        builder: (context, c) {
+          _floor = math.max(0, c.maxHeight - _ball - 72);
+          return Column(
+            children: [
+              Expanded(
+                child: Container(
+                  color: Colors.indigo.withAlpha(16),
+                  alignment: Alignment.topCenter,
+                  child: NibMotion(
+                    motionValues: NibMotionValues(translateY: _y),
+                    child: const DemoBox(size: _ball, color: Colors.orange),
+                  ),
+                ),
               ),
-            ),
-          ),
-          Padding(
-            padding: const EdgeInsets.all(16),
-            child: Row(children: [
-              FilledButton(onPressed: _drop, child: const Text('Drop')),
-              const SizedBox(width: 16),
-              Text('bounces: $_bounces'),
-            ]),
-          ),
-        ]);
-      }),
+              Padding(
+                padding: const EdgeInsets.all(16),
+                child: Row(
+                  children: [
+                    FilledButton(onPressed: _drop, child: const Text('Drop')),
+                    const SizedBox(width: 16),
+                    Text('bounces: $_bounces'),
+                  ],
+                ),
+              ),
+            ],
+          );
+        },
+      ),
     );
   }
 }

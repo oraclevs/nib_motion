@@ -21,8 +21,8 @@ class InertiaSolver {
     required MotionValue<double> value,
     this.drag = 0.135,
     this.onComplete,
-  })  : _vsync = vsync,
-        _value = value;
+  }) : _vsync = vsync,
+       _value = value;
 
   final TickerProvider _vsync;
   final MotionValue<double> _value;
@@ -153,8 +153,9 @@ class _CoastSimulation extends flutter_physics.Simulation {
 
     if (bound != null) {
       restingX = bound;
-      final crossVelocity =
-          _frictionEnd == 0 ? velocity : friction.dx(_frictionEnd);
+      final crossVelocity = _frictionEnd == 0
+          ? velocity
+          : friction.dx(_frictionEnd);
       _spring = flutter_physics.SpringSimulation(
         spring,
         _frictionEnd == 0 ? position : bound,

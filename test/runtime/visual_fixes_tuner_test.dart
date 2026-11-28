@@ -28,7 +28,9 @@ void main() {
     for (final bounce in [-0.5, -0.1, 0.0, 0.25, 0.6]) {
       test('round-trips fromDuration(bounce: $bounce)', () {
         final spring = NibSpringDescription.fromDuration(
-            duration: const Duration(milliseconds: 640), bounce: bounce);
+          duration: const Duration(milliseconds: 640),
+          bounce: bounce,
+        );
         final back = nibSpringToDurationBounce(spring);
         expect(back.duration.inMilliseconds, closeTo(640, 2));
         expect(back.bounce, closeTo(bounce, 0.01));
@@ -44,8 +46,11 @@ void main() {
     });
 
     test('is clamped into the slider ranges', () {
-      const extreme =
-          NibSpringDescription(mass: 1, stiffness: 100000, damping: 0.001);
+      const extreme = NibSpringDescription(
+        mass: 1,
+        stiffness: 100000,
+        damping: 0.001,
+      );
       final r = nibSpringToDurationBounce(extreme);
       expect(r.duration.inMilliseconds, inInclusiveRange(100, 2000));
       expect(r.bounce, inInclusiveRange(-0.9, 0.9));
@@ -55,10 +60,14 @@ void main() {
   group('NibSpringTuner honours initial in duration+bounce mode', () {
     testWidgets('bounce 0 and 0.5 start with different values', (tester) async {
       Widget keyed(double bounce) => KeyedSubtree(
-            key: ValueKey('b$bounce'),
-            child: _host(NibSpringDescription.fromDuration(
-                duration: const Duration(milliseconds: 400), bounce: bounce)),
-          );
+        key: ValueKey('b$bounce'),
+        child: _host(
+          NibSpringDescription.fromDuration(
+            duration: const Duration(milliseconds: 400),
+            bounce: bounce,
+          ),
+        ),
+      );
       await tester.pumpWidget(keyed(0.0));
       final a = _snippet(tester);
       await tester.pumpWidget(keyed(0.5));
@@ -70,8 +79,9 @@ void main() {
       expect(b, contains('milliseconds: 400'));
     });
 
-    testWidgets('the default initial (gentle) reproduces gentle',
-        (tester) async {
+    testWidgets('the default initial (gentle) reproduces gentle', (
+      tester,
+    ) async {
       await tester.pumpWidget(_host(NibSpringDescription.gentle));
       final snippet = _snippet(tester);
       final r = nibSpringToDurationBounce(NibSpringDescription.gentle);
@@ -81,10 +91,12 @@ void main() {
 
   group('layout', () {
     for (final width in [420.0, 320.0]) {
-      testWidgets('fits a ${width.toInt()}px stage without overflow',
-          (tester) async {
-        await tester
-            .pumpWidget(_host(NibSpringDescription.wobbly, width: width));
+      testWidgets('fits a ${width.toInt()}px stage without overflow', (
+        tester,
+      ) async {
+        await tester.pumpWidget(
+          _host(NibSpringDescription.wobbly, width: width),
+        );
         await tester.pump(const Duration(milliseconds: 100));
         expect(tester.takeException(), isNull);
         final size = tester.getSize(find.byType(NibSpringTuner));

@@ -1,8 +1,10 @@
 import 'dart:math' as math;
 import 'dart:ui' as ui;
+
 import 'package:flutter/rendering.dart';
 import 'package:flutter/scheduler.dart';
 import 'package:flutter/widgets.dart';
+
 import '../core/reduced_motion.dart';
 import '../shaders/shader_loader.dart';
 import '../viewport/nib_viewport_progress.dart';
@@ -37,17 +39,18 @@ enum NibWaterRenderPath {
 @immutable
 class NibWaterRenderStatus {
   /// Reports the most recent resource state.
-  const NibWaterRenderStatus(
-      {required this.path,
-      this.captureCount = 0,
-      this.lastCaptureMicros = 0,
-      this.message = '',
-      this.backend = 'snapshot',
-      this.resolution,
-      this.sampleSequence = 0,
-      this.boundSequence = 0,
-      this.submittedAt = Duration.zero,
-      this.boundAt = Duration.zero});
+  const NibWaterRenderStatus({
+    required this.path,
+    this.captureCount = 0,
+    this.lastCaptureMicros = 0,
+    this.message = '',
+    this.backend = 'snapshot',
+    this.resolution,
+    this.sampleSequence = 0,
+    this.boundSequence = 0,
+    this.submittedAt = Duration.zero,
+    this.boundAt = Duration.zero,
+  });
 
   /// Bound shader/image, loading, or explicit fallback.
   final NibWaterRenderPath path;
@@ -98,22 +101,23 @@ class NibWaterRenderStatus {
 /// app backgrounding suspend work; wall time is discarded on resume.
 class NibWaterSurface extends StatefulWidget {
   /// Creates a water scene using only supported Flutter rendering APIs.
-  const NibWaterSurface(
-      {super.key,
-      required this.controller,
-      required this.background,
-      this.child,
-      this.interaction = NibWaterInteraction.disturb,
-      this.surface = false,
-      this.paused = false,
-      this.reducedMotion = false,
-      this.captureScale = 1,
-      this.sampling = NibWaterSampling.legacy,
-      this.material,
-      this.quality = const NibWaterQuality(),
-      this.sampleInterval = const Duration(milliseconds: 33),
-      this.backgroundChanges,
-      this.onStatus});
+  const NibWaterSurface({
+    super.key,
+    required this.controller,
+    required this.background,
+    this.child,
+    this.interaction = NibWaterInteraction.disturb,
+    this.surface = false,
+    this.paused = false,
+    this.reducedMotion = false,
+    this.captureScale = 1,
+    this.sampling = NibWaterSampling.legacy,
+    this.material,
+    this.quality = const NibWaterQuality(),
+    this.sampleInterval = const Duration(milliseconds: 33),
+    this.backgroundChanges,
+    this.onStatus,
+  });
 
   /// Externally owned solver and interaction state.
   final NibWaterController controller;
@@ -210,20 +214,24 @@ class _NibWaterSurfaceState extends State<NibWaterSurface>
   Future<void> _loadShader() async {
     try {
       final program = await NibShaderLoader.load(
-          'packages/nib_motion/lib/shaders/water_material.frag');
+        'packages/nib_motion/lib/shaders/water_material.frag',
+      );
       if (!mounted) return;
       _shader = program.fragmentShader();
       _revision.value++;
       _report(
-          'Canvas fragment shader loaded; controlled Flutter background sampling.');
+        'Canvas fragment shader loaded; controlled Flutter background sampling.',
+      );
       _queueCapture();
     } catch (error) {
       if (!mounted) return;
       debugPrint('NibWaterSurface shader load failed: $error');
       _failed = true;
-      _report(widget.sampling == NibWaterSampling.legacy
-          ? 'Water shader unavailable. Static outline fallback; no refraction. $error'
-          : 'Water shader unavailable. Direct live source; no refraction. Remount to retry. $error');
+      _report(
+        widget.sampling == NibWaterSampling.legacy
+            ? 'Water shader unavailable. Static outline fallback; no refraction. $error'
+            : 'Water shader unavailable. Direct live source; no refraction. Remount to retry. $error',
+      );
       _revision.value++;
     }
   }
@@ -286,9 +294,11 @@ class _NibWaterSurfaceState extends State<NibWaterSurface>
     if (changed && widget.sampling != NibWaterSampling.legacy) {
       _revision.value++;
     }
-    widget.controller.setReducedMotion(widget.reducedMotion ||
-        MediaQuery.disableAnimationsOf(context) ||
-        NibMotionConfig.watchReducedMotion(context));
+    widget.controller.setReducedMotion(
+      widget.reducedMotion ||
+          MediaQuery.disableAnimationsOf(context) ||
+          NibMotionConfig.watchReducedMotion(context),
+    );
     _syncTicker();
     if (_enabled && _needsCapture) _queueCapture();
   }
@@ -315,8 +325,10 @@ class _NibWaterSurfaceState extends State<NibWaterSurface>
     final previous = _previousTick;
     _previousTick = elapsed;
     if (previous != null && _enabled) {
-      widget.controller.advance((elapsed - previous).inMicroseconds / 1000000,
-          bounds: _sceneSize);
+      widget.controller.advance(
+        (elapsed - previous).inMicroseconds / 1000000,
+        bounds: _sceneSize,
+      );
     }
     _syncTicker();
   }
@@ -357,8 +369,10 @@ class _NibWaterSurfaceState extends State<NibWaterSurface>
     final capturedSize = boundary.size;
     final clock = Stopwatch()..start();
     try {
-      final scale = math.min(widget.captureScale,
-          math.sqrt(2000000 / (boundary.size.width * boundary.size.height)));
+      final scale = math.min(
+        widget.captureScale,
+        math.sqrt(2000000 / (boundary.size.width * boundary.size.height)),
+      );
       final image = await boundary.toImage(pixelRatio: scale);
       if (!mounted ||
           _failed ||
@@ -375,10 +389,12 @@ class _NibWaterSurfaceState extends State<NibWaterSurface>
         _lastCaptureMicros = clock.elapsedMicroseconds;
         _revision.value++;
         _report(
-            'Designated Flutter background; Canvas fragment shader. Capture timing is CPU elapsed, not frame time.');
+          'Designated Flutter background; Canvas fragment shader. Capture timing is CPU elapsed, not frame time.',
+        );
         if (previous != null) {
-          WidgetsBinding.instance
-              .addPostFrameCallback((_) => previous.dispose());
+          WidgetsBinding.instance.addPostFrameCallback(
+            (_) => previous.dispose(),
+          );
         }
       }
     } catch (error) {
@@ -386,7 +402,8 @@ class _NibWaterSurfaceState extends State<NibWaterSurface>
         debugPrint('NibWaterSurface background capture failed: $error');
         _failed = true;
         _report(
-            'Background capture unavailable. Static outline fallback; no refraction. $error');
+          'Background capture unavailable. Static outline fallback; no refraction. $error',
+        );
         _revision.value++;
       }
     } finally {
@@ -395,22 +412,25 @@ class _NibWaterSurfaceState extends State<NibWaterSurface>
     }
   }
 
-  void _report(String message) => widget.onStatus?.call(NibWaterRenderStatus(
+  void _report(String message) => widget.onStatus?.call(
+    NibWaterRenderStatus(
       backend: _failed
           ? (widget.sampling == NibWaterSampling.legacy
-              ? 'staticOutline'
-              : 'direct')
+                ? 'staticOutline'
+                : 'direct')
           : widget.sampling == NibWaterSampling.legacy
-              ? 'snapshot'
-              : 'layerSampler',
+          ? 'snapshot'
+          : 'layerSampler',
       path: _failed
           ? NibWaterRenderPath.fallback
           : _shader != null && _image != null
-              ? NibWaterRenderPath.refractive
-              : NibWaterRenderPath.loading,
+          ? NibWaterRenderPath.refractive
+          : NibWaterRenderPath.loading,
       captureCount: _captureCount,
       lastCaptureMicros: _lastCaptureMicros,
-      message: message));
+      message: message,
+    ),
+  );
   void _down(PointerDownEvent event) {
     if (!_enabled) return;
     if (widget.interaction == NibWaterInteraction.drag && !widget.surface) {
@@ -461,66 +481,82 @@ class _NibWaterSurfaceState extends State<NibWaterSurface>
   }
 
   @override
-  Widget build(BuildContext context) =>
-      LayoutBuilder(builder: (context, bounds) {
-        if (!bounds.hasBoundedWidth || !bounds.hasBoundedHeight) {
-          throw FlutterError(
-              'NibWaterSurface requires finite width and height.');
-        }
-        _sceneSize = bounds.biggest;
-        return NibViewportProgress(
-            controller: _viewport,
-            child: ClipRect(
-                child: Listener(
-                    behavior: HitTestBehavior.opaque,
-                    onPointerDown: _down,
-                    onPointerMove: _move,
-                    onPointerUp: (e) => _end(e.pointer),
-                    onPointerCancel: (e) => _end(e.pointer, cancelled: true),
-                    child: Stack(fit: StackFit.expand, children: [
-                      if (widget.sampling != NibWaterSampling.legacy)
-                        _WaterSampleWidget(
-                          surfaceState: this,
-                          devicePixelRatio:
-                              MediaQuery.devicePixelRatioOf(context),
-                          child: widget.background,
+  Widget build(BuildContext context) => LayoutBuilder(
+    builder: (context, bounds) {
+      if (!bounds.hasBoundedWidth || !bounds.hasBoundedHeight) {
+        throw FlutterError('NibWaterSurface requires finite width and height.');
+      }
+      _sceneSize = bounds.biggest;
+      return NibViewportProgress(
+        controller: _viewport,
+        child: ClipRect(
+          child: Listener(
+            behavior: HitTestBehavior.opaque,
+            onPointerDown: _down,
+            onPointerMove: _move,
+            onPointerUp: (e) => _end(e.pointer),
+            onPointerCancel: (e) => _end(e.pointer, cancelled: true),
+            child: Stack(
+              fit: StackFit.expand,
+              children: [
+                if (widget.sampling != NibWaterSampling.legacy)
+                  _WaterSampleWidget(
+                    surfaceState: this,
+                    devicePixelRatio: MediaQuery.devicePixelRatioOf(context),
+                    child: widget.background,
+                  ),
+                if (widget.sampling == NibWaterSampling.legacy)
+                  _WaterBackgroundBoundary(
+                    key: _backgroundKey,
+                    onPaint: _backgroundPainted,
+                    child: NotificationListener<ScrollNotification>(
+                      onNotification: (_) {
+                        _backgroundPainted();
+                        return false;
+                      },
+                      child: widget.background,
+                    ),
+                  ),
+                if (widget.sampling == NibWaterSampling.legacy)
+                  IgnorePointer(
+                    child: RepaintBoundary(
+                      child: CustomPaint(
+                        painter: _WaterPainter(
+                          controller: widget.controller,
+                          repaint: _repaint,
+                          shader: () => _shader,
+                          image: () => _image,
+                          surface: widget.surface,
+                          failed: () => _failed,
                         ),
-                      if (widget.sampling == NibWaterSampling.legacy)
-                        _WaterBackgroundBoundary(
-                            key: _backgroundKey,
-                            onPaint: _backgroundPainted,
-                            child: NotificationListener<ScrollNotification>(
-                                onNotification: (_) {
-                                  _backgroundPainted();
-                                  return false;
-                                },
-                                child: widget.background)),
-                      if (widget.sampling == NibWaterSampling.legacy)
-                        IgnorePointer(
-                            child: RepaintBoundary(
-                                child: CustomPaint(
-                                    painter: _WaterPainter(
-                                        controller: widget.controller,
-                                        repaint: _repaint,
-                                        shader: () => _shader,
-                                        image: () => _image,
-                                        surface: widget.surface,
-                                        failed: () => _failed)))),
-                      if (widget.child != null) widget.child!,
-                    ]))));
-      });
+                      ),
+                    ),
+                  ),
+                if (widget.child != null) widget.child!,
+              ],
+            ),
+          ),
+        ),
+      );
+    },
+  );
 }
 
 class _WaterBackgroundBoundary extends SingleChildRenderObjectWidget {
-  const _WaterBackgroundBoundary(
-      {super.key, required this.onPaint, required super.child});
+  const _WaterBackgroundBoundary({
+    super.key,
+    required this.onPaint,
+    required super.child,
+  });
   final VoidCallback onPaint;
   @override
   RenderRepaintBoundary createRenderObject(BuildContext context) =>
       _WaterCaptureBoundary(onPaint);
   @override
   void updateRenderObject(
-      BuildContext context, _WaterCaptureBoundary renderObject) {
+    BuildContext context,
+    _WaterCaptureBoundary renderObject,
+  ) {
     renderObject.onPaint = onPaint;
   }
 }
@@ -536,17 +572,17 @@ class _WaterCaptureBoundary extends RenderRepaintBoundary {
 }
 
 class _WaterPainter extends CustomPainter {
-  _WaterPainter(
-      {required this.controller,
-      required Listenable repaint,
-      required this.shader,
-      required this.image,
-      required this.surface,
-      required this.failed,
-      this.compositeSource = false,
-      this.sourceScale = 1,
-      this.material})
-      : super(repaint: repaint);
+  _WaterPainter({
+    required this.controller,
+    required Listenable repaint,
+    required this.shader,
+    required this.image,
+    required this.surface,
+    required this.failed,
+    this.compositeSource = false,
+    this.sourceScale = 1,
+    this.material,
+  }) : super(repaint: repaint);
   final NibWaterController controller;
   final ui.FragmentShader? Function() shader;
   final ui.Image? Function() image;
@@ -591,7 +627,7 @@ class _WaterPainter extends CustomPainter {
       config.wavelength,
       material?.refraction ?? config.refraction,
       material?.highlight ?? config.highlight,
-      impulses.length.toDouble()
+      impulses.length.toDouble(),
     ]) {
       program.setFloat(index++, value);
     }
@@ -601,7 +637,7 @@ class _WaterPainter extends CustomPainter {
         drop?.center.dx ?? 0,
         drop?.center.dy ?? 0,
         drop?.radius ?? 1,
-        0
+        0,
       ]) {
         program.setFloat(index++, value);
       }
@@ -612,7 +648,7 @@ class _WaterPainter extends CustomPainter {
         impulse?.center.dx ?? 0,
         impulse?.center.dy ?? 0,
         impulse?.age ?? 0,
-        impulse?.strength ?? 0
+        impulse?.strength ?? 0,
       ]) {
         program.setFloat(index++, value);
       }
@@ -626,12 +662,14 @@ class _WaterPainter extends CustomPainter {
       tint.r,
       tint.g,
       tint.b,
-      tint.a
+      tint.a,
     ]) {
       program.setFloat(index++, value);
     }
     program.setFloat(
-        index++, compositeSource && controller.emitter != null ? 1 : 0);
+      index++,
+      compositeSource && controller.emitter != null ? 1 : 0,
+    );
     for (; index < 112; index++) {
       program.setFloat(index, 0);
     }

@@ -30,8 +30,12 @@ const NibTransition _kDefaultRouteTransition = NibTransition(
 Duration _settleTime(NibTransition transition) {
   final spring = transition.spring;
   if (spring == null) return transition.delay + transition.duration;
-  final simulation =
-      flutter_physics.SpringSimulation(spring.toFlutter(), 0.0, 1.0, 0.0);
+  final simulation = flutter_physics.SpringSimulation(
+    spring.toFlutter(),
+    0.0,
+    1.0,
+    0.0,
+  );
   var t = 0.0;
   while (t < 10.0 && !simulation.isDone(t)) {
     t += 1 / 120;
@@ -184,16 +188,19 @@ class _NibRouteTransitionState extends State<_NibRouteTransition> {
     // (excluding the box's own transform), then placed at its layout origin.
     final dstLocal =
         content.localToGlobal(Offset.zero, ancestor: motion.child) &
-            content.size;
+        content.size;
     final origin = motion.localToGlobal(Offset.zero);
     final dst = dstLocal.shift(origin);
     if (dst.width <= 0 || dst.height <= 0) return null;
     final center = origin + motion.size.center(Offset.zero);
     final sx = src.width / dst.width;
     final sy = src.height / dst.height;
-    final scaledDstCenter = center +
+    final scaledDstCenter =
+        center +
         Offset(
-            (dst.center.dx - center.dx) * sx, (dst.center.dy - center.dy) * sy);
+          (dst.center.dx - center.dx) * sx,
+          (dst.center.dy - center.dy) * sy,
+        );
     final t = src.center - scaledDstCenter;
     return NibAnim(x: t.dx, y: t.dy, scaleX: sx, scaleY: sy);
   }
@@ -317,14 +324,17 @@ class _NibRouteTransitionState extends State<_NibRouteTransition> {
   }
 
   void _swipeUpdate(DragUpdateDetails details) {
-    _dragBack =
-        (_dragBack + details.delta.dx * _dir).clamp(0.0, double.infinity);
+    _dragBack = (_dragBack + details.delta.dx * _dir).clamp(
+      0.0,
+      double.infinity,
+    );
     _controller.set(NibAnim(x: _dragBack * _dir));
   }
 
   Future<void> _swipeEnd(DragEndDetails details) async {
     final velocityBack = (details.primaryVelocity ?? 0.0) * _dir;
-    final commit = _dragBack > _width * _kBackSwipeCommitFraction ||
+    final commit =
+        _dragBack > _width * _kBackSwipeCommitFraction ||
         velocityBack > _kBackSwipeCommitVelocity;
     // Hand the finger's velocity to whatever moves the page next.
     _controller
@@ -348,14 +358,14 @@ class _NibRouteTransitionState extends State<_NibRouteTransition> {
     // keep its parallax) until it has fully covered it again.
     _controller
         .start(
-      target: NibAnim.identity.merge(widget.animate),
-      transition: widget.transition,
-    )
+          target: NibAnim.identity.merge(widget.animate),
+          transition: widget.transition,
+        )
         .then((_) {
-      if (generation != _swipeGeneration || _dragging) return;
-      widget.onSwipeActive?.call(false);
-      _endParallax();
-    });
+          if (generation != _swipeGeneration || _dragging) return;
+          widget.onSwipeActive?.call(false);
+          _endParallax();
+        });
   }
 
   @override
@@ -368,31 +378,33 @@ class _NibRouteTransitionState extends State<_NibRouteTransition> {
       child: widget.child,
     );
     if (!widget.backSwipe) return motion;
-    return LayoutBuilder(builder: (context, constraints) {
-      _width = constraints.maxWidth.isFinite
-          ? constraints.maxWidth
-          : MediaQuery.sizeOf(context).width;
-      return Stack(
-        children: [
-          motion,
-          Positioned.directional(
-            textDirection: Directionality.of(context),
-            start: 0,
-            top: 0,
-            bottom: 0,
-            width: _kBackSwipeEdge,
-            child: GestureDetector(
-              behavior: HitTestBehavior.translucent,
-              // Track the finger from touch-down so the page sits under it.
-              dragStartBehavior: DragStartBehavior.down,
-              onHorizontalDragStart: _swipeStart,
-              onHorizontalDragUpdate: _swipeUpdate,
-              onHorizontalDragEnd: _swipeEnd,
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        _width = constraints.maxWidth.isFinite
+            ? constraints.maxWidth
+            : MediaQuery.sizeOf(context).width;
+        return Stack(
+          children: [
+            motion,
+            Positioned.directional(
+              textDirection: Directionality.of(context),
+              start: 0,
+              top: 0,
+              bottom: 0,
+              width: _kBackSwipeEdge,
+              child: GestureDetector(
+                behavior: HitTestBehavior.translucent,
+                // Track the finger from touch-down so the page sits under it.
+                dragStartBehavior: DragStartBehavior.down,
+                onHorizontalDragStart: _swipeStart,
+                onHorizontalDragUpdate: _swipeUpdate,
+                onHorizontalDragEnd: _swipeEnd,
+              ),
             ),
-          ),
-        ],
-      );
-    });
+          ],
+        );
+      },
+    );
   }
 }
 
@@ -485,8 +497,11 @@ class NibModalRoute<T> extends PopupRoute<T> {
       _atLeastSettle(reverseDuration, transition);
 
   @override
-  Widget buildPage(BuildContext context, Animation<double> animation,
-      Animation<double> secondaryAnimation) {
+  Widget buildPage(
+    BuildContext context,
+    Animation<double> animation,
+    Animation<double> secondaryAnimation,
+  ) {
     return Semantics(
       scopesRoute: true,
       explicitChildNodes: true,
@@ -498,8 +513,12 @@ class NibModalRoute<T> extends PopupRoute<T> {
   }
 
   @override
-  Widget buildTransitions(BuildContext context, Animation<double> animation,
-      Animation<double> secondaryAnimation, Widget child) {
+  Widget buildTransitions(
+    BuildContext context,
+    Animation<double> animation,
+    Animation<double> secondaryAnimation,
+    Widget child,
+  ) {
     return _NibRouteTransition(
       animation: animation,
       initial: initial,
@@ -534,22 +553,23 @@ Future<T?> showNibDialog<T>({
   bool useRootNavigator = true,
   RouteSettings? routeSettings,
 }) {
-  return Navigator.of(context, rootNavigator: useRootNavigator)
-      .push<T>(NibModalRoute<T>(
-    builder: builder,
-    barrierDismissible: barrierDismissible,
-    barrierColor: barrierColor,
-    barrierLabel: barrierLabel,
-    initial: initial,
-    animate: animate,
-    exit: exit,
-    transition: transition,
-    alignment: alignment,
-    duration: duration,
-    reverseDuration: reverseDuration,
-    sharedFrom: sharedFrom,
-    settings: routeSettings,
-  ));
+  return Navigator.of(context, rootNavigator: useRootNavigator).push<T>(
+    NibModalRoute<T>(
+      builder: builder,
+      barrierDismissible: barrierDismissible,
+      barrierColor: barrierColor,
+      barrierLabel: barrierLabel,
+      initial: initial,
+      animate: animate,
+      exit: exit,
+      transition: transition,
+      alignment: alignment,
+      duration: duration,
+      reverseDuration: reverseDuration,
+      sharedFrom: sharedFrom,
+      settings: routeSettings,
+    ),
+  );
 }
 
 /// A full-page route whose content enters and exits with [NibMotion] physics
@@ -648,8 +668,11 @@ class NibPageRoute<T> extends PageRoute<T> {
       _atLeastSettle(reverseDuration, transition);
 
   @override
-  Widget buildPage(BuildContext context, Animation<double> animation,
-      Animation<double> secondaryAnimation) {
+  Widget buildPage(
+    BuildContext context,
+    Animation<double> animation,
+    Animation<double> secondaryAnimation,
+  ) {
     return Semantics(
       scopesRoute: true,
       explicitChildNodes: true,
@@ -658,8 +681,12 @@ class NibPageRoute<T> extends PageRoute<T> {
   }
 
   @override
-  Widget buildTransitions(BuildContext context, Animation<double> animation,
-      Animation<double> secondaryAnimation, Widget child) {
+  Widget buildTransitions(
+    BuildContext context,
+    Animation<double> animation,
+    Animation<double> secondaryAnimation,
+    Widget child,
+  ) {
     final page = _NibRouteTransition(
       animation: animation,
       initial: initial,

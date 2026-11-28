@@ -1,10 +1,12 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:nib_motion/nib_motion.dart';
 
 Widget _wrap(Widget child) {
   return Directionality(
-      textDirection: TextDirection.ltr, child: Center(child: child));
+    textDirection: TextDirection.ltr,
+    child: Center(child: child),
+  );
 }
 
 RenderNibMotion _findRenderNibMotion(WidgetTester tester, Key key) {
@@ -38,8 +40,9 @@ void main() {
                 key: const ValueKey('a'),
                 initial: const NibAnim(opacity: 0.0),
                 animate: const NibAnim(opacity: 1.0),
-                transition:
-                    const NibTransition(duration: Duration(milliseconds: 50)),
+                transition: const NibTransition(
+                  duration: Duration(milliseconds: 50),
+                ),
                 child: const SizedBox(width: 50, height: 50),
               ),
             ],
@@ -54,8 +57,9 @@ void main() {
       expect(renderObject.opacity.value, 1.0);
     });
 
-    testWidgets('child removed plays its exit animation before disappearing',
-        (tester) async {
+    testWidgets('child removed plays its exit animation before disappearing', (
+      tester,
+    ) async {
       await tester.pumpWidget(
         _wrap(
           NibPresence(
@@ -64,8 +68,9 @@ void main() {
                 key: const ValueKey('a'),
                 initial: const NibAnim(opacity: 1.0),
                 exit: const NibAnim(opacity: 0.0),
-                transition:
-                    const NibTransition(duration: Duration(milliseconds: 50)),
+                transition: const NibTransition(
+                  duration: Duration(milliseconds: 50),
+                ),
                 child: const SizedBox(width: 50, height: 50),
               ),
             ],
@@ -86,26 +91,28 @@ void main() {
     });
 
     testWidgets(
-        'child removed without an exit animation is removed immediately',
-        (tester) async {
-      await tester.pumpWidget(
-        _wrap(
-          NibPresence(
-            children: [
-              NibMotion(
+      'child removed without an exit animation is removed immediately',
+      (tester) async {
+        await tester.pumpWidget(
+          _wrap(
+            NibPresence(
+              children: [
+                NibMotion(
                   key: const ValueKey('a'),
                   initial: const NibAnim(opacity: 1.0),
-                  child: const SizedBox(width: 50, height: 50)),
-            ],
+                  child: const SizedBox(width: 50, height: 50),
+                ),
+              ],
+            ),
           ),
-        ),
-      );
+        );
 
-      await tester.pumpWidget(_wrap(const NibPresence(children: [])));
-      await tester.pump();
+        await tester.pumpWidget(_wrap(const NibPresence(children: [])));
+        await tester.pump();
 
-      expect(find.byKey(const ValueKey('a')), findsNothing);
-    });
+        expect(find.byKey(const ValueKey('a')), findsNothing);
+      },
+    );
 
     testWidgets('removing one child does not affect the other', (tester) async {
       await tester.pumpWidget(
@@ -116,14 +123,16 @@ void main() {
                 key: const ValueKey('a'),
                 initial: const NibAnim(opacity: 1.0),
                 exit: const NibAnim(opacity: 0.0),
-                transition:
-                    const NibTransition(duration: Duration(milliseconds: 50)),
+                transition: const NibTransition(
+                  duration: Duration(milliseconds: 50),
+                ),
                 child: const SizedBox(width: 50, height: 50),
               ),
               NibMotion(
-                  key: const ValueKey('b'),
-                  initial: const NibAnim(opacity: 1.0),
-                  child: const SizedBox(width: 50, height: 50)),
+                key: const ValueKey('b'),
+                initial: const NibAnim(opacity: 1.0),
+                child: const SizedBox(width: 50, height: 50),
+              ),
             ],
           ),
         ),
@@ -134,9 +143,10 @@ void main() {
           NibPresence(
             children: [
               NibMotion(
-                  key: const ValueKey('b'),
-                  initial: const NibAnim(opacity: 1.0),
-                  child: const SizedBox(width: 50, height: 50)),
+                key: const ValueKey('b'),
+                initial: const NibAnim(opacity: 1.0),
+                child: const SizedBox(width: 50, height: 50),
+              ),
             ],
           ),
         ),
@@ -156,47 +166,50 @@ void main() {
     });
 
     testWidgets(
-        'child removed then re-added before exit completes cancels the exit',
-        (tester) async {
-      Widget buildWithChild() {
-        return _wrap(
-          NibPresence(
-            children: [
-              NibMotion(
-                key: const ValueKey('a'),
-                initial: const NibAnim(opacity: 1.0),
-                exit: const NibAnim(opacity: 0.0),
-                transition:
-                    const NibTransition(duration: Duration(milliseconds: 100)),
-                child: const SizedBox(width: 50, height: 50),
-              ),
-            ],
-          ),
-        );
-      }
+      'child removed then re-added before exit completes cancels the exit',
+      (tester) async {
+        Widget buildWithChild() {
+          return _wrap(
+            NibPresence(
+              children: [
+                NibMotion(
+                  key: const ValueKey('a'),
+                  initial: const NibAnim(opacity: 1.0),
+                  exit: const NibAnim(opacity: 0.0),
+                  transition: const NibTransition(
+                    duration: Duration(milliseconds: 100),
+                  ),
+                  child: const SizedBox(width: 50, height: 50),
+                ),
+              ],
+            ),
+          );
+        }
 
-      Widget buildWithoutChild() => _wrap(const NibPresence(children: []));
+        Widget buildWithoutChild() => _wrap(const NibPresence(children: []));
 
-      await tester.pumpWidget(buildWithChild());
+        await tester.pumpWidget(buildWithChild());
 
-      await tester.pumpWidget(buildWithoutChild());
-      await tester.pump(const Duration(milliseconds: 20));
+        await tester.pumpWidget(buildWithoutChild());
+        await tester.pump(const Duration(milliseconds: 20));
 
-      // Re-add before the 100ms exit animation completes.
-      await tester.pumpWidget(buildWithChild());
+        // Re-add before the 100ms exit animation completes.
+        await tester.pumpWidget(buildWithChild());
 
-      expect(find.byKey(const ValueKey('a')), findsOneWidget);
+        expect(find.byKey(const ValueKey('a')), findsOneWidget);
 
-      // Let any pending exit-completion callback run -- entry must remain.
-      await tester.pump(const Duration(milliseconds: 100));
-      expect(find.byKey(const ValueKey('a')), findsOneWidget);
+        // Let any pending exit-completion callback run -- entry must remain.
+        await tester.pump(const Duration(milliseconds: 100));
+        expect(find.byKey(const ValueKey('a')), findsOneWidget);
 
-      await tester.pumpAndSettle();
-      expect(find.byKey(const ValueKey('a')), findsOneWidget);
-    });
+        await tester.pumpAndSettle();
+        expect(find.byKey(const ValueKey('a')), findsOneWidget);
+      },
+    );
 
-    testWidgets('removing all children plays exit animations concurrently',
-        (tester) async {
+    testWidgets('removing all children plays exit animations concurrently', (
+      tester,
+    ) async {
       await tester.pumpWidget(
         _wrap(
           NibPresence(
@@ -205,16 +218,18 @@ void main() {
                 key: const ValueKey('a'),
                 initial: const NibAnim(opacity: 1.0),
                 exit: const NibAnim(opacity: 0.0),
-                transition:
-                    const NibTransition(duration: Duration(milliseconds: 50)),
+                transition: const NibTransition(
+                  duration: Duration(milliseconds: 50),
+                ),
                 child: const SizedBox(width: 50, height: 50),
               ),
               NibMotion(
                 key: const ValueKey('b'),
                 initial: const NibAnim(opacity: 1.0),
                 exit: const NibAnim(opacity: 0.0),
-                transition:
-                    const NibTransition(duration: Duration(milliseconds: 50)),
+                transition: const NibTransition(
+                  duration: Duration(milliseconds: 50),
+                ),
                 child: const SizedBox(width: 50, height: 50),
               ),
             ],
@@ -234,51 +249,54 @@ void main() {
     });
 
     testWidgets(
-        'register/unregister lifecycle has no lingering references after dispose',
-        (tester) async {
-      await tester.pumpWidget(
-        _wrap(
-          NibPresence(
-            children: [
-              NibMotion(
+      'register/unregister lifecycle has no lingering references after dispose',
+      (tester) async {
+        await tester.pumpWidget(
+          _wrap(
+            NibPresence(
+              children: [
+                NibMotion(
                   key: const ValueKey('a'),
                   initial: const NibAnim(opacity: 1.0),
-                  child: const SizedBox(width: 50, height: 50)),
-            ],
+                  child: const SizedBox(width: 50, height: 50),
+                ),
+              ],
+            ),
           ),
-        ),
-      );
+        );
 
-      await tester.pumpWidget(_wrap(const NibPresence(children: [])));
-      await tester.pump();
+        await tester.pumpWidget(_wrap(const NibPresence(children: [])));
+        await tester.pump();
 
-      expect(find.byKey(const ValueKey('a')), findsNothing);
+        expect(find.byKey(const ValueKey('a')), findsNothing);
 
-      // Re-add a different NibMotion with the same key, this time with an
-      // exit animation -- a stale registry entry would break this.
-      await tester.pumpWidget(
-        _wrap(
-          NibPresence(
-            children: [
-              NibMotion(
-                key: const ValueKey('a'),
-                initial: const NibAnim(opacity: 1.0),
-                exit: const NibAnim(opacity: 0.0),
-                transition:
-                    const NibTransition(duration: Duration(milliseconds: 50)),
-                child: const SizedBox(width: 50, height: 50),
-              ),
-            ],
+        // Re-add a different NibMotion with the same key, this time with an
+        // exit animation -- a stale registry entry would break this.
+        await tester.pumpWidget(
+          _wrap(
+            NibPresence(
+              children: [
+                NibMotion(
+                  key: const ValueKey('a'),
+                  initial: const NibAnim(opacity: 1.0),
+                  exit: const NibAnim(opacity: 0.0),
+                  transition: const NibTransition(
+                    duration: Duration(milliseconds: 50),
+                  ),
+                  child: const SizedBox(width: 50, height: 50),
+                ),
+              ],
+            ),
           ),
-        ),
-      );
+        );
 
-      await tester.pumpWidget(_wrap(const NibPresence(children: [])));
+        await tester.pumpWidget(_wrap(const NibPresence(children: [])));
 
-      expect(find.byKey(const ValueKey('a')), findsOneWidget);
+        expect(find.byKey(const ValueKey('a')), findsOneWidget);
 
-      await tester.pumpAndSettle();
-      expect(find.byKey(const ValueKey('a')), findsNothing);
-    });
+        await tester.pumpAndSettle();
+        expect(find.byKey(const ValueKey('a')), findsNothing);
+      },
+    );
   });
 }

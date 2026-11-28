@@ -22,8 +22,8 @@ class NibSimulationDriver {
     required TickerProvider vsync,
     required MotionValue<double> value,
     this.onComplete,
-  })  : _vsync = vsync,
-        _value = value;
+  }) : _vsync = vsync,
+       _value = value;
 
   final TickerProvider _vsync;
   final MotionValue<double> _value;
@@ -70,7 +70,10 @@ class NibSimulationDriver {
   /// Bisects `(lo, hi]` for the first time `isDone` holds, assuming it flips
   /// once (true for every stock Flutter simulation).
   static double _firstDoneTime(
-      flutter_physics.Simulation simulation, double lo, double hi) {
+    flutter_physics.Simulation simulation,
+    double lo,
+    double hi,
+  ) {
     if (simulation.isDone(lo)) return lo;
     for (var i = 0; i < 40; i++) {
       final mid = (lo + hi) / 2;

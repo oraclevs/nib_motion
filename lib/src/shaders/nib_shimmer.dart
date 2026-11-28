@@ -204,13 +204,13 @@ class RenderNibShimmer extends RenderProxyBox {
     required double speed,
     required double angle,
     RenderBox? child,
-  })  : _time = time,
-        _program = program,
-        _baseColor = baseColor,
-        _shimmerColor = shimmerColor,
-        _speed = speed,
-        _angle = angle,
-        super(child) {
+  }) : _time = time,
+       _program = program,
+       _baseColor = baseColor,
+       _shimmerColor = shimmerColor,
+       _speed = speed,
+       _angle = angle,
+       super(child) {
     _shader = _program.fragmentShader();
     _time.addListener(_onTimeChanged);
   }

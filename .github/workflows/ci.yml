@@ -24,7 +24,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        flutter: ['3.29.0', '3.50.0']
+        flutter: ['3.50.0']
 
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
@@ -42,13 +42,7 @@ jobs:
         run: dart format --output=none --set-exit-if-changed .
 
       - name: Analyze
-        run: |
-          if [ '${{ matrix.flutter }}' = '3.29.0' ]; then
-            flutter analyze --fatal-infos
-          else
-            # Flutter 3.50 deprecates material.dart, which remains necessary at the 3.29 floor.
-            flutter analyze --no-fatal-infos --fatal-warnings
-          fi
+        run: flutter analyze --no-fatal-infos --fatal-warnings
 
       - name: Check generated Metal shader bindings
         run: python3 tool/check_metal_bindings.py
@@ -60,11 +54,7 @@ jobs:
         working-directory: example
         run: |
           flutter pub get
-          if [ '${{ matrix.flutter }}' = '3.29.0' ]; then
-            flutter analyze --fatal-infos
-          else
-            flutter analyze --no-fatal-infos --fatal-warnings
-          fi
+          flutter analyze --no-fatal-infos --fatal-warnings
           flutter test
 
       - name: Validate pub.dev publish (dry run)

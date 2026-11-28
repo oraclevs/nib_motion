@@ -38,8 +38,11 @@ class NibPresenceRegistration {
 /// `NibPresence`.
 class NibPresenceScope extends InheritedWidget {
   /// Creates a scope exposing [registration] to [child] and its descendants.
-  const NibPresenceScope(
-      {super.key, required this.registration, required super.child});
+  const NibPresenceScope({
+    super.key,
+    required this.registration,
+    required super.child,
+  });
 
   /// The register/unregister callbacks for this scope.
   final NibPresenceRegistration registration;

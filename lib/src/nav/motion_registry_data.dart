@@ -77,7 +77,7 @@ const motionPrimitives = [
       'animate',
       'exit',
       'staggerDelay',
-      'staggerDirection'
+      'staggerDirection',
     ],
   },
   {
@@ -101,8 +101,7 @@ const motionPrimitives = [
     'name': 'bottom-nav',
     'displayName': 'NibBottomNav',
     'category': 'navigation',
-    'description':
-        'Animated bottom navigation with spring indicator and screen transitions.',
+    'description': 'Animated bottom navigation with spring indicator and screen transitions.',
     'apiClass': 'NibScaffold',
   },
 ];

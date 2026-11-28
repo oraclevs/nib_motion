@@ -18,9 +18,9 @@ class NibKeyframe {
     this.curve,
     this.spring,
   }) : assert(
-          curve == null || spring == null,
-          'Provide either a curve or a spring for a keyframe, not both.',
-        );
+         curve == null || spring == null,
+         'Provide either a curve or a spring for a keyframe, not both.',
+       );
 
   /// The progress (`0.0` to `1.0`) along the keyframe animation at which
   /// [value] is reached.
@@ -56,7 +56,10 @@ class NibKeyframe {
 ///   [defaultCurve] if unset), and interpolates between the two keyframes'
 ///   values with [NibAnim.lerp].
 NibAnim computeAnimFromKeyframes(
-    List<NibKeyframe> keyframes, double t, Curve defaultCurve) {
+  List<NibKeyframe> keyframes,
+  double t,
+  Curve defaultCurve,
+) {
   assert(keyframes.isNotEmpty, 'NibMotion.keyframes must not be empty.');
 
   var sorted = keyframes;
@@ -87,8 +90,9 @@ NibAnim computeAnimFromKeyframes(
   final to = sorted[hi];
   final segmentT = (t - from.at) / (to.at - from.at);
   final spring = to.spring;
-  final segmentCurve =
-      spring != null ? NibSpringCurve(spring) : (to.curve ?? defaultCurve);
+  final segmentCurve = spring != null
+      ? NibSpringCurve(spring)
+      : (to.curve ?? defaultCurve);
   final curvedT = segmentCurve.transform(segmentT);
   return from.value.lerp(to.value, curvedT);
 }

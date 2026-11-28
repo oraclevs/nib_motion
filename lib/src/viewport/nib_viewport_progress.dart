@@ -17,7 +17,9 @@ class _ViewportPaintProbe extends SingleChildRenderObjectWidget {
 
   @override
   void updateRenderObject(
-      BuildContext context, _RenderViewportPaintProbe renderObject) {
+    BuildContext context,
+    _RenderViewportPaintProbe renderObject,
+  ) {
     renderObject.onPaintBoundsChanged = onPaintBoundsChanged;
   }
 }
@@ -256,7 +258,8 @@ class _NibViewportProgressState extends State<NibViewportProgress> {
       rect = rect.shift(_scrolledSince(_positions));
       // Only scrollables *outside* the nearest one move its viewport.
       viewport = viewport.shift(
-          _scrolledSince(_positions.where((p) => !identical(p, _nearest))));
+        _scrolledSince(_positions.where((p) => !identical(p, _nearest))),
+      );
     }
 
     // Progress runs in the scroll direction: 0 when the element begins to
@@ -293,10 +296,12 @@ class _NibViewportProgressState extends State<NibViewportProgress> {
     for (var i = 0; i < _viewportRects.length; i++) {
       var outerRect = _viewportRects[i];
       if (extrapolate) {
-        outerRect = outerRect.shift(_scrolledSince([
-          for (var j = i + 1; j < _scrollables.length; j++)
-            _scrollables[j].position
-        ]));
+        outerRect = outerRect.shift(
+          _scrolledSince([
+            for (var j = i + 1; j < _scrollables.length; j++)
+              _scrollables[j].position,
+          ]),
+        );
       }
       visible = visible.intersect(outerRect);
       if (visible.isEmpty) break;
@@ -318,8 +323,6 @@ class _NibViewportProgressState extends State<NibViewportProgress> {
   }
 
   @override
-  Widget build(BuildContext context) => _ViewportPaintProbe(
-        onPaintBoundsChanged: _schedule,
-        child: widget.child,
-      );
+  Widget build(BuildContext context) =>
+      _ViewportPaintProbe(onPaintBoundsChanged: _schedule, child: widget.child);
 }

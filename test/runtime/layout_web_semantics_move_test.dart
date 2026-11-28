@@ -1,10 +1,11 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:nib_motion/nib_motion.dart';
 
 void main() {
-  testWidgets('keyed move and sibling removal preserve focus and semantics',
-      (tester) async {
+  testWidgets('keyed move and sibling removal preserve focus and semantics', (
+    tester,
+  ) async {
     final semantics = tester.ensureSemantics();
     final key = GlobalKey();
     final focusNode = FocusNode();
@@ -21,26 +22,28 @@ void main() {
     );
 
     Widget host(bool moved) => MaterialApp(
-          home: Scaffold(
-            body: NibLayoutScope(
-              child: Row(
-                children: [
-                  SizedBox(
-                    width: 100,
-                    child: Column(children: [
-                      if (!moved) moving,
-                      if (!moved) const SizedBox(width: 40, height: 40),
-                    ]),
-                  ),
-                  SizedBox(
-                    width: 100,
-                    child: Column(children: [if (moved) moving]),
-                  ),
-                ],
+      home: Scaffold(
+        body: NibLayoutScope(
+          child: Row(
+            children: [
+              SizedBox(
+                width: 100,
+                child: Column(
+                  children: [
+                    if (!moved) moving,
+                    if (!moved) const SizedBox(width: 40, height: 40),
+                  ],
+                ),
               ),
-            ),
+              SizedBox(
+                width: 100,
+                child: Column(children: [if (moved) moving]),
+              ),
+            ],
           ),
-        );
+        ),
+      ),
+    );
 
     await tester.pumpWidget(host(false));
     await tester.pumpAndSettle();

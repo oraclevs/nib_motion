@@ -1,11 +1,13 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:nib_motion/nib_motion.dart';
 import 'package:nib_motion/src/layout/flip_recorder.dart';
 
 Widget _wrap(Widget child) {
   return Directionality(
-      textDirection: TextDirection.ltr, child: Center(child: child));
+    textDirection: TextDirection.ltr,
+    child: Center(child: child),
+  );
 }
 
 /// Walks up from the [RenderObject] of the widget with [key] to find its
@@ -20,15 +22,19 @@ RenderNibMotion _findRenderNibMotionFor(WidgetTester tester, Key key) {
 
 void main() {
   group('FlipRecorder', () {
-    testWidgets('computeDelta returns null until a position has been recorded',
-        (tester) async {
-      final key = GlobalKey();
-      final recorder = FlipRecorder();
+    testWidgets(
+      'computeDelta returns null until a position has been recorded',
+      (tester) async {
+        final key = GlobalKey();
+        final recorder = FlipRecorder();
 
-      await tester.pumpWidget(_wrap(SizedBox(key: key, width: 50, height: 50)));
+        await tester.pumpWidget(
+          _wrap(SizedBox(key: key, width: 50, height: 50)),
+        );
 
-      expect(recorder.computeDelta(key), isNull);
-    });
+        expect(recorder.computeDelta(key), isNull);
+      },
+    );
 
     testWidgets('forget stops tracking a key', (tester) async {
       final key = GlobalKey();
@@ -43,28 +49,33 @@ void main() {
     });
 
     testWidgets(
-        'computeDelta reflects the position shift caused by a size change',
-        (tester) async {
-      final key = GlobalKey();
-      final recorder = FlipRecorder();
+      'computeDelta reflects the position shift caused by a size change',
+      (tester) async {
+        final key = GlobalKey();
+        final recorder = FlipRecorder();
 
-      await tester.pumpWidget(_wrap(SizedBox(key: key, width: 50, height: 50)));
-      recorder.record(key);
-      expect(recorder.rectFor(key)!.size, const Size(50, 50));
+        await tester.pumpWidget(
+          _wrap(SizedBox(key: key, width: 50, height: 50)),
+        );
+        recorder.record(key);
+        expect(recorder.rectFor(key)!.size, const Size(50, 50));
 
-      // Growing while centered shifts the top edge up by half the growth.
-      await tester
-          .pumpWidget(_wrap(SizedBox(key: key, width: 50, height: 100)));
-      final delta = recorder.computeDelta(key);
+        // Growing while centered shifts the top edge up by half the growth.
+        await tester.pumpWidget(
+          _wrap(SizedBox(key: key, width: 50, height: 100)),
+        );
+        final delta = recorder.computeDelta(key);
 
-      expect(delta, isNotNull);
-      expect(delta!.dy, closeTo(25.0, 0.5));
-    });
+        expect(delta, isNotNull);
+        expect(delta!.dy, closeTo(25.0, 0.5));
+      },
+    );
   });
 
   group('NibLayoutGroup', () {
-    testWidgets('a child that moves to a new position FLIPs back into place',
-        (tester) async {
+    testWidgets('a child that moves to a new position FLIPs back into place', (
+      tester,
+    ) async {
       Widget build(List<Widget> children) =>
           _wrap(NibLayoutGroup(children: children));
 
@@ -115,8 +126,9 @@ void main() {
       expect(renderNew.translateY.value, 0.0);
     });
 
-    testWidgets('a removed child is not tracked when re-added later',
-        (tester) async {
+    testWidgets('a removed child is not tracked when re-added later', (
+      tester,
+    ) async {
       Widget build(List<Widget> children) =>
           _wrap(NibLayoutGroup(children: children));
 

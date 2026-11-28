@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:nib_motion/nib_motion.dart';
 
@@ -6,7 +6,9 @@ Widget _wrap(Widget child) {
   return NibMotionConfig(
     entranceWarmup: Duration.zero,
     child: Directionality(
-        textDirection: TextDirection.ltr, child: Center(child: child)),
+      textDirection: TextDirection.ltr,
+      child: Center(child: child),
+    ),
   );
 }
 
@@ -23,22 +25,24 @@ List<RenderNibMotion> _findRenderNibMotions(WidgetTester tester) {
 }
 
 List<Widget> _items(int count) => [
-      for (var i = 0; i < count; i++)
-        SizedBox(key: ValueKey('item$i'), width: 10, height: 10),
-    ];
+  for (var i = 0; i < count; i++)
+    SizedBox(key: ValueKey('item$i'), width: 10, height: 10),
+];
 
 void main() {
   group('NibMotionList', () {
-    testWidgets('staggers children so the first starts before the last',
-        (tester) async {
+    testWidgets('staggers children so the first starts before the last', (
+      tester,
+    ) async {
       await tester.pumpWidget(
         _wrap(
           NibMotionList(
             initial: const NibAnim(opacity: 0),
             animate: const NibAnim(opacity: 1),
             staggerDelay: const Duration(milliseconds: 100),
-            transition:
-                const NibTransition(duration: Duration(milliseconds: 100)),
+            transition: const NibTransition(
+              duration: Duration(milliseconds: 100),
+            ),
             children: _items(5),
           ),
         ),
@@ -53,57 +57,62 @@ void main() {
     });
 
     testWidgets(
-        'staggerDirection reverse starts the last child before the first',
-        (tester) async {
-      await tester.pumpWidget(
-        _wrap(
-          NibMotionList(
-            initial: const NibAnim(opacity: 0),
-            animate: const NibAnim(opacity: 1),
-            staggerDelay: const Duration(milliseconds: 100),
-            staggerDirection: NibStaggerDirection.reverse,
-            transition:
-                const NibTransition(duration: Duration(milliseconds: 100)),
-            children: _items(5),
-          ),
-        ),
-      );
-
-      await tester.pump();
-      await tester.pump(const Duration(milliseconds: 50));
-
-      final motions = _findRenderNibMotions(tester);
-      expect(motions[4].opacity.value, greaterThan(0.0));
-      expect(motions[0].opacity.value, 0.0);
-    });
-
-    testWidgets('presenceEnabled plays the exit animation for a removed child',
-        (tester) async {
-      Widget build(List<Widget> children) {
-        return _wrap(
-          NibMotionList(
-            initial: const NibAnim(opacity: 1),
-            exit: const NibAnim(opacity: 0),
-            presenceEnabled: true,
-            transition:
-                const NibTransition(duration: Duration(milliseconds: 50)),
-            children: children,
+      'staggerDirection reverse starts the last child before the first',
+      (tester) async {
+        await tester.pumpWidget(
+          _wrap(
+            NibMotionList(
+              initial: const NibAnim(opacity: 0),
+              animate: const NibAnim(opacity: 1),
+              staggerDelay: const Duration(milliseconds: 100),
+              staggerDirection: NibStaggerDirection.reverse,
+              transition: const NibTransition(
+                duration: Duration(milliseconds: 100),
+              ),
+              children: _items(5),
+            ),
           ),
         );
-      }
 
-      final items = _items(2);
-      await tester.pumpWidget(build(items));
-      await tester.pumpAndSettle();
+        await tester.pump();
+        await tester.pump(const Duration(milliseconds: 50));
 
-      await tester.pumpWidget(build([items[0]]));
+        final motions = _findRenderNibMotions(tester);
+        expect(motions[4].opacity.value, greaterThan(0.0));
+        expect(motions[0].opacity.value, 0.0);
+      },
+    );
 
-      // Still mounted right after removal -- exit animation is running.
-      expect(find.byKey(const ValueKey('item1')), findsWidgets);
+    testWidgets(
+      'presenceEnabled plays the exit animation for a removed child',
+      (tester) async {
+        Widget build(List<Widget> children) {
+          return _wrap(
+            NibMotionList(
+              initial: const NibAnim(opacity: 1),
+              exit: const NibAnim(opacity: 0),
+              presenceEnabled: true,
+              transition: const NibTransition(
+                duration: Duration(milliseconds: 50),
+              ),
+              children: children,
+            ),
+          );
+        }
 
-      await tester.pumpAndSettle();
-      expect(find.byKey(const ValueKey('item1')), findsNothing);
-    });
+        final items = _items(2);
+        await tester.pumpWidget(build(items));
+        await tester.pumpAndSettle();
+
+        await tester.pumpWidget(build([items[0]]));
+
+        // Still mounted right after removal -- exit animation is running.
+        expect(find.byKey(const ValueKey('item1')), findsWidgets);
+
+        await tester.pumpAndSettle();
+        expect(find.byKey(const ValueKey('item1')), findsNothing);
+      },
+    );
 
     testWidgets('controller.start animates all children', (tester) async {
       final controller = NibMotionController();
@@ -114,8 +123,9 @@ void main() {
           NibMotionList(
             initial: const NibAnim(opacity: 0),
             controller: controller,
-            transition:
-                const NibTransition(duration: Duration(milliseconds: 50)),
+            transition: const NibTransition(
+              duration: Duration(milliseconds: 50),
+            ),
             children: _items(3),
           ),
         ),

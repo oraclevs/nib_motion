@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:nib_motion/nib_motion.dart';
 
 import 'demo_scaffold.dart';
@@ -27,10 +27,14 @@ class _ShowcaseEffectsScreenState extends State<ShowcaseEffectsScreen> {
   }
 
   Future<void> _checkShaders() async {
-    final dissolve = await NibShaderLoader.dissolve()
-        .then((_) => true, onError: (Object _) => false);
-    final shimmer = await NibShaderLoader.shimmer()
-        .then((_) => true, onError: (Object _) => false);
+    final dissolve = await NibShaderLoader.dissolve().then(
+      (_) => true,
+      onError: (Object _) => false,
+    );
+    final shimmer = await NibShaderLoader.shimmer().then(
+      (_) => true,
+      onError: (Object _) => false,
+    );
     final glass = await NibGlass.debugShaderPathAvailable();
     if (!mounted) return;
     setState(() {
@@ -41,8 +45,11 @@ class _ShowcaseEffectsScreenState extends State<ShowcaseEffectsScreen> {
   }
 
   String get _status {
-    final available =
-        [_dissolveAvailable, _shimmerAvailable, _glassAvailable][_effect];
+    final available = [
+      _dissolveAvailable,
+      _shimmerAvailable,
+      _glassAvailable,
+    ][_effect];
     if (available == null) return 'Checking this renderer…';
     if (_effect == 0) {
       return available ? 'Dissolve shader loaded' : 'Opacity fallback active';
@@ -76,13 +83,18 @@ class _ShowcaseEffectsScreenState extends State<ShowcaseEffectsScreen> {
         children: [
           Icon(Icons.auto_awesome, size: 40, color: colors.onPrimaryContainer),
           const SizedBox(height: 24),
-          Text('Find your flow.',
-              style: Theme.of(context).textTheme.headlineMedium!.copyWith(
-                  fontWeight: FontWeight.w700,
-                  color: colors.onPrimaryContainer)),
+          Text(
+            'Find your flow.',
+            style: Theme.of(context).textTheme.headlineMedium!.copyWith(
+              fontWeight: FontWeight.w700,
+              color: colors.onPrimaryContainer,
+            ),
+          ),
           const SizedBox(height: 8),
-          Text('A surface with a little more character.',
-              style: TextStyle(color: colors.onPrimaryContainer)),
+          Text(
+            'A surface with a little more character.',
+            style: TextStyle(color: colors.onPrimaryContainer),
+          ),
         ],
       ),
     );
@@ -116,7 +128,9 @@ class _ShowcaseEffectsScreenState extends State<ShowcaseEffectsScreen> {
                 width: 240,
                 height: 240,
                 decoration: BoxDecoration(
-                    shape: BoxShape.circle, color: colors.primary),
+                  shape: BoxShape.circle,
+                  color: colors.primary,
+                ),
               ),
             ),
             Positioned(
@@ -126,7 +140,9 @@ class _ShowcaseEffectsScreenState extends State<ShowcaseEffectsScreen> {
                 width: 230,
                 height: 230,
                 decoration: BoxDecoration(
-                    shape: BoxShape.circle, color: colors.tertiary),
+                  shape: BoxShape.circle,
+                  color: colors.tertiary,
+                ),
               ),
             ),
             Center(
@@ -141,13 +157,18 @@ class _ShowcaseEffectsScreenState extends State<ShowcaseEffectsScreen> {
                     children: [
                       Icon(Icons.blur_on, size: 36, color: colors.onSurface),
                       const SizedBox(height: 12),
-                      Text('Through the glass',
-                          style: TextStyle(
-                              fontWeight: FontWeight.w700,
-                              color: colors.onSurface)),
+                      Text(
+                        'Through the glass',
+                        style: TextStyle(
+                          fontWeight: FontWeight.w700,
+                          color: colors.onSurface,
+                        ),
+                      ),
                       const SizedBox(height: 6),
-                      Text('A bounded backdrop surface',
-                          style: TextStyle(color: colors.onSurface)),
+                      Text(
+                        'A bounded backdrop surface',
+                        style: TextStyle(color: colors.onSurface),
+                      ),
                     ],
                   ),
                 ),
@@ -159,59 +180,72 @@ class _ShowcaseEffectsScreenState extends State<ShowcaseEffectsScreen> {
     }
     return DemoScaffold(
       title: 'Shader studio',
-      blurb: 'Try a textured entrance, a shimmer sweep, and a glass surface. '
+      blurb:
+          'Try a textured entrance, a shimmer sweep, and a glass surface. '
           'The status below identifies shader support and fallbacks.',
-      child: ListView(padding: const EdgeInsets.all(20), children: [
-        Center(
-          child: ConstrainedBox(
-            constraints: const BoxConstraints(maxWidth: 720),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                Wrap(spacing: 8, runSpacing: 8, children: [
-                  for (final (i, label)
-                      in ['Dissolve', 'Shimmer', 'Glass'].indexed)
-                    ChoiceChip(
-                      label: Text(label),
-                      selected: _effect == i,
-                      onSelected: (_) => setState(() {
-                        _effect = i;
-                        _replay++;
-                      }),
-                    ),
-                ]),
-                const SizedBox(height: 20),
-                SizedBox(height: 300, child: effect),
-                const SizedBox(height: 20),
-                if (_effect == 0)
-                  Align(
-                    alignment: Alignment.centerLeft,
-                    child: FilledButton.icon(
-                      onPressed: () => setState(() => _replay++),
-                      icon: const Icon(Icons.replay),
-                      label: const Text('Replay dissolve'),
-                    ),
+      child: ListView(
+        padding: const EdgeInsets.all(20),
+        children: [
+          Center(
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(maxWidth: 720),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  Wrap(
+                    spacing: 8,
+                    runSpacing: 8,
+                    children: [
+                      for (final (i, label) in [
+                        'Dissolve',
+                        'Shimmer',
+                        'Glass',
+                      ].indexed)
+                        ChoiceChip(
+                          label: Text(label),
+                          selected: _effect == i,
+                          onSelected: (_) => setState(() {
+                            _effect = i;
+                            _replay++;
+                          }),
+                        ),
+                    ],
                   ),
-                if (_effect == 1)
-                  SwitchListTile.adaptive(
-                    contentPadding: EdgeInsets.zero,
-                    title: const Text('Animate shimmer'),
-                    value: _shimmer,
-                    onChanged: (value) => setState(() => _shimmer = value),
-                  ),
-                const SizedBox(height: 12),
-                Semantics(liveRegion: true, child: Text(_status)),
-                const SizedBox(height: 12),
-                const Text('Glass uses refraction on supported Impeller '
+                  const SizedBox(height: 20),
+                  SizedBox(height: 300, child: effect),
+                  const SizedBox(height: 20),
+                  if (_effect == 0)
+                    Align(
+                      alignment: Alignment.centerLeft,
+                      child: FilledButton.icon(
+                        onPressed: () => setState(() => _replay++),
+                        icon: const Icon(Icons.replay),
+                        label: const Text('Replay dissolve'),
+                      ),
+                    ),
+                  if (_effect == 1)
+                    SwitchListTile.adaptive(
+                      contentPadding: EdgeInsets.zero,
+                      title: const Text('Animate shimmer'),
+                      value: _shimmer,
+                      onChanged: (value) => setState(() => _shimmer = value),
+                    ),
+                  const SizedBox(height: 12),
+                  Semantics(liveRegion: true, child: Text(_status)),
+                  const SizedBox(height: 12),
+                  const Text(
+                    'Glass uses refraction on supported Impeller '
                     'renderers and frosted blur elsewhere. A loaded shader '
                     'does not guarantee identical output on every GPU. '
                     'Reduced motion stops the decorative sweep and skips '
-                    'the dissolve entrance.'),
-              ],
+                    'the dissolve entrance.',
+                  ),
+                ],
+              ),
             ),
           ),
-        ),
-      ]),
+        ],
+      ),
     );
   }
 }

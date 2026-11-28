@@ -159,8 +159,9 @@ class _NibScreenStackState extends State<NibScreenStack>
       });
       _currentIndex = newIndex;
       if (widget.screenTransition.retriggerPageAnimations) {
-        incoming.replaySignal
-            .replay(delay: widget.screenTransition.retriggerDelay);
+        incoming.replaySignal.replay(
+          delay: widget.screenTransition.retriggerDelay,
+        );
       }
       return;
     }
@@ -172,8 +173,12 @@ class _NibScreenStackState extends State<NibScreenStack>
     // distances.
     final screenSize = MediaQuery.sizeOf(context);
     final (enterFrom, exitTo) = NibNavTransitions.resolve(
-        widget.screenTransition.type, direction, screenSize);
-    final transition = widget.screenTransition.tween ??
+      widget.screenTransition.type,
+      direction,
+      screenSize,
+    );
+    final transition =
+        widget.screenTransition.tween ??
         NibTransition(spring: widget.screenTransition.spring);
 
     setState(() {
@@ -190,16 +195,17 @@ class _NibScreenStackState extends State<NibScreenStack>
     _controllers[newIndex]
         .start(target: NibAnim.identity, transition: transition)
         .then((_) {
-      if (!mounted) return;
-      if (widget.screenTransition.retriggerPageAnimations) {
-        incoming.replaySignal
-            .replay(delay: widget.screenTransition.retriggerDelay);
-      }
-    });
+          if (!mounted) return;
+          if (widget.screenTransition.retriggerPageAnimations) {
+            incoming.replaySignal.replay(
+              delay: widget.screenTransition.retriggerDelay,
+            );
+          }
+        });
 
-    _controllers[oldIndex]
-        .start(target: exitTo, transition: transition)
-        .then((_) {
+    _controllers[oldIndex].start(target: exitTo, transition: transition).then((
+      _,
+    ) {
       if (!mounted) return;
       setState(() {
         outgoing.isOffstage = true;

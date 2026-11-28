@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:nib_motion/nib_motion.dart';
 import 'package:nib_motion_example/screens/showcase_effects.dart';
@@ -16,20 +16,26 @@ void main() {
   tearDown(NibShaderLoader.resetForTesting);
 
   for (final width in [375.0, 1100.0]) {
-    Future<void> pumpScreen(WidgetTester tester, Widget screen,
-        {bool reduced = false}) async {
+    Future<void> pumpScreen(
+      WidgetTester tester,
+      Widget screen, {
+      bool reduced = false,
+    }) async {
       await tester.binding.setSurfaceSize(Size(width, 850));
       addTearDown(() => tester.binding.setSurfaceSize(null));
-      await tester.pumpWidget(MaterialApp(
-        theme: ThemeData(
+      await tester.pumpWidget(
+        MaterialApp(
+          theme: ThemeData(
             colorSchemeSeed: const Color(0xFFB84D28),
-            brightness: width == 375 ? Brightness.light : Brightness.dark),
-        home: NibMotionConfig(
-          reducedMotion: reduced,
-          entranceWarmup: Duration.zero,
-          child: screen,
+            brightness: width == 375 ? Brightness.light : Brightness.dark,
+          ),
+          home: NibMotionConfig(
+            reducedMotion: reduced,
+            entranceWarmup: Duration.zero,
+            child: screen,
+          ),
         ),
-      ));
+      );
       await tester.pump();
     }
 
@@ -58,21 +64,28 @@ void main() {
       await tap(tester, 'Wipe');
       expect(find.byType(NibTextReveal), findsOneWidget);
       await tap(tester, 'Characters');
-      expect(tester.widget<NibText>(find.byType(NibText)).config.unit,
-          NibTextUnit.character);
+      expect(
+        tester.widget<NibText>(find.byType(NibText)).config.unit,
+        NibTextUnit.character,
+      );
       await unmount(tester);
     });
 
-    testWidgets('effect choices and fallback controls work at $width',
-        (tester) async {
+    testWidgets('effect choices and fallback controls work at $width', (
+      tester,
+    ) async {
       await pumpScreen(tester, const ShowcaseEffectsScreen());
       await tap(tester, 'Replay dissolve');
       await tap(tester, 'Shimmer');
       expect(
-          tester.widget<NibShimmer>(find.byType(NibShimmer)).enabled, isTrue);
+        tester.widget<NibShimmer>(find.byType(NibShimmer)).enabled,
+        isTrue,
+      );
       await tap(tester, 'Animate shimmer');
       expect(
-          tester.widget<NibShimmer>(find.byType(NibShimmer)).enabled, isFalse);
+        tester.widget<NibShimmer>(find.byType(NibShimmer)).enabled,
+        isFalse,
+      );
       await tap(tester, 'Glass');
       expect(find.byType(NibGlass), findsOneWidget);
       await unmount(tester);
@@ -81,8 +94,9 @@ void main() {
     testWidgets('path pauses and replays at $width', (tester) async {
       await pumpScreen(tester, const ShowcasePathsScreen());
       await tester.pump(const Duration(milliseconds: 600));
-      final render =
-          tester.renderObject<RenderNibPathMotion>(find.byType(NibPathMotion));
+      final render = tester.renderObject<RenderNibPathMotion>(
+        find.byType(NibPathMotion),
+      );
       expect(render.progress.value, greaterThan(0));
       await tap(tester, 'Pause path');
       final paused = render.progress.value;
@@ -109,8 +123,9 @@ void main() {
       await unmount(tester);
     });
 
-    testWidgets('navigation switches real screen content at $width',
-        (tester) async {
+    testWidgets('navigation switches real screen content at $width', (
+      tester,
+    ) async {
       await pumpScreen(tester, const ShowcaseNavigationScreen());
       expect(find.text('Room to think.'), findsOneWidget);
       await tap(tester, 'Next destination');
@@ -124,24 +139,27 @@ void main() {
       await unmount(tester);
     });
 
-    testWidgets('reduced motion leaves all feature screens usable at $width',
-        (tester) async {
+    testWidgets('reduced motion leaves all feature screens usable at $width', (
+      tester,
+    ) async {
       await pumpScreen(tester, const ShowcaseTextScreen(), reduced: true);
       await tap(tester, 'Typewriter');
       expect(find.text('Small details. Strong impressions.'), findsOneWidget);
       await pumpScreen(tester, const ShowcasePathsScreen(), reduced: true);
       expect(
-          tester
-              .renderObject<RenderNibPathMotion>(find.byType(NibPathMotion))
-              .progress
-              .value,
-          1);
+        tester
+            .renderObject<RenderNibPathMotion>(find.byType(NibPathMotion))
+            .progress
+            .value,
+        1,
+      );
       await tap(tester, 'Replay path');
       expect(
-          tester
-              .widget<OutlinedButton>(find.bySubtype<OutlinedButton>())
-              .onPressed,
-          isNull);
+        tester
+            .widget<OutlinedButton>(find.bySubtype<OutlinedButton>())
+            .onPressed,
+        isNull,
+      );
       await pumpScreen(tester, const ShowcaseVariantsScreen(), reduced: true);
       await tap(tester, 'Play presets');
       await pumpScreen(tester, const ShowcaseEffectsScreen(), reduced: true);

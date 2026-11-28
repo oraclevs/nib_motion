@@ -8,7 +8,7 @@ Only the selected example is mounted; the overview uses static cards.
 
 ## Open the gallery
 
-From a repository checkout with Flutter 3.29 or newer:
+From a repository checkout with Flutter 3.50 or newer:
 
 ```bash
 flutter pub get
@@ -72,7 +72,7 @@ branches are deleted. Update that ref when the linked example source changes.
 ## Validate
 
 ```bash
-flutter analyze --fatal-infos
+flutter analyze --no-fatal-infos --fatal-warnings
 flutter test
 flutter build web -t lib/demos.dart
 flutter build web --wasm -t lib/demos.dart

@@ -20,7 +20,7 @@
 
 import 'dart:math' as math;
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:nib_motion/nib_motion.dart';
 
 void main() => runApp(const DailyFocusApp());
@@ -138,13 +138,20 @@ class _HomeScreen extends StatelessWidget {
   static const _navItems = [
     NibNavItem(icon: Icon(Icons.home_rounded), tooltip: 'Home', label: 'Home'),
     NibNavItem(
-        icon: Icon(Icons.calendar_today_rounded),
-        tooltip: 'Calendar',
-        label: 'Calendar'),
+      icon: Icon(Icons.calendar_today_rounded),
+      tooltip: 'Calendar',
+      label: 'Calendar',
+    ),
     NibNavItem(
-        icon: Icon(Icons.bar_chart_rounded), tooltip: 'Stats', label: 'Stats'),
+      icon: Icon(Icons.bar_chart_rounded),
+      tooltip: 'Stats',
+      label: 'Stats',
+    ),
     NibNavItem(
-        icon: Icon(Icons.person_rounded), tooltip: 'Profile', label: 'Profile'),
+      icon: Icon(Icons.person_rounded),
+      tooltip: 'Profile',
+      label: 'Profile',
+    ),
   ];
 
   static const _navBarStyle = NibNavBarStyle(
@@ -153,7 +160,9 @@ class _HomeScreen extends StatelessWidget {
     inactiveColor: Color(0x73FFFFFF), // Colors.white.withValues(alpha: 0.45)
     height: 64,
     borderRadius: BorderRadius.only(
-        topRight: Radius.circular(6), topLeft: Radius.circular(6)),
+      topRight: Radius.circular(6),
+      topLeft: Radius.circular(6),
+    ),
   );
 
   static const _navIndicatorStyle = NibNavIndicatorStyle(
@@ -169,26 +178,33 @@ class _HomeScreen extends StatelessWidget {
       screens: const [
         NibNavScreen(child: _DashboardScreen()),
         NibNavScreen(
-            child: _PlaceholderScreen(
-                icon: Icons.calendar_today_rounded,
-                title: 'Calendar',
-                subtitle: 'Your schedule will show up here.')),
+          child: _PlaceholderScreen(
+            icon: Icons.calendar_today_rounded,
+            title: 'Calendar',
+            subtitle: 'Your schedule will show up here.',
+          ),
+        ),
         NibNavScreen(
-            child: _PlaceholderScreen(
-                icon: Icons.bar_chart_rounded,
-                title: 'Stats',
-                subtitle: 'Track your focus trends over time.')),
+          child: _PlaceholderScreen(
+            icon: Icons.bar_chart_rounded,
+            title: 'Stats',
+            subtitle: 'Track your focus trends over time.',
+          ),
+        ),
         NibNavScreen(
-            child: _PlaceholderScreen(
-                icon: Icons.person_rounded,
-                title: 'Profile',
-                subtitle: 'Manage your account and preferences.')),
+          child: _PlaceholderScreen(
+            icon: Icons.person_rounded,
+            title: 'Profile',
+            subtitle: 'Manage your account and preferences.',
+          ),
+        ),
       ],
       navItems: _navItems,
       navBarStyle: _navBarStyle,
       navIndicator: _navIndicatorStyle,
-      screenTransition:
-          const NibNavScreenTransition(type: NibNavTransitionType.sharedAxis),
+      screenTransition: const NibNavScreenTransition(
+        type: NibNavTransitionType.sharedAxis,
+      ),
     );
   }
 }
@@ -197,8 +213,11 @@ class _HomeScreen extends StatelessWidget {
 /// Placeholder tabs — Calendar / Stats / Profile
 /// ---------------------------------------------------------------------
 class _PlaceholderScreen extends StatelessWidget {
-  const _PlaceholderScreen(
-      {required this.icon, required this.title, required this.subtitle});
+  const _PlaceholderScreen({
+    required this.icon,
+    required this.title,
+    required this.subtitle,
+  });
 
   final IconData icon;
   final String title;
@@ -212,8 +231,9 @@ class _PlaceholderScreen extends StatelessWidget {
           initial: const NibAnim(opacity: 0, y: 18, scale: 0.96),
           animate: const NibAnim(opacity: 1, y: 0, scale: 1.0),
           transition: const NibTransition(
-              duration: Duration(milliseconds: 450),
-              curve: Curves.easeOutCubic),
+            duration: Duration(milliseconds: 450),
+            curve: Curves.easeOutCubic,
+          ),
           child: Padding(
             padding: const EdgeInsets.symmetric(horizontal: 40),
             child: Column(
@@ -230,11 +250,14 @@ class _PlaceholderScreen extends StatelessWidget {
                   child: Icon(icon, color: Colors.white, size: 30),
                 ),
                 const SizedBox(height: 20),
-                Text(title,
-                    style: const TextStyle(
-                        fontSize: 22,
-                        fontWeight: FontWeight.w800,
-                        color: _Palette.ink)),
+                Text(
+                  title,
+                  style: const TextStyle(
+                    fontSize: 22,
+                    fontWeight: FontWeight.w800,
+                    color: _Palette.ink,
+                  ),
+                ),
                 const SizedBox(height: 8),
                 Text(
                   subtitle,
@@ -269,7 +292,7 @@ class _DashboardScreenState extends State<_DashboardScreen> {
     'Thu',
     'Fri',
     'Sat',
-    'Sun'
+    'Sun',
   ];
   int _selectedDay = 2; // Wednesday
 
@@ -300,33 +323,38 @@ class _DashboardScreenState extends State<_DashboardScreen> {
 
     _activeTasks = [
       _Task(
-          id: 'a1',
-          title: 'Morning run — 5km',
-          time: '07:00',
-          category: _Category.health),
+        id: 'a1',
+        title: 'Morning run — 5km',
+        time: '07:00',
+        category: _Category.health,
+      ),
       _Task(
-          id: 'a2',
-          title: 'Design review meeting',
-          time: '09:30',
-          category: _Category.work),
+        id: 'a2',
+        title: 'Design review meeting',
+        time: '09:30',
+        category: _Category.work,
+      ),
       _Task(
-          id: 'a3',
-          title: 'Read "Atomic Habits" — ch. 4',
-          time: '13:00',
-          category: _Category.study),
+        id: 'a3',
+        title: 'Read "Atomic Habits" — ch. 4',
+        time: '13:00',
+        category: _Category.study,
+      ),
       _Task(
-          id: 'a4',
-          title: 'Call mom',
-          time: '18:00',
-          category: _Category.personal),
+        id: 'a4',
+        title: 'Call mom',
+        time: '18:00',
+        category: _Category.personal,
+      ),
     ];
     _doneTasks = [
       _Task(
-          id: 'd1',
-          title: 'Drink a glass of water',
-          time: '06:30',
-          category: _Category.health,
-          done: true),
+        id: 'd1',
+        title: 'Drink a glass of water',
+        time: '06:30',
+        category: _Category.health,
+        done: true,
+      ),
     ];
 
     _scrollBridge = ScrollMotionBridge(controller: _scrollController);
@@ -364,10 +392,13 @@ class _DashboardScreenState extends State<_DashboardScreen> {
     // Pulse the progress ring whenever completion state changes.
     _ringController.sequence([
       NibMotionSequenceStep(
-          target: const NibAnim(scale: 1.2),
-          transition: NibTransition.springWobbly),
+        target: const NibAnim(scale: 1.2),
+        transition: NibTransition.springWobbly,
+      ),
       NibMotionSequenceStep(
-          target: const NibAnim(scale: 1.0), transition: _kSmoothTransition),
+        target: const NibAnim(scale: 1.0),
+        transition: _kSmoothTransition,
+      ),
     ]);
   }
 
@@ -389,10 +420,11 @@ class _DashboardScreenState extends State<_DashboardScreen> {
     setState(() {
       _activeTasks.add(
         _Task(
-            id: id,
-            title: 'New focus task',
-            time: 'Anytime',
-            category: _Category.personal),
+          id: id,
+          title: 'New focus task',
+          time: 'Anytime',
+          category: _Category.personal,
+        ),
       );
     });
     _showToast('Task added to your list');
@@ -428,13 +460,17 @@ class _DashboardScreenState extends State<_DashboardScreen> {
                   _buildQuickStats(),
                   const SizedBox(height: 28),
                   _buildSectionHeader(
-                      'Today\'s Focus', '${_activeTasks.length} left'),
+                    'Today\'s Focus',
+                    '${_activeTasks.length} left',
+                  ),
                   const SizedBox(height: 12),
                   _buildTaskList(),
                   if (_doneTasks.isNotEmpty) ...[
                     const SizedBox(height: 28),
                     _buildSectionHeader(
-                        'Completed', '${_doneTasks.length} done'),
+                      'Completed',
+                      '${_doneTasks.length} done',
+                    ),
                     const SizedBox(height: 12),
                     _buildCompletedList(),
                   ],
@@ -448,19 +484,10 @@ class _DashboardScreenState extends State<_DashboardScreen> {
         _buildScrollToTop(),
 
         // Toast notification.
-        Positioned(
-          left: 20,
-          right: 20,
-          bottom: 24,
-          child: _buildToast(),
-        ),
+        Positioned(left: 20, right: 20, bottom: 24, child: _buildToast()),
 
         // Floating action button.
-        Positioned(
-          right: 20,
-          bottom: 24,
-          child: _buildFab(),
-        ),
+        Positioned(right: 20, bottom: 24, child: _buildFab()),
       ],
     );
   }
@@ -475,7 +502,9 @@ class _DashboardScreenState extends State<_DashboardScreen> {
         NibKeyframe(at: 1.0, value: NibAnim(opacity: 1, y: 0)),
       ],
       transition: const NibTransition(
-          duration: Duration(milliseconds: 700), curve: Curves.easeOutCubic),
+        duration: Duration(milliseconds: 700),
+        curve: Curves.easeOutCubic,
+      ),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -486,18 +515,20 @@ class _DashboardScreenState extends State<_DashboardScreen> {
                 Text(
                   'Good morning,',
                   style: TextStyle(
-                      fontSize: 15,
-                      color: _Palette.inkSoft,
-                      fontWeight: FontWeight.w500),
+                    fontSize: 15,
+                    color: _Palette.inkSoft,
+                    fontWeight: FontWeight.w500,
+                  ),
                 ),
                 const SizedBox(height: 4),
                 Text(
                   'Alex Carter',
                   style: TextStyle(
-                      fontSize: 26,
-                      color: _Palette.ink,
-                      fontWeight: FontWeight.w800,
-                      letterSpacing: -0.5),
+                    fontSize: 26,
+                    color: _Palette.ink,
+                    fontWeight: FontWeight.w800,
+                    letterSpacing: -0.5,
+                  ),
                 ),
               ],
             ),
@@ -514,11 +545,14 @@ class _DashboardScreenState extends State<_DashboardScreen> {
                 borderRadius: BorderRadius.all(Radius.circular(18)),
               ),
               alignment: Alignment.center,
-              child: const Text('AC',
-                  style: TextStyle(
-                      color: Colors.white,
-                      fontWeight: FontWeight.w700,
-                      fontSize: 16)),
+              child: const Text(
+                'AC',
+                style: TextStyle(
+                  color: Colors.white,
+                  fontWeight: FontWeight.w700,
+                  fontSize: 16,
+                ),
+              ),
             ),
           ),
         ],
@@ -551,20 +585,24 @@ class _DashboardScreenState extends State<_DashboardScreen> {
                   ? const NibAnim(
                       scale: 1.0,
                       color: _Palette.card,
-                      borderRadius: BorderRadius.all(Radius.circular(18)))
+                      borderRadius: BorderRadius.all(Radius.circular(18)),
+                    )
                   : const NibAnim(
                       scale: 1.0,
                       color: _Palette.bg,
-                      borderRadius: BorderRadius.all(Radius.circular(18))),
+                      borderRadius: BorderRadius.all(Radius.circular(18)),
+                    ),
               animate: selected
                   ? const NibAnim(
                       scale: 1.0,
                       color: _Palette.card,
-                      borderRadius: BorderRadius.all(Radius.circular(18)))
+                      borderRadius: BorderRadius.all(Radius.circular(18)),
+                    )
                   : const NibAnim(
                       scale: 1.0,
                       color: _Palette.bg,
-                      borderRadius: BorderRadius.all(Radius.circular(18))),
+                      borderRadius: BorderRadius.all(Radius.circular(18)),
+                    ),
               whileTap: const NibAnim(scale: 0.9),
               transition: _kSmoothTransition,
               child: GestureDetector(
@@ -574,7 +612,8 @@ class _DashboardScreenState extends State<_DashboardScreen> {
                   padding: const EdgeInsets.symmetric(vertical: 10),
                   decoration: BoxDecoration(
                     border: Border.all(
-                        color: selected ? Colors.transparent : _Palette.line),
+                      color: selected ? Colors.transparent : _Palette.line,
+                    ),
                     borderRadius: BorderRadius.all(Radius.circular(18)),
                   ),
                   child: Column(
@@ -615,9 +654,10 @@ class _DashboardScreenState extends State<_DashboardScreen> {
       initial: const NibAnim(opacity: 0, y: 28, scale: 0.96),
       animate: const NibAnim(opacity: 1, y: 0, scale: 1.0),
       transition: const NibTransition(
-          duration: Duration(milliseconds: 650),
-          curve: Curves.easeOutCubic,
-          delay: Duration(milliseconds: 150)),
+        duration: Duration(milliseconds: 650),
+        curve: Curves.easeOutCubic,
+        delay: Duration(milliseconds: 150),
+      ),
       child: NibMotion(
         whileHover: const NibAnim(scale: 1.02),
         whileTap: const NibAnim(scale: 0.97),
@@ -631,9 +671,10 @@ class _DashboardScreenState extends State<_DashboardScreen> {
             borderRadius: BorderRadius.all(Radius.circular(28)),
             boxShadow: [
               BoxShadow(
-                  color: _Palette.ink.withValues(alpha: 0.15),
-                  blurRadius: 24,
-                  offset: const Offset(0, 12)),
+                color: _Palette.ink.withValues(alpha: 0.15),
+                blurRadius: 24,
+                offset: const Offset(0, 12),
+              ),
             ],
           ),
           child: Stack(
@@ -648,39 +689,48 @@ class _DashboardScreenState extends State<_DashboardScreen> {
                         const Text(
                           'Daily Progress',
                           style: TextStyle(
-                              color: Colors.white,
-                              fontSize: 18,
-                              fontWeight: FontWeight.w700),
+                            color: Colors.white,
+                            fontSize: 18,
+                            fontWeight: FontWeight.w700,
+                          ),
                         ),
                         const SizedBox(height: 6),
                         Text(
                           '${_doneTasks.length} of ${_activeTasks.length + _doneTasks.length} tasks done',
                           style: TextStyle(
-                              color: Colors.white.withValues(alpha: 0.6),
-                              fontSize: 13),
+                            color: Colors.white.withValues(alpha: 0.6),
+                            fontSize: 13,
+                          ),
                         ),
                         const SizedBox(height: 18),
                         NibMotion(
                           whileTap: const NibAnim(scale: 0.9),
                           transition: NibTransition.springSnappy,
                           child: GestureDetector(
-                            onTap: () => setState(() => _ringView =
-                                _ringView == 'percent' ? 'streak' : 'percent'),
+                            onTap: () => setState(
+                              () => _ringView = _ringView == 'percent'
+                                  ? 'streak'
+                                  : 'percent',
+                            ),
                             child: Container(
                               padding: const EdgeInsets.symmetric(
-                                  horizontal: 14, vertical: 8),
+                                horizontal: 14,
+                                vertical: 8,
+                              ),
                               decoration: BoxDecoration(
                                 color: Colors.white.withValues(alpha: 0.08),
-                                borderRadius:
-                                    BorderRadius.all(Radius.circular(14)),
+                                borderRadius: BorderRadius.all(
+                                  Radius.circular(14),
+                                ),
                               ),
                               child: Row(
                                 mainAxisSize: MainAxisSize.min,
                                 children: [
-                                  Icon(Icons.swap_horiz_rounded,
-                                      color:
-                                          Colors.white.withValues(alpha: 0.8),
-                                      size: 16),
+                                  Icon(
+                                    Icons.swap_horiz_rounded,
+                                    color: Colors.white.withValues(alpha: 0.8),
+                                    size: 16,
+                                  ),
                                   const SizedBox(width: 6),
                                   Flexible(
                                     child: Text(
@@ -688,10 +738,12 @@ class _DashboardScreenState extends State<_DashboardScreen> {
                                           ? 'View streak'
                                           : 'View progress',
                                       style: TextStyle(
-                                          color: Colors.white
-                                              .withValues(alpha: 0.8),
-                                          fontSize: 12,
-                                          fontWeight: FontWeight.w600),
+                                        color: Colors.white.withValues(
+                                          alpha: 0.8,
+                                        ),
+                                        fontSize: 12,
+                                        fontWeight: FontWeight.w600,
+                                      ),
                                     ),
                                   ),
                                 ],
@@ -738,9 +790,10 @@ class _DashboardScreenState extends State<_DashboardScreen> {
               return CustomPaint(
                 size: const Size(96, 96),
                 painter: _RingPainter(
-                    progress: value,
-                    color: _Palette.mint,
-                    track: Colors.white.withValues(alpha: 0.1)),
+                  progress: value,
+                  color: _Palette.mint,
+                  track: Colors.white.withValues(alpha: 0.1),
+                ),
               );
             },
           ),
@@ -752,16 +805,22 @@ class _DashboardScreenState extends State<_DashboardScreen> {
             child: Column(
               mainAxisSize: MainAxisSize.min,
               children: [
-                Text('${(progress * 100).round()}%',
-                    style: const TextStyle(
-                        color: Colors.white,
-                        fontSize: 20,
-                        fontWeight: FontWeight.w800)),
+                Text(
+                  '${(progress * 100).round()}%',
+                  style: const TextStyle(
+                    color: Colors.white,
+                    fontSize: 20,
+                    fontWeight: FontWeight.w800,
+                  ),
+                ),
                 const SizedBox(height: 2),
-                Text('today',
-                    style: TextStyle(
-                        color: Colors.white.withValues(alpha: 0.5),
-                        fontSize: 11)),
+                Text(
+                  'today',
+                  style: TextStyle(
+                    color: Colors.white.withValues(alpha: 0.5),
+                    fontSize: 11,
+                  ),
+                ),
               ],
             ),
           ),
@@ -773,14 +832,20 @@ class _DashboardScreenState extends State<_DashboardScreen> {
             child: Column(
               mainAxisSize: MainAxisSize.min,
               children: [
-                const Icon(Icons.local_fire_department_rounded,
-                    color: _Palette.sun, size: 22),
+                const Icon(
+                  Icons.local_fire_department_rounded,
+                  color: _Palette.sun,
+                  size: 22,
+                ),
                 const SizedBox(height: 2),
-                Text('12 days',
-                    style: TextStyle(
-                        color: Colors.white.withValues(alpha: 0.85),
-                        fontSize: 11,
-                        fontWeight: FontWeight.w700)),
+                Text(
+                  '12 days',
+                  style: TextStyle(
+                    color: Colors.white.withValues(alpha: 0.85),
+                    fontSize: 11,
+                    fontWeight: FontWeight.w700,
+                  ),
+                ),
               ],
             ),
           ),
@@ -794,8 +859,9 @@ class _DashboardScreenState extends State<_DashboardScreen> {
       initial: const NibAnim(opacity: 0, scale: 0.5),
       animate: const NibAnim(opacity: 1, scale: 1.0),
       transition: const NibTransition(
-          spring: NibSpringDescription.wobbly,
-          delay: Duration(milliseconds: 400)),
+        spring: NibSpringDescription.wobbly,
+        delay: Duration(milliseconds: 400),
+      ),
       child: NibMotion(
         whileDrag: const NibAnim(scale: 1.15),
         drag: const NibDragConfig(
@@ -828,7 +894,7 @@ class _DashboardScreenState extends State<_DashboardScreen> {
         'Tasks left',
         '${_activeTasks.length}',
         Icons.checklist_rounded,
-        _Palette.lavender
+        _Palette.lavender,
       ),
       ('Streak', '12 days', Icons.local_fire_department_rounded, _Palette.sun),
     ];
@@ -852,8 +918,10 @@ class _DashboardScreenState extends State<_DashboardScreen> {
                 whileTap: const NibAnim(scale: 0.96),
                 transition: _kSmoothTransition,
                 child: Container(
-                  padding:
-                      const EdgeInsets.symmetric(vertical: 16, horizontal: 12),
+                  padding: const EdgeInsets.symmetric(
+                    vertical: 16,
+                    horizontal: 12,
+                  ),
                   decoration: BoxDecoration(
                     color: Colors.white,
                     borderRadius: BorderRadius.all(Radius.circular(20)),
@@ -866,24 +934,30 @@ class _DashboardScreenState extends State<_DashboardScreen> {
                         width: 32,
                         height: 32,
                         decoration: BoxDecoration(
-                            color: color.withValues(alpha: 0.16),
-                            borderRadius:
-                                BorderRadius.all(Radius.circular(10))),
+                          color: color.withValues(alpha: 0.16),
+                          borderRadius: BorderRadius.all(Radius.circular(10)),
+                        ),
                         alignment: Alignment.center,
                         child: Icon(icon, color: color, size: 17),
                       ),
                       const SizedBox(height: 12),
-                      Text(value,
-                          style: TextStyle(
-                              fontSize: 16,
-                              fontWeight: FontWeight.w800,
-                              color: _Palette.ink)),
+                      Text(
+                        value,
+                        style: TextStyle(
+                          fontSize: 16,
+                          fontWeight: FontWeight.w800,
+                          color: _Palette.ink,
+                        ),
+                      ),
                       const SizedBox(height: 2),
-                      Text(label,
-                          style: TextStyle(
-                              fontSize: 11,
-                              color: _Palette.inkSoft,
-                              fontWeight: FontWeight.w500)),
+                      Text(
+                        label,
+                        style: TextStyle(
+                          fontSize: 11,
+                          color: _Palette.inkSoft,
+                          fontWeight: FontWeight.w500,
+                        ),
+                      ),
                     ],
                   ),
                 ),
@@ -907,16 +981,22 @@ class _DashboardScreenState extends State<_DashboardScreen> {
         spacing: 12,
         runSpacing: 4,
         children: [
-          Text(title,
-              style: TextStyle(
-                  fontSize: 18,
-                  fontWeight: FontWeight.w800,
-                  color: _Palette.ink)),
-          Text(trailing,
-              style: TextStyle(
-                  fontSize: 13,
-                  fontWeight: FontWeight.w600,
-                  color: _Palette.inkSoft)),
+          Text(
+            title,
+            style: TextStyle(
+              fontSize: 18,
+              fontWeight: FontWeight.w800,
+              color: _Palette.ink,
+            ),
+          ),
+          Text(
+            trailing,
+            style: TextStyle(
+              fontSize: 13,
+              fontWeight: FontWeight.w600,
+              color: _Palette.inkSoft,
+            ),
+          ),
         ],
       ),
     );
@@ -930,8 +1010,10 @@ class _DashboardScreenState extends State<_DashboardScreen> {
       return Padding(
         padding: const EdgeInsets.symmetric(vertical: 24),
         child: Center(
-          child: Text('All clear! Add a new task with the + button.',
-              style: TextStyle(color: _Palette.inkSoft, fontSize: 13)),
+          child: Text(
+            'All clear! Add a new task with the + button.',
+            style: TextStyle(color: _Palette.inkSoft, fontSize: 13),
+          ),
         ),
       );
     }
@@ -969,21 +1051,25 @@ class _DashboardScreenState extends State<_DashboardScreen> {
       initial: const NibAnim(opacity: 0, x: 28),
       viewport: const NibInViewConfig(amount: 0.2, once: true),
       transition: const NibTransition(
-          duration: Duration(milliseconds: 420), curve: Curves.easeOutCubic),
+        duration: Duration(milliseconds: 420),
+        curve: Curves.easeOutCubic,
+      ),
       child: NibMotion(
         initial: task.done
             ? const NibAnim(
                 color: _Palette.bg,
                 boxShadow: [],
-                borderRadius: BorderRadius.all(Radius.circular(20)))
+                borderRadius: BorderRadius.all(Radius.circular(20)),
+              )
             : NibAnim(
                 color: Colors.white,
                 borderRadius: const BorderRadius.all(Radius.circular(20)),
                 boxShadow: [
                   BoxShadow(
-                      color: _Palette.ink.withValues(alpha: 0.04),
-                      blurRadius: 12,
-                      offset: const Offset(0, 4))
+                    color: _Palette.ink.withValues(alpha: 0.04),
+                    blurRadius: 12,
+                    offset: const Offset(0, 4),
+                  ),
                 ],
               ),
         animate: task.done
@@ -997,9 +1083,10 @@ class _DashboardScreenState extends State<_DashboardScreen> {
                 borderRadius: const BorderRadius.all(Radius.circular(20)),
                 boxShadow: [
                   BoxShadow(
-                      color: _Palette.ink.withValues(alpha: 0.04),
-                      blurRadius: 12,
-                      offset: const Offset(0, 4))
+                    color: _Palette.ink.withValues(alpha: 0.04),
+                    blurRadius: 12,
+                    offset: const Offset(0, 4),
+                  ),
                 ],
               ),
         transition: _kSmoothTransition,
@@ -1017,11 +1104,15 @@ class _DashboardScreenState extends State<_DashboardScreen> {
                 width: 38,
                 height: 38,
                 decoration: BoxDecoration(
-                    color: task.category.color.withValues(alpha: 0.16),
-                    borderRadius: BorderRadius.all(Radius.circular(12))),
+                  color: task.category.color.withValues(alpha: 0.16),
+                  borderRadius: BorderRadius.all(Radius.circular(12)),
+                ),
                 alignment: Alignment.center,
-                child: Icon(task.category.icon,
-                    color: task.category.color, size: 18),
+                child: Icon(
+                  task.category.icon,
+                  color: task.category.color,
+                  size: 18,
+                ),
               ),
               const SizedBox(width: 12),
               Expanded(
@@ -1040,9 +1131,10 @@ class _DashboardScreenState extends State<_DashboardScreen> {
                       ),
                     ),
                     const SizedBox(height: 3),
-                    Text(task.time,
-                        style:
-                            TextStyle(fontSize: 12, color: _Palette.inkSoft)),
+                    Text(
+                      task.time,
+                      style: TextStyle(fontSize: 12, color: _Palette.inkSoft),
+                    ),
                   ],
                 ),
               ),
@@ -1064,20 +1156,24 @@ class _DashboardScreenState extends State<_DashboardScreen> {
           ? const NibAnim(
               color: _Palette.mint,
               scale: 1.0,
-              borderRadius: BorderRadius.all(Radius.circular(15)))
+              borderRadius: BorderRadius.all(Radius.circular(15)),
+            )
           : const NibAnim(
               color: Colors.white,
               scale: 1.0,
-              borderRadius: BorderRadius.all(Radius.circular(15))),
+              borderRadius: BorderRadius.all(Radius.circular(15)),
+            ),
       animate: task.done
           ? const NibAnim(
               color: _Palette.mint,
               scale: 1.0,
-              borderRadius: BorderRadius.all(Radius.circular(15)))
+              borderRadius: BorderRadius.all(Radius.circular(15)),
+            )
           : const NibAnim(
               color: Colors.white,
               scale: 1.0,
-              borderRadius: BorderRadius.all(Radius.circular(15))),
+              borderRadius: BorderRadius.all(Radius.circular(15)),
+            ),
       transition: _kSmoothTransition,
       child: GestureDetector(
         onTap: () => _toggleTask(task),
@@ -1087,20 +1183,27 @@ class _DashboardScreenState extends State<_DashboardScreen> {
           decoration: BoxDecoration(
             shape: BoxShape.circle,
             border: Border.all(
-                color: task.done ? Colors.transparent : _Palette.line,
-                width: 2),
+              color: task.done ? Colors.transparent : _Palette.line,
+              width: 2,
+            ),
           ),
           alignment: Alignment.center,
           child: AnimatedSwitcher(
             duration: const Duration(milliseconds: 250),
             transitionBuilder: (child, animation) => ScaleTransition(
-              scale:
-                  CurvedAnimation(parent: animation, curve: Curves.easeOutBack),
+              scale: CurvedAnimation(
+                parent: animation,
+                curve: Curves.easeOutBack,
+              ),
               child: FadeTransition(opacity: animation, child: child),
             ),
             child: task.done
-                ? const Icon(Icons.check_rounded,
-                    color: Colors.white, size: 18, key: ValueKey('checked'))
+                ? const Icon(
+                    Icons.check_rounded,
+                    color: Colors.white,
+                    size: 18,
+                    key: ValueKey('checked'),
+                  )
                 : const SizedBox.shrink(key: ValueKey('unchecked')),
           ),
         ),
@@ -1115,15 +1218,20 @@ class _DashboardScreenState extends State<_DashboardScreen> {
     return NibMotion(
       keyframes: const [
         NibKeyframe(
-            at: 0.0, value: NibAnim(opacity: 0, scale: 0.4, rotate: -0.5)),
+          at: 0.0,
+          value: NibAnim(opacity: 0, scale: 0.4, rotate: -0.5),
+        ),
         NibKeyframe(
-            at: 0.7, value: NibAnim(opacity: 1, scale: 1.1, rotate: 0.05)),
+          at: 0.7,
+          value: NibAnim(opacity: 1, scale: 1.1, rotate: 0.05),
+        ),
         NibKeyframe(at: 1.0, value: NibAnim(opacity: 1, scale: 1.0, rotate: 0)),
       ],
       transition: const NibTransition(
-          duration: Duration(milliseconds: 800),
-          curve: Curves.easeOutBack,
-          delay: Duration(milliseconds: 350)),
+        duration: Duration(milliseconds: 800),
+        curve: Curves.easeOutBack,
+        delay: Duration(milliseconds: 350),
+      ),
       child: NibMotion(
         whileTap: const NibAnim(scale: 0.85),
         whileHover: const NibAnim(scale: 1.15, y: -4),
@@ -1131,9 +1239,10 @@ class _DashboardScreenState extends State<_DashboardScreen> {
           borderRadius: const BorderRadius.all(Radius.circular(29)),
           boxShadow: [
             BoxShadow(
-                color: _Palette.coral.withValues(alpha: 0.5),
-                blurRadius: 0,
-                spreadRadius: 4)
+              color: _Palette.coral.withValues(alpha: 0.5),
+              blurRadius: 0,
+              spreadRadius: 4,
+            ),
           ],
         ),
         transition: _kSmoothTransition,
@@ -1147,9 +1256,10 @@ class _DashboardScreenState extends State<_DashboardScreen> {
               shape: BoxShape.circle,
               boxShadow: [
                 BoxShadow(
-                    color: _Palette.coral.withValues(alpha: 0.4),
-                    blurRadius: 16,
-                    offset: const Offset(0, 8))
+                  color: _Palette.coral.withValues(alpha: 0.4),
+                  blurRadius: 16,
+                  offset: const Offset(0, 8),
+                ),
               ],
             ),
             child: const Icon(Icons.add_rounded, color: Colors.white, size: 28),
@@ -1190,13 +1300,17 @@ class _DashboardScreenState extends State<_DashboardScreen> {
                 shape: BoxShape.circle,
                 boxShadow: [
                   BoxShadow(
-                      color: _Palette.ink.withValues(alpha: 0.2),
-                      blurRadius: 12,
-                      offset: const Offset(0, 6))
+                    color: _Palette.ink.withValues(alpha: 0.2),
+                    blurRadius: 12,
+                    offset: const Offset(0, 6),
+                  ),
                 ],
               ),
-              child: const Icon(Icons.arrow_upward_rounded,
-                  color: Colors.white, size: 20),
+              child: const Icon(
+                Icons.arrow_upward_rounded,
+                color: Colors.white,
+                size: 20,
+              ),
             ),
           ),
         ),
@@ -1224,24 +1338,29 @@ class _DashboardScreenState extends State<_DashboardScreen> {
                 borderRadius: BorderRadius.all(Radius.circular(18)),
                 boxShadow: [
                   BoxShadow(
-                      color: _Palette.ink.withValues(alpha: 0.2),
-                      blurRadius: 16,
-                      offset: const Offset(0, 8))
+                    color: _Palette.ink.withValues(alpha: 0.2),
+                    blurRadius: 16,
+                    offset: const Offset(0, 8),
+                  ),
                 ],
               ),
               child: Row(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  const Icon(Icons.check_circle_rounded,
-                      color: _Palette.mint, size: 20),
+                  const Icon(
+                    Icons.check_circle_rounded,
+                    color: _Palette.mint,
+                    size: 20,
+                  ),
                   const SizedBox(width: 10),
                   Expanded(
                     child: Text(
                       _toastMessage!,
                       style: const TextStyle(
-                          color: Colors.white,
-                          fontSize: 13,
-                          fontWeight: FontWeight.w600),
+                        color: Colors.white,
+                        fontSize: 13,
+                        fontWeight: FontWeight.w600,
+                      ),
                       maxLines: 2,
                       overflow: TextOverflow.ellipsis,
                     ),
@@ -1259,8 +1378,11 @@ class _DashboardScreenState extends State<_DashboardScreen> {
 /// Progress ring painter
 /// ---------------------------------------------------------------------
 class _RingPainter extends CustomPainter {
-  _RingPainter(
-      {required this.progress, required this.color, required this.track});
+  _RingPainter({
+    required this.progress,
+    required this.color,
+    required this.track,
+  });
 
   final double progress;
   final Color color;

@@ -1,10 +1,12 @@
-import 'package:flutter/material.dart' hide DismissDirection;
+import 'package:material_ui/material_ui.dart' hide DismissDirection;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:nib_motion/src/gestures/nib_swipe_dismiss.dart';
 
 Widget _wrap(Widget child) {
   return Directionality(
-      textDirection: TextDirection.ltr, child: Center(child: child));
+    textDirection: TextDirection.ltr,
+    child: Center(child: child),
+  );
 }
 
 /// Locates [NibSwipeDismiss]'s internal render object (`_RenderNibSwipeDismiss`,
@@ -31,28 +33,32 @@ double _readOffset(RenderObject renderNibSwipeDismiss) {
 
 void main() {
   group('NibSwipeDismiss', () {
-    testWidgets('scaled parent settles using local release velocity',
-        (tester) async {
-      await tester.pumpWidget(_wrap(
-        Transform.scale(
-          scale: 2,
-          child: SizedBox(
-            width: 200,
-            height: 80,
-            child: NibSwipeDismiss(
-              onDismissed: () {},
-              dismissThreshold: 0.9,
-              child: Container(
-                key: const ValueKey('scaled-swipe-box'),
-                color: Colors.red,
+    testWidgets('scaled parent settles using local release velocity', (
+      tester,
+    ) async {
+      await tester.pumpWidget(
+        _wrap(
+          Transform.scale(
+            scale: 2,
+            child: SizedBox(
+              width: 200,
+              height: 80,
+              child: NibSwipeDismiss(
+                onDismissed: () {},
+                dismissThreshold: 0.9,
+                child: Container(
+                  key: const ValueKey('scaled-swipe-box'),
+                  color: Colors.red,
+                ),
               ),
             ),
           ),
         ),
-      ));
+      );
       final renderObject = _findRenderNibSwipeDismiss(tester);
       final gesture = await tester.startGesture(
-          tester.getCenter(find.byKey(const ValueKey('scaled-swipe-box'))));
+        tester.getCenter(find.byKey(const ValueKey('scaled-swipe-box'))),
+      );
       for (var i = 0; i < 5; i++) {
         await gesture.moveBy(
           const Offset(20, 0),
@@ -68,8 +74,9 @@ void main() {
       expect(afterFrame, lessThan(70));
     });
 
-    testWidgets('swiping past dismissThreshold calls onDismissed',
-        (tester) async {
+    testWidgets('swiping past dismissThreshold calls onDismissed', (
+      tester,
+    ) async {
       var dismissed = false;
       await tester.pumpWidget(
         _wrap(
@@ -86,48 +93,58 @@ void main() {
       );
 
       await tester.fling(
-          find.byKey(const ValueKey('box')), const Offset(150, 0), 1000,
-          warnIfMissed: false);
+        find.byKey(const ValueKey('box')),
+        const Offset(150, 0),
+        1000,
+        warnIfMissed: false,
+      );
       await tester.pumpAndSettle();
 
       expect(dismissed, isTrue);
     });
 
     testWidgets(
-        'swiping below dismissThreshold springs back without dismissing',
-        (tester) async {
-      var dismissed = false;
-      await tester.pumpWidget(
-        _wrap(
-          SizedBox(
-            width: 200,
-            height: 80,
-            child: NibSwipeDismiss(
-              onDismissed: () => dismissed = true,
-              dismissThreshold: 0.6,
-              child: Container(key: const ValueKey('box'), color: Colors.red),
+      'swiping below dismissThreshold springs back without dismissing',
+      (tester) async {
+        var dismissed = false;
+        await tester.pumpWidget(
+          _wrap(
+            SizedBox(
+              width: 200,
+              height: 80,
+              child: NibSwipeDismiss(
+                onDismissed: () => dismissed = true,
+                dismissThreshold: 0.6,
+                child: Container(key: const ValueKey('box'), color: Colors.red),
+              ),
             ),
           ),
-        ),
-      );
+        );
 
-      final renderObject = _findRenderNibSwipeDismiss(tester);
+        final renderObject = _findRenderNibSwipeDismiss(tester);
 
-      await tester.drag(find.byKey(const ValueKey('box')), const Offset(40, 0),
-          touchSlopX: 0, touchSlopY: 0, warnIfMissed: false);
-      await tester.pump();
+        await tester.drag(
+          find.byKey(const ValueKey('box')),
+          const Offset(40, 0),
+          touchSlopX: 0,
+          touchSlopY: 0,
+          warnIfMissed: false,
+        );
+        await tester.pump();
 
-      expect(_readOffset(renderObject), greaterThan(0.0));
-      expect(dismissed, isFalse);
+        expect(_readOffset(renderObject), greaterThan(0.0));
+        expect(dismissed, isFalse);
 
-      await tester.pumpAndSettle();
+        await tester.pumpAndSettle();
 
-      expect(dismissed, isFalse);
-      expect(_readOffset(renderObject), closeTo(0.0, 0.5));
-    });
+        expect(dismissed, isFalse);
+        expect(_readOffset(renderObject), closeTo(0.0, 0.5));
+      },
+    );
 
-    testWidgets('background is shown behind the child while swiping',
-        (tester) async {
+    testWidgets('background is shown behind the child while swiping', (
+      tester,
+    ) async {
       await tester.pumpWidget(
         _wrap(
           SizedBox(
@@ -135,8 +152,10 @@ void main() {
             height: 80,
             child: NibSwipeDismiss(
               onDismissed: () {},
-              background:
-                  Container(key: const ValueKey('bg'), color: Colors.green),
+              background: Container(
+                key: const ValueKey('bg'),
+                color: Colors.green,
+              ),
               child: Container(key: const ValueKey('box'), color: Colors.red),
             ),
           ),
@@ -147,8 +166,9 @@ void main() {
       expect(find.byKey(const ValueKey('box')), findsOneWidget);
     });
 
-    testWidgets('vertical dismissDirection moves the offset vertically',
-        (tester) async {
+    testWidgets('vertical dismissDirection moves the offset vertically', (
+      tester,
+    ) async {
       var dismissed = false;
       await tester.pumpWidget(
         _wrap(
@@ -166,8 +186,11 @@ void main() {
       );
 
       await tester.fling(
-          find.byKey(const ValueKey('box')), const Offset(0, 150), 1000,
-          warnIfMissed: false);
+        find.byKey(const ValueKey('box')),
+        const Offset(0, 150),
+        1000,
+        warnIfMissed: false,
+      );
       await tester.pumpAndSettle();
 
       expect(dismissed, isTrue);

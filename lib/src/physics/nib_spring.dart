@@ -31,49 +31,64 @@ class NibSpring {
   /// Small, quick spatial movement (e.g. a chip nudge). ~300 ms, slight bounce.
   static final NibSpringDescription spatialFast =
       NibSpringDescription.fromDuration(
-          duration: const Duration(milliseconds: 300), bounce: 0.10);
+        duration: const Duration(milliseconds: 300),
+        bounce: 0.10,
+      );
 
   /// Default spatial movement. ~450 ms, gentle bounce.
   static final NibSpringDescription spatialDefault =
       NibSpringDescription.fromDuration(
-          duration: const Duration(milliseconds: 450), bounce: 0.15);
+        duration: const Duration(milliseconds: 450),
+        bounce: 0.15,
+      );
 
   /// Large or deliberate spatial movement. ~700 ms, gentle bounce.
   static final NibSpringDescription spatialSlow =
       NibSpringDescription.fromDuration(
-          duration: const Duration(milliseconds: 700), bounce: 0.15);
+        duration: const Duration(milliseconds: 700),
+        bounce: 0.15,
+      );
 
   /// Quick non-spatial change (opacity, colour). ~150 ms, no overshoot.
   static final NibSpringDescription effectsFast =
       NibSpringDescription.fromDuration(
-          duration: const Duration(milliseconds: 150));
+        duration: const Duration(milliseconds: 150),
+      );
 
   /// Default non-spatial change. ~250 ms, no overshoot.
   static final NibSpringDescription effectsDefault =
       NibSpringDescription.fromDuration(
-          duration: const Duration(milliseconds: 250));
+        duration: const Duration(milliseconds: 250),
+      );
 
   /// Slow non-spatial change. ~400 ms, no overshoot.
   static final NibSpringDescription effectsSlow =
       NibSpringDescription.fromDuration(
-          duration: const Duration(milliseconds: 400));
+        duration: const Duration(milliseconds: 400),
+      );
 
   /// Tracks a finger or pointer: very quick, no overshoot. ~200 ms.
   static final NibSpringDescription interactive =
       NibSpringDescription.fromDuration(
-          duration: const Duration(milliseconds: 200));
+        duration: const Duration(milliseconds: 200),
+      );
 
   /// Clean and calm, no overshoot. ~500 ms.
   static final NibSpringDescription smooth = NibSpringDescription.fromDuration(
-      duration: const Duration(milliseconds: 500));
+    duration: const Duration(milliseconds: 500),
+  );
 
   /// Fast and decisive with a hint of overshoot. ~300 ms.
   static final NibSpringDescription snappy = NibSpringDescription.fromDuration(
-      duration: const Duration(milliseconds: 300), bounce: 0.15);
+    duration: const Duration(milliseconds: 300),
+    bounce: 0.15,
+  );
 
   /// Playful, clearly overshoots. ~550 ms.
   static final NibSpringDescription bouncy = NibSpringDescription.fromDuration(
-      duration: const Duration(milliseconds: 550), bounce: 0.35);
+    duration: const Duration(milliseconds: 550),
+    bounce: 0.35,
+  );
 }
 
 /// Adds [transition] to [NibSpringDescription] so tokens read

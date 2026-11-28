@@ -3,8 +3,9 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:nib_motion/nib_motion.dart';
 
 void main() {
-  testWidgets('runs gravity, publishes velocity, ends on the floor',
-      (tester) async {
+  testWidgets('runs gravity, publishes velocity, ends on the floor', (
+    tester,
+  ) async {
     final y = MotionValue<double>(0);
     final d = NibSimulationDriver(vsync: const TestVSync(), value: y);
     var ended = 0;
@@ -19,8 +20,11 @@ void main() {
     for (var i = 0; i < 100; i++) {
       await tester.pump(const Duration(milliseconds: 16));
     }
-    expect(y.value, closeTo(200, 30),
-        reason: 'ends within one frame of travel past the floor');
+    expect(
+      y.value,
+      closeTo(200, 30),
+      reason: 'ends within one frame of travel past the floor',
+    );
     expect(y.velocity, 0);
     expect(done, isTrue);
     expect(ended, 1);
@@ -32,9 +36,10 @@ void main() {
     final y = MotionValue<double>(0);
     final d = NibSimulationDriver(vsync: const TestVSync(), value: y);
     final spring = SpringSolver(
-        vsync: const TestVSync(),
-        value: y,
-        spring: NibSpringDescription.gentle);
+      vsync: const TestVSync(),
+      value: y,
+      spring: NibSpringDescription.gentle,
+    );
     d.run(fp.GravitySimulation(3000, 0, 10000, 0));
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 100));
@@ -49,8 +54,9 @@ void main() {
     spring.dispose();
   });
 
-  testWidgets('superseding, stopping and disposing resolve futures',
-      (tester) async {
+  testWidgets('superseding, stopping and disposing resolve futures', (
+    tester,
+  ) async {
     final y = MotionValue<double>(0);
     final d = NibSimulationDriver(vsync: const TestVSync(), value: y);
     var a = false, b = false, c = false;

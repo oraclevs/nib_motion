@@ -3,9 +3,9 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:nib_motion/nib_motion.dart';
 
 Widget _wrap(Widget child) => Directionality(
-      textDirection: TextDirection.ltr,
-      child: Align(alignment: Alignment.topLeft, child: child),
-    );
+  textDirection: TextDirection.ltr,
+  child: Align(alignment: Alignment.topLeft, child: child),
+);
 
 double _translateX(WidgetTester tester) {
   RenderNibMotion? render;
@@ -49,8 +49,9 @@ void main() {
   });
 
   group('driver velocity handoff', () {
-    testWidgets('spring interrupted by stop() keeps its momentum on restart',
-        (tester) async {
+    testWidgets('spring interrupted by stop() keeps its momentum on restart', (
+      tester,
+    ) async {
       final value = MotionValue<double>(0);
       final solver = SpringSolver(
         vsync: const TestVSync(),
@@ -71,29 +72,35 @@ void main() {
       solver.animateTo(target: 0);
       await tester.pump();
       await tester.pump(const Duration(milliseconds: 8));
-      expect(value.value, greaterThan(atStop),
-          reason: 'forward momentum carries on for a moment before turning');
-      solver.dispose();
-    });
-
-    testWidgets('spring starts from MotionValue.velocity set by another driver',
-        (tester) async {
-      final value = MotionValue<double>(50);
-      value.update(50, velocity: 400);
-      final solver = SpringSolver(
-        vsync: const TestVSync(),
-        value: value,
-        spring: NibSpringDescription.gentle,
+      expect(
+        value.value,
+        greaterThan(atStop),
+        reason: 'forward momentum carries on for a moment before turning',
       );
-      solver.animateTo(target: 0);
-      await tester.pump();
-      await tester.pump(const Duration(milliseconds: 8));
-      expect(value.value, greaterThan(50));
       solver.dispose();
     });
 
-    testWidgets('spring settles exactly on target with zero velocity',
-        (tester) async {
+    testWidgets(
+      'spring starts from MotionValue.velocity set by another driver',
+      (tester) async {
+        final value = MotionValue<double>(50);
+        value.update(50, velocity: 400);
+        final solver = SpringSolver(
+          vsync: const TestVSync(),
+          value: value,
+          spring: NibSpringDescription.gentle,
+        );
+        solver.animateTo(target: 0);
+        await tester.pump();
+        await tester.pump(const Duration(milliseconds: 8));
+        expect(value.value, greaterThan(50));
+        solver.dispose();
+      },
+    );
+
+    testWidgets('spring settles exactly on target with zero velocity', (
+      tester,
+    ) async {
       final value = MotionValue<double>(0);
       final solver = SpringSolver(
         vsync: const TestVSync(),
@@ -108,8 +115,9 @@ void main() {
       solver.dispose();
     });
 
-    testWidgets('spring ignores stale velocity after the value was jumped',
-        (tester) async {
+    testWidgets('spring ignores stale velocity after the value was jumped', (
+      tester,
+    ) async {
       final value = MotionValue<double>(0);
       value.update(10, velocity: 999);
       value.value = 20; // jump
@@ -125,8 +133,9 @@ void main() {
       solver.dispose();
     });
 
-    testWidgets('inertia publishes velocity for a following spring',
-        (tester) async {
+    testWidgets('inertia publishes velocity for a following spring', (
+      tester,
+    ) async {
       final value = MotionValue<double>(0);
       final inertia = InertiaSolver(vsync: const TestVSync(), value: value);
       inertia.animateTo(velocity: 1000);
@@ -142,11 +151,15 @@ void main() {
   group('interrupted animation futures resolve', () {
     testWidgets('spring superseded by a new spring', (tester) async {
       final controller = NibMotionController();
-      await tester.pumpWidget(_wrap(NibMotion(
-        controller: controller,
-        transition: NibTransition.springGentle,
-        child: const SizedBox(width: 10, height: 10),
-      )));
+      await tester.pumpWidget(
+        _wrap(
+          NibMotion(
+            controller: controller,
+            transition: NibTransition.springGentle,
+            child: const SizedBox(width: 10, height: 10),
+          ),
+        ),
+      );
       var first = false;
       controller.start(target: const NibAnim(x: 100)).then((_) => first = true);
       await tester.pump();
@@ -160,10 +173,14 @@ void main() {
 
     testWidgets('tween superseded by a spring', (tester) async {
       final controller = NibMotionController();
-      await tester.pumpWidget(_wrap(NibMotion(
-        controller: controller,
-        child: const SizedBox(width: 10, height: 10),
-      )));
+      await tester.pumpWidget(
+        _wrap(
+          NibMotion(
+            controller: controller,
+            child: const SizedBox(width: 10, height: 10),
+          ),
+        ),
+      );
       var first = false;
       controller
           .start(
@@ -175,19 +192,26 @@ void main() {
       await tester.pump(const Duration(milliseconds: 100));
       expect(first, isFalse);
       controller.start(
-          target: const NibAnim(x: 0), transition: NibTransition.springSnappy);
+        target: const NibAnim(x: 0),
+        transition: NibTransition.springSnappy,
+      );
       await tester.pump();
       expect(first, isTrue);
       await tester.pumpAndSettle();
     });
 
-    testWidgets('delayed animation superseded before its delay elapses',
-        (tester) async {
+    testWidgets('delayed animation superseded before its delay elapses', (
+      tester,
+    ) async {
       final controller = NibMotionController();
-      await tester.pumpWidget(_wrap(NibMotion(
-        controller: controller,
-        child: const SizedBox(width: 10, height: 10),
-      )));
+      await tester.pumpWidget(
+        _wrap(
+          NibMotion(
+            controller: controller,
+            child: const SizedBox(width: 10, height: 10),
+          ),
+        ),
+      );
       var first = false;
       controller
           .start(
@@ -200,17 +224,24 @@ void main() {
       await tester.pump();
       expect(first, isTrue);
       await tester.pumpAndSettle();
-      expect(_translateX(tester), closeTo(30, 0.01),
-          reason: 'the stale delayed target must not fire later');
+      expect(
+        _translateX(tester),
+        closeTo(30, 0.01),
+        reason: 'the stale delayed target must not fire later',
+      );
     });
 
     testWidgets('stop() resolves in-flight futures', (tester) async {
       final controller = NibMotionController();
-      await tester.pumpWidget(_wrap(NibMotion(
-        controller: controller,
-        transition: NibTransition.springGentle,
-        child: const SizedBox(width: 10, height: 10),
-      )));
+      await tester.pumpWidget(
+        _wrap(
+          NibMotion(
+            controller: controller,
+            transition: NibTransition.springGentle,
+            child: const SizedBox(width: 10, height: 10),
+          ),
+        ),
+      );
       var done = false;
       controller.start(target: const NibAnim(x: 100)).then((_) => done = true);
       await tester.pump();

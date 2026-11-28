@@ -19,10 +19,10 @@ If you only want animation, add nib_motion. nib_components is a separate package
 <!-- section: add -->
 ## Add the package
 
-Run the package manager from your Flutter app, then import the public barrel. These Motion guides were checked against 0.3.5. Version 0.3.6 is published; check pubspec.lock for the version your app resolved.
+Run the package manager from your Flutter app, then import the public barrel. These guides accompany the 0.4.0 release candidate. The latest published version is 0.3.7; check pubspec.lock for the version your app resolved.
 
 ```dart
-flutter pub add nib_motion
+flutter pub add nib_motion material_ui
 flutter pub get
 flutter pub deps --style=compact
 ```
@@ -41,10 +41,10 @@ import 'package:nib_motion/nib_motion.dart';
 
 After the package resolves, put the public import at the top of a Dart file with a Flutter widget. Wrap a visible child in NibMotion, give it initial opacity zero and animate opacity one, and run the app. The child should appear when the entrance starts. If it appears immediately, check the system’s reduced-motion setting before assuming the import failed.
 
-Use flutter analyze and your app’s test or run command after adding the widget. Compilation verifies the API available in your resolved archive. Then use flutter pub deps --style=compact and pubspec.lock to record the actual nib_motion version. These guides are checked against 0.3.5; compare your lockfile when following an older tutorial.
+Use flutter analyze and your app’s test or run command after adding the widget. Compilation verifies the API available in your resolved archive. Then use flutter pub deps --style=compact and pubspec.lock to record the actual nib_motion version. The 0.4.0 candidate uses the standalone Material package; compare your lockfile when following an older tutorial.
 
 ```dart
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:nib_motion/nib_motion.dart';
 
 // Inside a build method:
@@ -58,16 +58,16 @@ NibMotion(
 <!-- section: compatibility -->
 ## Check the resolved graph
 
-The published 0.3.5 package requires Flutter 3.29 or newer and Dart 3.0 or newer. Check the constraints in the exact version you resolve, then compile a copied example against your own SDK. A web build or widget test does not establish physical-device rendering behavior.
+The 0.4.0 candidate requires Flutter 3.50 or newer and Dart 3.13 or newer. The published 0.3.7 package has older constraints. Check the exact version you resolve, then compile a copied example against your own SDK. A web build or widget test does not establish physical-device rendering behavior.
 
-Read the changelog when updating to 0.3.6. The live examples on the website still use the 0.3.5 implementation; compile copied code against the version resolved in your app.
+Read the changelog when updating to 0.4.0. The live website still uses a verified 0.3.5 implementation; compile copied code against the version resolved in your app until the website imports the 0.4.0 release.
 
 <!-- section: resolution-problems -->
 ## If installation or compilation fails
 
-First read the solver error instead of changing version ranges blindly. It names the package or SDK constraint that could not be satisfied. Compare that requirement with flutter --version, your pubspec.yaml, and pubspec.lock. The 0.3.5 archive declares a Flutter 3.29 floor; inspect the archive you actually resolved.
+First read the solver error instead of changing version ranges blindly. It names the package or SDK constraint that could not be satisfied. Compare that requirement with flutter --version, your pubspec.yaml, and pubspec.lock. The 0.4.0 candidate declares a Flutter 3.50 floor; inspect the archive you actually resolved.
 
-If an import is red after a successful pub get, check its spelling and make sure the Dart file belongs to the app whose pubspec was changed. Use the package barrel, not a lib/src path. If a copied recipe mentions an unavailable constructor parameter, compare it with the version in your lockfile; these guides target 0.3.5.
+If an import is red after a successful pub get, check its spelling and make sure the Dart file belongs to the app whose pubspec was changed. Use the package barrel, not a lib/src path. If a copied recipe mentions an unavailable constructor parameter, compare it with the version in your lockfile; these guides target the 0.4.0 candidate.
 
 <!-- section: after-installation -->
 ## Move to a stateful example

@@ -3,9 +3,9 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:nib_motion/nib_motion.dart';
 
 Widget _wrap(Widget child) => Directionality(
-      textDirection: TextDirection.ltr,
-      child: Align(alignment: Alignment.topLeft, child: child),
-    );
+  textDirection: TextDirection.ltr,
+  child: Align(alignment: Alignment.topLeft, child: child),
+);
 
 RenderNibMotion _render(WidgetTester tester) {
   RenderNibMotion? found;
@@ -18,19 +18,26 @@ RenderNibMotion _render(WidgetTester tester) {
   return found!;
 }
 
-const _linear1s =
-    NibTransition(duration: Duration(milliseconds: 1000), curve: Curves.linear);
+const _linear1s = NibTransition(
+  duration: Duration(milliseconds: 1000),
+  curve: Curves.linear,
+);
 
 void main() {
   group('timeline derives `from` automatically', () {
-    testWidgets('from the widget\'s initial state when omitted',
-        (tester) async {
+    testWidgets('from the widget\'s initial state when omitted', (
+      tester,
+    ) async {
       final controller = NibMotionController();
-      await tester.pumpWidget(_wrap(NibMotion(
-        controller: controller,
-        initial: const NibAnim(x: -100, opacity: 0),
-        child: const SizedBox(width: 10, height: 10),
-      )));
+      await tester.pumpWidget(
+        _wrap(
+          NibMotion(
+            controller: controller,
+            initial: const NibAnim(x: -100, opacity: 0),
+            child: const SizedBox(width: 10, height: 10),
+          ),
+        ),
+      );
       final timeline = NibTimeline([
         NibTimelineEntry(
           controller: controller,
@@ -51,13 +58,18 @@ void main() {
       expect(_render(tester).opacity.value, 1);
     });
 
-    testWidgets('a later entry starts from the previous entry\'s target',
-        (tester) async {
+    testWidgets('a later entry starts from the previous entry\'s target', (
+      tester,
+    ) async {
       final controller = NibMotionController();
-      await tester.pumpWidget(_wrap(NibMotion(
-        controller: controller,
-        child: const SizedBox(width: 10, height: 10),
-      )));
+      await tester.pumpWidget(
+        _wrap(
+          NibMotion(
+            controller: controller,
+            child: const SizedBox(width: 10, height: 10),
+          ),
+        ),
+      );
       final timeline = NibTimeline([
         NibTimelineEntry(
           controller: controller,
@@ -80,11 +92,15 @@ void main() {
 
     testWidgets('an explicit from still wins', (tester) async {
       final controller = NibMotionController();
-      await tester.pumpWidget(_wrap(NibMotion(
-        controller: controller,
-        initial: const NibAnim(x: -100),
-        child: const SizedBox(width: 10, height: 10),
-      )));
+      await tester.pumpWidget(
+        _wrap(
+          NibMotion(
+            controller: controller,
+            initial: const NibAnim(x: -100),
+            child: const SizedBox(width: 10, height: 10),
+          ),
+        ),
+      );
       final timeline = NibTimeline([
         NibTimelineEntry(
           controller: controller,
@@ -99,13 +115,18 @@ void main() {
       expect(_render(tester).translateX.value, closeTo(50, 0.01));
     });
 
-    testWidgets('properties missing from initial fall back to identity',
-        (tester) async {
+    testWidgets('properties missing from initial fall back to identity', (
+      tester,
+    ) async {
       final controller = NibMotionController();
-      await tester.pumpWidget(_wrap(NibMotion(
-        controller: controller,
-        child: const SizedBox(width: 10, height: 10),
-      )));
+      await tester.pumpWidget(
+        _wrap(
+          NibMotion(
+            controller: controller,
+            child: const SizedBox(width: 10, height: 10),
+          ),
+        ),
+      );
       final timeline = NibTimeline([
         NibTimelineEntry(
           controller: controller,
@@ -121,16 +142,23 @@ void main() {
   });
 
   group('NibTimelineScrubber without Material', () {
-    testWidgets('renders and scrubs with only a widgets ancestor',
-        (tester) async {
+    testWidgets('renders and scrubs with only a widgets ancestor', (
+      tester,
+    ) async {
       final controller = NibMotionController();
-      await tester.pumpWidget(_wrap(Column(children: [
-        NibMotion(
-          controller: controller,
-          initial: const NibAnim(x: 0),
-          child: const SizedBox(width: 10, height: 10),
+      await tester.pumpWidget(
+        _wrap(
+          Column(
+            children: [
+              NibMotion(
+                controller: controller,
+                initial: const NibAnim(x: 0),
+                child: const SizedBox(width: 10, height: 10),
+              ),
+            ],
+          ),
         ),
-      ])));
+      );
       final timeline = NibTimeline([
         NibTimelineEntry(
           controller: controller,
@@ -140,15 +168,17 @@ void main() {
         ),
       ]);
       addTearDown(timeline.dispose);
-      await tester.pumpWidget(_wrap(SizedBox(
-        width: 400,
-        child: NibTimelineScrubber(timeline: timeline),
-      )));
+      await tester.pumpWidget(
+        _wrap(
+          SizedBox(width: 400, child: NibTimelineScrubber(timeline: timeline)),
+        ),
+      );
       expect(tester.takeException(), isNull);
       // No Material widgets are involved.
       expect(
-          find.byWidgetPredicate((w) => w.runtimeType.toString() == 'Slider'),
-          findsNothing);
+        find.byWidgetPredicate((w) => w.runtimeType.toString() == 'Slider'),
+        findsNothing,
+      );
 
       final track = find.byKey(const ValueKey('nib_timeline_scrubber_track'));
       expect(track, findsOneWidget);
@@ -158,18 +188,25 @@ void main() {
       expect(timeline.progress.value, closeTo(0.5, 0.02));
 
       await tester.dragFrom(
-          Offset(rect.left + 2, rect.center.dy), Offset(rect.width, 0));
+        Offset(rect.left + 2, rect.center.dy),
+        Offset(rect.width, 0),
+      );
       await tester.pump();
       expect(timeline.progress.value, closeTo(1.0, 0.05));
     });
 
-    testWidgets('mirrors progress and shows elapsed / total ms',
-        (tester) async {
+    testWidgets('mirrors progress and shows elapsed / total ms', (
+      tester,
+    ) async {
       final controller = NibMotionController();
-      await tester.pumpWidget(_wrap(NibMotion(
-        controller: controller,
-        child: const SizedBox(width: 10, height: 10),
-      )));
+      await tester.pumpWidget(
+        _wrap(
+          NibMotion(
+            controller: controller,
+            child: const SizedBox(width: 10, height: 10),
+          ),
+        ),
+      );
       final timeline = NibTimeline([
         NibTimelineEntry(
           controller: controller,
@@ -179,10 +216,11 @@ void main() {
         ),
       ]);
       addTearDown(timeline.dispose);
-      await tester.pumpWidget(_wrap(SizedBox(
-        width: 400,
-        child: NibTimelineScrubber(timeline: timeline),
-      )));
+      await tester.pumpWidget(
+        _wrap(
+          SizedBox(width: 400, child: NibTimelineScrubber(timeline: timeline)),
+        ),
+      );
       timeline.seek(0.25);
       await tester.pump();
       expect(find.text('250 / 1000 ms'), findsOneWidget);

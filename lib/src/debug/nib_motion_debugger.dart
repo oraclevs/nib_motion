@@ -1,5 +1,5 @@
 import 'package:flutter/foundation.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../core/reduced_motion.dart';
 import 'motion_value_inspector.dart';
@@ -200,8 +200,10 @@ class _DebugPanelState extends State<_DebugPanel> {
                       color: Colors.white70,
                     ),
                     const SizedBox(width: 6),
-                    const Text('Reduce motion',
-                        style: TextStyle(color: Colors.white70, fontSize: 11)),
+                    const Text(
+                      'Reduce motion',
+                      style: TextStyle(color: Colors.white70, fontSize: 11),
+                    ),
                   ],
                 ),
               ),
@@ -258,8 +260,9 @@ class _ValueRow extends StatelessWidget {
       listenable: value,
       builder: (context, _) {
         final velocity = value.velocity;
-        final suffix =
-            velocity == 0 ? '' : '  v=${velocity.toStringAsFixed(1)}/s';
+        final suffix = velocity == 0
+            ? ''
+            : '  v=${velocity.toStringAsFixed(1)}/s';
         return Text(
           '$id: ${value.value}$suffix',
           style: const TextStyle(color: Colors.white54, fontSize: 10),

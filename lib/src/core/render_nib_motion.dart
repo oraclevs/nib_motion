@@ -49,32 +49,32 @@ class RenderNibMotion extends RenderProxyBox
     this.onLayoutFlip,
     this.onPaintBoundsChanged,
     RenderBox? child,
-  })  : _layoutId = layoutId,
-        _layoutScope = layoutScope,
-        _layoutMode = layout,
-        _layoutSizeMode = layoutSizeMode,
-        _layoutChannelMode = layoutChannelMode,
-        _layoutChannels = layoutChannels,
-        _opacity = opacity,
-        _translateX = translateX,
-        _translateY = translateY,
-        _scaleX = scaleX,
-        _scaleY = scaleY,
-        _rotate = rotate,
-        _skewX = skewX,
-        _skewY = skewY,
-        _rotateX = rotateX ?? MotionValue<double>(0.0),
-        _ownsRotateX = rotateX == null,
-        _rotateY = rotateY ?? MotionValue<double>(0.0),
-        _ownsRotateY = rotateY == null,
-        _blur = blur ?? MotionValue<double>(0.0),
-        _ownsBlur = blur == null,
-        _tint = tint ?? MotionValue<Color?>(null),
-        _ownsTint = tint == null,
-        _color = color,
-        _borderRadius = borderRadius,
-        _boxShadow = boxShadow,
-        super(child) {
+  }) : _layoutId = layoutId,
+       _layoutScope = layoutScope,
+       _layoutMode = layout,
+       _layoutSizeMode = layoutSizeMode,
+       _layoutChannelMode = layoutChannelMode,
+       _layoutChannels = layoutChannels,
+       _opacity = opacity,
+       _translateX = translateX,
+       _translateY = translateY,
+       _scaleX = scaleX,
+       _scaleY = scaleY,
+       _rotate = rotate,
+       _skewX = skewX,
+       _skewY = skewY,
+       _rotateX = rotateX ?? MotionValue<double>(0.0),
+       _ownsRotateX = rotateX == null,
+       _rotateY = rotateY ?? MotionValue<double>(0.0),
+       _ownsRotateY = rotateY == null,
+       _blur = blur ?? MotionValue<double>(0.0),
+       _ownsBlur = blur == null,
+       _tint = tint ?? MotionValue<Color?>(null),
+       _ownsTint = tint == null,
+       _color = color,
+       _borderRadius = borderRadius,
+       _boxShadow = boxShadow,
+       super(child) {
     _opacity.addListener(_onOpacityChanged);
     _translateX.addListener(_onPaintValueChanged);
     _translateY.addListener(_onPaintValueChanged);
@@ -282,8 +282,9 @@ class RenderNibMotion extends RenderProxyBox
         final constraints = parent.constraints;
         final main =
             constraints.precedingScrollExtent + (data.layoutOffset ?? 0);
-        final cross =
-            data is SliverGridParentData ? data.crossAxisOffset ?? 0 : 0.0;
+        final cross = data is SliverGridParentData
+            ? data.crossAxisOffset ?? 0
+            : 0.0;
         return origin +
             _sliverContentOffset(constraints, main, cross.toDouble(), node);
       }
@@ -293,7 +294,11 @@ class RenderNibMotion extends RenderProxyBox
         final constraints = parent.constraints;
         return origin +
             _sliverContentOffset(
-                constraints, constraints.precedingScrollExtent, 0.0, node);
+              constraints,
+              constraints.precedingScrollExtent,
+              0.0,
+              node,
+            );
       }
       if (data is BoxParentData) {
         origin += data.offset;
@@ -317,10 +322,16 @@ class RenderNibMotion extends RenderProxyBox
   /// bottom/right in a reversed list (`reverse: true`) or a reverse-growth
   /// sliver before a `center`. Without this mapping the FLIP of such items
   /// would be mirrored.
-  static Offset _sliverContentOffset(SliverConstraints constraints, double main,
-      double cross, RenderObject item) {
+  static Offset _sliverContentOffset(
+    SliverConstraints constraints,
+    double main,
+    double cross,
+    RenderObject item,
+  ) {
     final dir = applyGrowthDirectionToAxisDirection(
-        constraints.axisDirection, constraints.growthDirection);
+      constraints.axisDirection,
+      constraints.growthDirection,
+    );
     final vertical = axisDirectionToAxis(dir) == Axis.vertical;
     final size = item is RenderBox && item.hasSize ? item.size : Size.zero;
     final mainExtent = vertical ? size.height : size.width;
@@ -607,13 +618,17 @@ class RenderNibMotion extends RenderProxyBox
     return Matrix4.translationValues(
         _flipInTranslate ? _flipX : _translateX.value + _flipX,
         _flipInTranslate ? _flipY : _translateY.value + _flipY,
-        0.0)
+        0.0,
+      )
       ..multiply(Matrix4.translationValues(center.dx, center.dy, 0.0))
       ..multiply(Matrix4.rotationZ(_rotate.value * 2 * math.pi))
-      ..multiply(Matrix4.diagonal3Values(
+      ..multiply(
+        Matrix4.diagonal3Values(
           _scaleX.value * (_clipsSize ? 1.0 : _flipScaleX),
           _scaleY.value * (_clipsSize ? 1.0 : _flipScaleY),
-          1.0))
+          1.0,
+        ),
+      )
       ..multiply(_skewMatrix(_skewX.value, _skewY.value))
       ..multiply(_rotation3D())
       ..multiply(Matrix4.translationValues(-center.dx, -center.dy, 0.0));
@@ -707,13 +722,19 @@ class RenderNibMotion extends RenderProxyBox
     if (tint != null) {
       final inner = painter;
       painter = (context, offset) => context.pushColorFilter(
-          offset, ColorFilter.mode(tint, BlendMode.srcATop), inner);
+        offset,
+        ColorFilter.mode(tint, BlendMode.srcATop),
+        inner,
+      );
     }
     if (blur > 0.0) {
       final inner = painter;
       _blurLayer.layer = ImageFilterLayer(
         imageFilter: ui.ImageFilter.blur(
-            sigmaX: blur, sigmaY: blur, tileMode: TileMode.decal),
+          sigmaX: blur,
+          sigmaY: blur,
+          tileMode: TileMode.decal,
+        ),
       );
       context.pushLayer(_blurLayer.layer!, inner, offset);
     } else {
@@ -730,8 +751,9 @@ class RenderNibMotion extends RenderProxyBox
 
     if (shadows != null) {
       for (final shadow in shadows) {
-        final shadowRect =
-            rect.shift(shadow.offset).inflate(shadow.spreadRadius);
+        final shadowRect = rect
+            .shift(shadow.offset)
+            .inflate(shadow.spreadRadius);
         final shadowRRect = radius != null
             ? radius.toRRect(shadowRect)
             : RRect.fromRectAndRadius(shadowRect, Radius.zero);
@@ -757,8 +779,13 @@ class RenderNibMotion extends RenderProxyBox
       // actually paints and clipping the child out entirely whenever
       // `offset` is non-zero.
       final localRect = Offset.zero & size;
-      context.pushClipRRect(needsCompositing, offset, localRect,
-          radius.toRRect(localRect), _paintChild);
+      context.pushClipRRect(
+        needsCompositing,
+        offset,
+        localRect,
+        radius.toRRect(localRect),
+        _paintChild,
+      );
     } else {
       _paintChild(context, offset);
     }

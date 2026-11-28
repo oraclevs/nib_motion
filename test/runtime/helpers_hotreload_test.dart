@@ -22,20 +22,20 @@ Future<void> _reassemble(WidgetTester tester) async {
 }
 
 Widget _app({bool enabled = true}) => Directionality(
-      textDirection: TextDirection.ltr,
-      child: NibMotionConfig(
-        entranceWarmup: Duration.zero,
-        child: NibHotReloadReplay(
-          enabled: enabled,
-          child: const NibMotion(
-            initial: NibAnim(opacity: 0),
-            animate: NibAnim(opacity: 1),
-            transition: NibTransition(duration: Duration(milliseconds: 400)),
-            child: SizedBox(width: 20, height: 20),
-          ),
-        ),
+  textDirection: TextDirection.ltr,
+  child: NibMotionConfig(
+    entranceWarmup: Duration.zero,
+    child: NibHotReloadReplay(
+      enabled: enabled,
+      child: const NibMotion(
+        initial: NibAnim(opacity: 0),
+        animate: NibAnim(opacity: 1),
+        transition: NibTransition(duration: Duration(milliseconds: 400)),
+        child: SizedBox(width: 20, height: 20),
       ),
-    );
+    ),
+  ),
+);
 
 void main() {
   testWidgets('reassemble replays the entrance animation', (tester) async {
@@ -44,8 +44,11 @@ void main() {
     expect(_render(tester).opacity.value, 1.0);
 
     await _reassemble(tester);
-    expect(_render(tester).opacity.value, lessThan(1.0),
-        reason: 'reset to initial, replaying');
+    expect(
+      _render(tester).opacity.value,
+      lessThan(1.0),
+      reason: 'reset to initial, replaying',
+    );
     await tester.pump(const Duration(milliseconds: 100));
     final mid = _render(tester).opacity.value;
     expect(mid, inExclusiveRange(0.0, 1.0));
@@ -60,8 +63,9 @@ void main() {
     expect(_render(tester).opacity.value, 1.0);
   });
 
-  testWidgets('replays again on every reassemble and disposes cleanly',
-      (tester) async {
+  testWidgets('replays again on every reassemble and disposes cleanly', (
+    tester,
+  ) async {
     await tester.pumpWidget(_app());
     await tester.pumpAndSettle();
     for (var i = 0; i < 3; i++) {

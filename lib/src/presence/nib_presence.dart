@@ -50,7 +50,9 @@ enum NibStaggerFrom {
 
 /// Builds the layout of the (non-overlaid) presence children.
 typedef NibPresenceLayoutBuilder = Widget Function(
-    BuildContext context, List<Widget> children);
+  BuildContext context,
+  List<Widget> children,
+);
 
 /// Orchestrates exit animations for a dynamic list of children.
 ///
@@ -81,8 +83,10 @@ class NibPresence extends StatefulWidget {
     this.onChildMove,
     this.onAnimationStart,
     this.onAnimationComplete,
-  }) : assert(exitTransition == null || exit != null,
-            'exitTransition requires a container exit target.');
+  }) : assert(
+         exitTransition == null || exit != null,
+         'exitTransition requires a container exit target.',
+       );
 
   /// The widgets to display. Each must have a non-null, unique [Key].
   final List<Widget> children;
@@ -312,12 +316,12 @@ class _NibPresenceState extends State<NibPresence> {
     }
     _assignEnterDelays([
       for (final child in widget.children)
-        if (added.contains(child.key)) child.key!
+        if (added.contains(child.key)) child.key!,
     ]);
 
     final removed = [
       for (final key in oldOrder)
-        if (!newKeys.contains(key)) key
+        if (!newKeys.contains(key)) key,
     ];
     for (var i = 0; i < removed.length; i++) {
       _beginExit(removed[i], _staggerDelay(i, removed.length));
@@ -376,7 +380,8 @@ class _NibPresenceState extends State<NibPresence> {
   }
 
   ({Matrix4 transform, Size size, Rect bounds})? _measure(
-      NibPresenceEntry entry) {
+    NibPresenceEntry entry,
+  ) {
     final space = context.findRenderObject();
     final box = entry.wrapperKey.currentContext?.findRenderObject();
     if (space is! RenderBox || box is! RenderBox) return null;
@@ -409,8 +414,10 @@ class _NibPresenceState extends State<NibPresence> {
       final geometry = _measure(entry);
       entry.exitRect = geometry?.bounds;
       if (geometry != null) {
-        _exitGeometry[key] =
-            (transform: geometry.transform, size: geometry.size);
+        _exitGeometry[key] = (
+          transform: geometry.transform,
+          size: geometry.size,
+        );
       }
     }
     final completer = Completer<void>();
@@ -423,20 +430,20 @@ class _NibPresenceState extends State<NibPresence> {
               ? animator.triggerExit()
               : animator.animateTo(exit, transition: widget.exitTransition))
           .then((_) {
-        completer.complete();
-        if (!mounted) return;
-        final current = _entries[key];
-        if (current == null ||
-            !current.isExiting ||
-            current.exitCompleter != completer) {
-          return;
-        }
-        _exitGeometry.remove(key);
-        setState(() => _entries.remove(key));
-        _activeExits.remove(key);
-        _later(() => widget.onChildExit?.call(key));
-        _updateAggregate();
-      });
+            completer.complete();
+            if (!mounted) return;
+            final current = _entries[key];
+            if (current == null ||
+                !current.isExiting ||
+                current.exitCompleter != completer) {
+              return;
+            }
+            _exitGeometry.remove(key);
+            setState(() => _entries.remove(key));
+            _activeExits.remove(key);
+            _later(() => widget.onChildExit?.call(key));
+            _updateAggregate();
+          });
     }
 
     if (delay == Duration.zero) {
@@ -493,8 +500,9 @@ class _NibPresenceState extends State<NibPresence> {
         if (!overlaid(entry)) _wrap(entry),
     ];
     final builder = widget.layoutBuilder;
-    Widget content =
-        builder != null ? builder(context, flow) : Stack(children: flow);
+    Widget content = builder != null
+        ? builder(context, flow)
+        : Stack(children: flow);
 
     if (pop) {
       content = Stack(

@@ -86,8 +86,11 @@ double applyElastic(double value, double min, double max, double factor) {
 class DragHandler {
   /// Creates a handler driven by [config], reporting position updates via
   /// [onUpdate] and the release state via [onRelease].
-  DragHandler(
-      {required this.config, required this.onUpdate, required this.onRelease});
+  DragHandler({
+    required this.config,
+    required this.onUpdate,
+    required this.onRelease,
+  });
 
   /// The drag configuration to apply.
   final NibDragConfig config;
@@ -111,8 +114,9 @@ class DragHandler {
   void handlePanStart(DragStartDetails details) {
     _offset = Offset.zero;
     _velocityPosition = Offset.zero;
-    _velocityTracker =
-        VelocityTracker.withKind(details.kind ?? PointerDeviceKind.touch);
+    _velocityTracker = VelocityTracker.withKind(
+      details.kind ?? PointerDeviceKind.touch,
+    );
     config.onDragStart?.call();
   }
 
@@ -126,7 +130,9 @@ class DragHandler {
     // release velocity in those same units even under a transformed ancestor.
     _velocityPosition += Offset(dx, dy);
     _velocityTracker?.addPosition(
-        details.sourceTimeStamp ?? Duration.zero, _velocityPosition);
+      details.sourceTimeStamp ?? Duration.zero,
+      _velocityPosition,
+    );
 
     var newX = _offset.dx + dx;
     var newY = _offset.dy + dy;
@@ -135,9 +141,17 @@ class DragHandler {
     if (constraints != null) {
       if (config.elastic) {
         newX = applyElastic(
-            newX, constraints.left, constraints.right, config.elasticFactor);
+          newX,
+          constraints.left,
+          constraints.right,
+          config.elasticFactor,
+        );
         newY = applyElastic(
-            newY, constraints.top, constraints.bottom, config.elasticFactor);
+          newY,
+          constraints.top,
+          constraints.bottom,
+          config.elasticFactor,
+        );
       } else {
         newX = newX.clamp(constraints.left, constraints.right);
         newY = newY.clamp(constraints.top, constraints.bottom);

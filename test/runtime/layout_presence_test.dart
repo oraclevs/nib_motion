@@ -8,22 +8,22 @@ import 'package:nib_motion/nib_motion.dart';
 const _fast = NibTransition(duration: Duration(milliseconds: 300));
 
 Widget _cfg(Widget child) => Directionality(
-      textDirection: TextDirection.ltr,
-      child: NibMotionConfig(
-        entranceWarmup: Duration.zero,
-        child: Align(alignment: Alignment.topLeft, child: child),
-      ),
-    );
+  textDirection: TextDirection.ltr,
+  child: NibMotionConfig(
+    entranceWarmup: Duration.zero,
+    child: Align(alignment: Alignment.topLeft, child: child),
+  ),
+);
 
 Widget _item(String id, {Widget? child}) => NibMotion(
-      key: ValueKey(id),
-      layout: NibLayout.position,
-      initial: const NibAnim(opacity: 0),
-      animate: const NibAnim(opacity: 1),
-      exit: const NibAnim(opacity: 0),
-      transition: _fast,
-      child: child ?? SizedBox(key: ValueKey('box-$id'), width: 50, height: 50),
-    );
+  key: ValueKey(id),
+  layout: NibLayout.position,
+  initial: const NibAnim(opacity: 0),
+  animate: const NibAnim(opacity: 1),
+  exit: const NibAnim(opacity: 0),
+  transition: _fast,
+  child: child ?? SizedBox(key: ValueKey('box-$id'), width: 50, height: 50),
+);
 
 Widget _column(BuildContext context, List<Widget> children) =>
     Column(mainAxisSize: MainAxisSize.min, children: children);
@@ -51,7 +51,9 @@ double _y(WidgetTester tester, String id) => tester
 Rect _paintRect(WidgetTester tester, String id) {
   final box = tester.renderObject<RenderBox>(find.byKey(ValueKey('box-$id')));
   return MatrixUtils.transformRect(
-      box.getTransformTo(null), Offset.zero & box.size);
+    box.getTransformTo(null),
+    Offset.zero & box.size,
+  );
 }
 
 /// Whether a node labelled [label] is in the live semantics tree. (The
@@ -66,36 +68,44 @@ bool _inSemanticsTree(WidgetTester tester, String label) {
     return found;
   }
 
-  return visit(RendererBinding
-      .instance.renderViews.first.owner!.semanticsOwner!.rootSemanticsNode!);
+  return visit(
+    RendererBinding
+        .instance
+        .renderViews
+        .first
+        .owner!
+        .semanticsOwner!
+        .rootSemanticsNode!,
+  );
 }
 
 void main() {
   group('NibPresence exiting children', () {
-    testWidgets('pop preserves size inside translated and scaled builder',
-        (tester) async {
-      Widget host(bool show) => _cfg(NibPresence(
-            exitLayout: NibExitLayout.pop,
-            layoutBuilder: (context, children) => Transform.translate(
-              offset: const Offset(30, 40),
-              child: Transform.scale(
-                scale: 2,
-                alignment: Alignment.topLeft,
-                child:
-                    Column(mainAxisSize: MainAxisSize.min, children: children),
-              ),
+    testWidgets('pop preserves size inside translated and scaled builder', (
+      tester,
+    ) async {
+      Widget host(bool show) => _cfg(
+        NibPresence(
+          exitLayout: NibExitLayout.pop,
+          layoutBuilder: (context, children) => Transform.translate(
+            offset: const Offset(30, 40),
+            child: Transform.scale(
+              scale: 2,
+              alignment: Alignment.topLeft,
+              child: Column(mainAxisSize: MainAxisSize.min, children: children),
             ),
-            children: [
-              if (show)
-                const NibMotion(
-                  key: ValueKey('a'),
-                  exit: NibAnim(opacity: 0),
-                  transition: _fast,
-                  child:
-                      SizedBox(key: ValueKey('box-a'), width: 50, height: 50),
-                ),
-            ],
-          ));
+          ),
+          children: [
+            if (show)
+              const NibMotion(
+                key: ValueKey('a'),
+                exit: NibAnim(opacity: 0),
+                transition: _fast,
+                child: SizedBox(key: ValueKey('box-a'), width: 50, height: 50),
+              ),
+          ],
+        ),
+      );
 
       await tester.pumpWidget(host(true));
       await tester.pumpAndSettle();
@@ -105,55 +115,66 @@ void main() {
       await tester.pumpWidget(host(false));
       await tester.pump();
       expect(find.byKey(const ValueKey('a')), findsOneWidget);
-      expect(_paintRect(tester, 'a'), before,
-          reason: 'exiting child must keep its painted rectangle');
-      expect(tester.getSize(find.byKey(const ValueKey('box-a'))),
-          const Size(50, 50),
-          reason: 'the overlay must paint a scale, not relayout child content');
+      expect(
+        _paintRect(tester, 'a'),
+        before,
+        reason: 'exiting child must keep its painted rectangle',
+      );
+      expect(
+        tester.getSize(find.byKey(const ValueKey('box-a'))),
+        const Size(50, 50),
+        reason: 'the overlay must paint a scale, not relayout child content',
+      );
       await tester.pumpAndSettle();
     });
 
-    testWidgets('pop preserves rotated nonuniform bounds and excludes hits',
-        (tester) async {
+    testWidgets('pop preserves rotated nonuniform bounds and excludes hits', (
+      tester,
+    ) async {
       var taps = 0;
-      Widget host(bool show) => _cfg(NibPresence(
-            exitLayout: NibExitLayout.pop,
-            layoutBuilder: (context, children) => Transform.translate(
-              offset: const Offset(60, -100),
-              child: Transform.rotate(
-                angle: math.pi / 2,
+      Widget host(bool show) => _cfg(
+        NibPresence(
+          exitLayout: NibExitLayout.pop,
+          layoutBuilder: (context, children) => Transform.translate(
+            offset: const Offset(60, -100),
+            child: Transform.rotate(
+              angle: math.pi / 2,
+              alignment: Alignment.topLeft,
+              child: Transform.scale(
+                scaleX: 2,
+                scaleY: 0.5,
                 alignment: Alignment.topLeft,
-                child: Transform.scale(
-                  scaleX: 2,
-                  scaleY: 0.5,
-                  alignment: Alignment.topLeft,
-                  child: SizedBox(
-                    width: 200,
-                    height: 200,
-                    child: Column(
-                      mainAxisSize: MainAxisSize.min,
-                      children: children,
-                    ),
+                child: SizedBox(
+                  width: 200,
+                  height: 200,
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    children: children,
                   ),
                 ),
               ),
             ),
-            children: [
-              if (show)
-                NibMotion(
-                  key: const ValueKey('a'),
-                  layout: NibLayout.position,
-                  exit: const NibAnim(opacity: 0),
-                  transition: _fast,
-                  child: GestureDetector(
-                    behavior: HitTestBehavior.opaque,
-                    onTap: () => taps++,
-                    child: const SizedBox(
-                        key: ValueKey('box-a'), width: 50, height: 50),
+          ),
+          children: [
+            if (show)
+              NibMotion(
+                key: const ValueKey('a'),
+                layout: NibLayout.position,
+                exit: const NibAnim(opacity: 0),
+                transition: _fast,
+                child: GestureDetector(
+                  behavior: HitTestBehavior.opaque,
+                  onTap: () => taps++,
+                  child: const SizedBox(
+                    key: ValueKey('box-a'),
+                    width: 50,
+                    height: 50,
                   ),
                 ),
-            ],
-          ));
+              ),
+          ],
+        ),
+      );
       await tester.pumpWidget(host(true));
       await tester.pumpAndSettle();
       final before = _paintRect(tester, 'a');
@@ -178,8 +199,11 @@ void main() {
       await tester.pumpWidget(host(true));
       await tester.pumpAndSettle();
       expect(find.byKey(const ValueKey('a')), findsOneWidget);
-      expect(_paintRect(tester, 'a'), before,
-          reason: 're-entry restores the original layout coordinates');
+      expect(
+        _paintRect(tester, 'a'),
+        before,
+        reason: 're-entry restores the original layout coordinates',
+      );
       await tester.tapAt(before.center);
       await tester.pump();
       expect(taps, 2, reason: 'the re-entered target receives taps again');
@@ -189,24 +213,35 @@ void main() {
       expect(find.byKey(const ValueKey('a')), findsNothing);
     });
 
-    testWidgets('are removed from semantics and focus while exiting',
-        (tester) async {
+    testWidgets('are removed from semantics and focus while exiting', (
+      tester,
+    ) async {
       final handle = tester.ensureSemantics();
-      Widget host(bool on) => _cfg(NibPresence(children: [
+      Widget host(bool on) => _cfg(
+        NibPresence(
+          children: [
             if (on)
-              _item('a',
-                  child: Semantics(
-                      label: 'hello',
-                      child: const SizedBox(width: 50, height: 50))),
-          ]));
+              _item(
+                'a',
+                child: Semantics(
+                  label: 'hello',
+                  child: const SizedBox(width: 50, height: 50),
+                ),
+              ),
+          ],
+        ),
+      );
       await tester.pumpWidget(host(true));
       await tester.pumpAndSettle();
       expect(_inSemanticsTree(tester, 'hello'), isTrue);
-      ExcludeFocus focusWrapper() => tester.widget<ExcludeFocus>(find
-          .ancestor(
+      ExcludeFocus focusWrapper() => tester.widget<ExcludeFocus>(
+        find
+            .ancestor(
               of: find.byKey(const ValueKey('a')),
-              matching: find.byType(ExcludeFocus))
-          .first);
+              matching: find.byType(ExcludeFocus),
+            )
+            .first,
+      );
       expect(focusWrapper().excluding, isFalse);
 
       await tester.pumpWidget(host(false));
@@ -218,10 +253,15 @@ void main() {
       handle.dispose();
     });
 
-    testWidgets('sync exit keeps siblings in place until it finishes',
-        (tester) async {
-      Widget host(List<String> ids) => _cfg(NibPresence(
-          layoutBuilder: _column, children: [for (final id in ids) _item(id)]));
+    testWidgets('sync exit keeps siblings in place until it finishes', (
+      tester,
+    ) async {
+      Widget host(List<String> ids) => _cfg(
+        NibPresence(
+          layoutBuilder: _column,
+          children: [for (final id in ids) _item(id)],
+        ),
+      );
       await tester.pumpWidget(host(['a', 'b']));
       await tester.pumpAndSettle();
       await tester.pumpWidget(host(['b']));
@@ -232,35 +272,43 @@ void main() {
     });
 
     testWidgets(
-        'exitLayout.pop overlays the exiting child; siblings reflow now',
-        (tester) async {
-      Widget host(List<String> ids) => _cfg(NibPresence(
-          layoutBuilder: _column,
-          exitLayout: NibExitLayout.pop,
-          children: [for (final id in ids) _item(id)]));
-      await tester.pumpWidget(host(['a', 'b']));
-      await tester.pumpAndSettle();
-      await tester.pumpWidget(host(['b']));
-      await tester.pump();
-      // b is laid out at 0 already but FLIP keeps it painted at 50 first.
-      expect(_y(tester, 'b'), closeTo(50, 0.5));
-      await tester.pump(const Duration(milliseconds: 100));
-      expect(_y(tester, 'b'), lessThan(49), reason: 'b is already moving up');
-      // a is still mounted as an overlay at its old rect, fading.
-      expect(find.byKey(const ValueKey('a')), findsOneWidget);
-      expect(_y(tester, 'a'), closeTo(0, 0.01));
-      expect(_opacity(tester, 'a'), inExclusiveRange(0.0, 1.0));
-      await tester.pumpAndSettle();
-      expect(find.byKey(const ValueKey('a')), findsNothing);
-      expect(_y(tester, 'b'), closeTo(0, 0.01));
-    });
+      'exitLayout.pop overlays the exiting child; siblings reflow now',
+      (tester) async {
+        Widget host(List<String> ids) => _cfg(
+          NibPresence(
+            layoutBuilder: _column,
+            exitLayout: NibExitLayout.pop,
+            children: [for (final id in ids) _item(id)],
+          ),
+        );
+        await tester.pumpWidget(host(['a', 'b']));
+        await tester.pumpAndSettle();
+        await tester.pumpWidget(host(['b']));
+        await tester.pump();
+        // b is laid out at 0 already but FLIP keeps it painted at 50 first.
+        expect(_y(tester, 'b'), closeTo(50, 0.5));
+        await tester.pump(const Duration(milliseconds: 100));
+        expect(_y(tester, 'b'), lessThan(49), reason: 'b is already moving up');
+        // a is still mounted as an overlay at its old rect, fading.
+        expect(find.byKey(const ValueKey('a')), findsOneWidget);
+        expect(_y(tester, 'a'), closeTo(0, 0.01));
+        expect(_opacity(tester, 'a'), inExclusiveRange(0.0, 1.0));
+        await tester.pumpAndSettle();
+        expect(find.byKey(const ValueKey('a')), findsNothing);
+        expect(_y(tester, 'b'), closeTo(0, 0.01));
+      },
+    );
 
-    testWidgets('pop: re-adding mid-exit brings the child back into the flow',
-        (tester) async {
-      Widget host(List<String> ids) => _cfg(NibPresence(
+    testWidgets('pop: re-adding mid-exit brings the child back into the flow', (
+      tester,
+    ) async {
+      Widget host(List<String> ids) => _cfg(
+        NibPresence(
           layoutBuilder: _column,
           exitLayout: NibExitLayout.pop,
-          children: [for (final id in ids) _item(id)]));
+          children: [for (final id in ids) _item(id)],
+        ),
+      );
       await tester.pumpWidget(host(['a', 'b']));
       await tester.pumpAndSettle();
       await tester.pumpWidget(host(['b']));
@@ -276,9 +324,12 @@ void main() {
 
   group('NibPresence stagger', () {
     testWidgets('exits start one after another', (tester) async {
-      Widget host(List<String> ids) => _cfg(NibPresence(
+      Widget host(List<String> ids) => _cfg(
+        NibPresence(
           stagger: const Duration(milliseconds: 100),
-          children: [for (final id in ids) _item(id)]));
+          children: [for (final id in ids) _item(id)],
+        ),
+      );
       await tester.pumpWidget(host(['a', 'b', 'c']));
       await tester.pumpAndSettle();
       await tester.pumpWidget(host([]));
@@ -296,10 +347,13 @@ void main() {
     });
 
     testWidgets('staggerFrom last reverses the order', (tester) async {
-      Widget host(List<String> ids) => _cfg(NibPresence(
+      Widget host(List<String> ids) => _cfg(
+        NibPresence(
           stagger: const Duration(milliseconds: 100),
           staggerFrom: NibStaggerFrom.last,
-          children: [for (final id in ids) _item(id)]));
+          children: [for (final id in ids) _item(id)],
+        ),
+      );
       await tester.pumpWidget(host(['a', 'b', 'c']));
       await tester.pumpAndSettle();
       await tester.pumpWidget(host([]));
@@ -311,10 +365,16 @@ void main() {
     });
 
     testWidgets('entrances of a batch are staggered', (tester) async {
-      await tester.pumpWidget(_cfg(
-          NibPresence(stagger: const Duration(milliseconds: 100), children: [
-        for (final id in ['a', 'b', 'c']) _item(id)
-      ])));
+      await tester.pumpWidget(
+        _cfg(
+          NibPresence(
+            stagger: const Duration(milliseconds: 100),
+            children: [
+              for (final id in ['a', 'b', 'c']) _item(id),
+            ],
+          ),
+        ),
+      );
       await tester.pump(); // post-frame entrance callbacks
       await tester.pump(const Duration(milliseconds: 16)); // tickers start
       await tester.pump(const Duration(milliseconds: 50));
@@ -327,11 +387,15 @@ void main() {
       expect(_opacity(tester, 'c'), 1);
     });
 
-    testWidgets('re-adding during a staggered exit delay cancels the exit',
-        (tester) async {
-      Widget host(List<String> ids) => _cfg(NibPresence(
+    testWidgets('re-adding during a staggered exit delay cancels the exit', (
+      tester,
+    ) async {
+      Widget host(List<String> ids) => _cfg(
+        NibPresence(
           stagger: const Duration(milliseconds: 200),
-          children: [for (final id in ids) _item(id)]));
+          children: [for (final id in ids) _item(id)],
+        ),
+      );
       await tester.pumpWidget(host(['a', 'b']));
       await tester.pumpAndSettle();
       await tester.pumpWidget(host([]));

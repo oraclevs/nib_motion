@@ -1,3 +1,12 @@
+## 0.4.0
+
+* Let vertical `NibDraggable` receive queue reordering gestures inside a
+  horizontal `NibSwipeDismiss`, while preserving swipe removal.
+* Migrate Material APIs to Flutter's standalone `material_ui` package on
+  Flutter 3.50. `NibPageProgress.tab` now accepts its `TabController` type.
+* Require Flutter 3.50 and Dart 3.13 or newer. Add `material_ui` as a runtime
+  dependency. Applications using Material widgets should depend on it directly.
+
 ## 0.3.7
 
 * Pack water shader uniforms so generated Metal bindings stay within the

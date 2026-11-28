@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:nib_motion/nib_motion.dart';
 
@@ -29,22 +29,25 @@ class _HostState extends State<_Host> {
 }
 
 void main() {
-  testWidgets(
-      'incoming screen accepts taps immediately after a tab switch, '
+  testWidgets('incoming screen accepts taps immediately after a tab switch, '
       'without waiting for the enter spring to fully settle', (tester) async {
     var tapsOnB = 0;
 
-    await tester.pumpWidget(_Host(screens: [
-      const NibNavScreen(child: ColoredBox(color: Colors.red)),
-      NibNavScreen(
-        child: Center(
-          child: ElevatedButton(
-            onPressed: () => tapsOnB++,
-            child: const Text('B'),
+    await tester.pumpWidget(
+      _Host(
+        screens: [
+          const NibNavScreen(child: ColoredBox(color: Colors.red)),
+          NibNavScreen(
+            child: Center(
+              child: ElevatedButton(
+                onPressed: () => tapsOnB++,
+                child: const Text('B'),
+              ),
+            ),
           ),
-        ),
+        ],
       ),
-    ]));
+    );
 
     tester.state<_HostState>(find.byType(_Host)).switchTo(1);
     await tester.pump();
@@ -59,9 +62,13 @@ void main() {
     await tester.tap(find.text('B'));
     await tester.pump();
 
-    expect(tapsOnB, 1,
-        reason: 'tap on the incoming screen should not be swallowed while '
-            'the enter transition is still playing out its settle tail');
+    expect(
+      tapsOnB,
+      1,
+      reason:
+          'tap on the incoming screen should not be swallowed while '
+          'the enter transition is still playing out its settle tail',
+    );
 
     // Let the transition fully finish so the test doesn't leave a pending
     // timer/ticker behind.

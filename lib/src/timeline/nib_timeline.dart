@@ -28,7 +28,7 @@ class NibTimeline {
   /// list order; an entry may only refer to a label defined *earlier* in
   /// [entries].
   NibTimeline(List<NibTimelineEntry> entries)
-      : entries = List.unmodifiable(_sorted(_resolve(entries)));
+    : entries = List.unmodifiable(_sorted(_resolve(entries)));
 
   static List<NibTimelineEntry> _resolve(List<NibTimelineEntry> entries) {
     final resolved = <NibTimelineEntry>[];
@@ -41,16 +41,18 @@ class NibTimeline {
         if (reference == null) {
           if (resolved.isEmpty) {
             throw ArgumentError(
-                'NibTimelineEntry.after with no reference needs a previous '
-                'entry.');
+              'NibTimelineEntry.after with no reference needs a previous '
+              'entry.',
+            );
           }
           anchor = resolved.last;
         } else {
           final found = byLabel[reference];
           if (found == null) {
             throw ArgumentError(
-                'NibTimelineEntry refers to unknown or later label '
-                '"$reference".');
+              'NibTimelineEntry refers to unknown or later label '
+              '"$reference".',
+            );
           }
           anchor = found;
         }
@@ -220,8 +222,11 @@ class NibTimeline {
       tint: pick(target.tint, previous?.tint, base.tint),
       opacity: pick(target.opacity, previous?.opacity, base.opacity),
       color: pick(target.color, previous?.color, base.color),
-      borderRadius:
-          pick(target.borderRadius, previous?.borderRadius, base.borderRadius),
+      borderRadius: pick(
+        target.borderRadius,
+        previous?.borderRadius,
+        base.borderRadius,
+      ),
       boxShadow: pick(target.boxShadow, previous?.boxShadow, base.boxShadow),
     );
   }
@@ -264,11 +269,11 @@ class NibTimeline {
         entry.controller
             .start(target: entry.target, transition: entry.transition)
             .then((_) {
-          remaining--;
-          if (remaining == 0 && !completer.isCompleted) {
-            completer.complete();
-          }
-        });
+              remaining--;
+              if (remaining == 0 && !completer.isCompleted) {
+                completer.complete();
+              }
+            });
       });
       _timers.add(timer);
     }

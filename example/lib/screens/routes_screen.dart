@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:nib_motion/nib_motion.dart';
 
 import 'demo_scaffold.dart';
@@ -21,15 +21,18 @@ class _RoutesScreenState extends State<RoutesScreen> {
       context: context,
       builder: (context) => _Sheet(
         title: 'Delete item?',
-        body: 'Tap outside or pop while it is still arriving: the exit '
+        body:
+            'Tap outside or pop while it is still arriving: the exit '
             'continues from the current position and velocity.',
         actions: [
           TextButton(
-              onPressed: () => Navigator.of(context).pop(false),
-              child: const Text('Cancel')),
+            onPressed: () => Navigator.of(context).pop(false),
+            child: const Text('Cancel'),
+          ),
           FilledButton(
-              onPressed: () => Navigator.of(context).pop(true),
-              child: const Text('Delete')),
+            onPressed: () => Navigator.of(context).pop(true),
+            child: const Text('Delete'),
+          ),
         ],
       ),
     );
@@ -37,20 +40,23 @@ class _RoutesScreenState extends State<RoutesScreen> {
   }
 
   Future<void> _bottomSheet() async {
-    final ok = await Navigator.of(context).push<bool>(NibModalRoute<bool>(
-      initial: const NibAnim(y: 420, opacity: 0),
-      alignment: Alignment.bottomCenter,
-      transition: NibSpring.spatialDefault.transition,
-      builder: (context) => _Sheet(
-        title: 'Bottom modal',
-        body: 'A NibModalRoute with its own initial pose (slides up).',
-        actions: [
-          FilledButton(
+    final ok = await Navigator.of(context).push<bool>(
+      NibModalRoute<bool>(
+        initial: const NibAnim(y: 420, opacity: 0),
+        alignment: Alignment.bottomCenter,
+        transition: NibSpring.spatialDefault.transition,
+        builder: (context) => _Sheet(
+          title: 'Bottom modal',
+          body: 'A NibModalRoute with its own initial pose (slides up).',
+          actions: [
+            FilledButton(
               onPressed: () => Navigator.of(context).pop(true),
-              child: const Text('Done')),
-        ],
+              child: const Text('Done'),
+            ),
+          ],
+        ),
       ),
-    ));
+    );
     if (mounted) setState(() => _result = 'modal returned $ok');
   }
 
@@ -60,30 +66,35 @@ class _RoutesScreenState extends State<RoutesScreen> {
       sharedFrom: _card,
       builder: (context) => _Sheet(
         title: 'Grew out of the card',
-        body: 'This dialog started at the card\'s position and size, and '
+        body:
+            'This dialog started at the card\'s position and size, and '
             'shrinks back into it when you close it.',
         actions: [
           FilledButton(
-              onPressed: () => Navigator.of(context).pop(),
-              child: const Text('Close')),
+            onPressed: () => Navigator.of(context).pop(),
+            child: const Text('Close'),
+          ),
         ],
       ),
     );
   }
 
   void _page({bool backSwipe = false, GlobalKey? sharedFrom}) {
-    Navigator.of(context).push(NibPageRoute<void>(
-      backSwipe: backSwipe,
-      sharedFrom: sharedFrom,
-      builder: (context) => _DetailPage(backSwipe: backSwipe),
-    ));
+    Navigator.of(context).push(
+      NibPageRoute<void>(
+        backSwipe: backSwipe,
+        sharedFrom: sharedFrom,
+        builder: (context) => _DetailPage(backSwipe: backSwipe),
+      ),
+    );
   }
 
   @override
   Widget build(BuildContext context) {
     return DemoScaffold(
       title: 'Routes',
-      blurb: 'Route content is a NibMotion, so it keeps velocity when '
+      blurb:
+          'Route content is a NibMotion, so it keeps velocity when '
           'interrupted and honours reduced motion. Try each button; on the page '
           'with back-swipe, drag from the left edge.',
       child: ListView(
@@ -97,28 +108,42 @@ class _RoutesScreenState extends State<RoutesScreen> {
               color: Colors.indigo,
               borderRadius: BorderRadius.circular(16),
             ),
-            child: const Text('Source card (sharedFrom)',
-                style: TextStyle(color: Colors.white)),
+            child: const Text(
+              'Source card (sharedFrom)',
+              style: TextStyle(color: Colors.white),
+            ),
           ),
           const SizedBox(height: 16),
-          Wrap(spacing: 8, runSpacing: 8, children: [
-            FilledButton(
-                onPressed: _dialog, child: const Text('showNibDialog')),
-            FilledButton(
+          Wrap(
+            spacing: 8,
+            runSpacing: 8,
+            children: [
+              FilledButton(
+                onPressed: _dialog,
+                child: const Text('showNibDialog'),
+              ),
+              FilledButton(
                 onPressed: _bottomSheet,
-                child: const Text('NibModalRoute (bottom)')),
-            FilledButton(
+                child: const Text('NibModalRoute (bottom)'),
+              ),
+              FilledButton(
                 onPressed: _shared,
-                child: const Text('Dialog sharedFrom card')),
-            FilledButton(
-                onPressed: () => _page(), child: const Text('NibPageRoute')),
-            FilledButton(
+                child: const Text('Dialog sharedFrom card'),
+              ),
+              FilledButton(
+                onPressed: () => _page(),
+                child: const Text('NibPageRoute'),
+              ),
+              FilledButton(
                 onPressed: () => _page(backSwipe: true),
-                child: const Text('Page + backSwipe')),
-            FilledButton(
+                child: const Text('Page + backSwipe'),
+              ),
+              FilledButton(
                 onPressed: () => _page(sharedFrom: _card),
-                child: const Text('Page sharedFrom card')),
-          ]),
+                child: const Text('Page sharedFrom card'),
+              ),
+            ],
+          ),
           const SizedBox(height: 16),
           Text('Last result: $_result'),
         ],
@@ -128,8 +153,11 @@ class _RoutesScreenState extends State<RoutesScreen> {
 }
 
 class _Sheet extends StatelessWidget {
-  const _Sheet(
-      {required this.title, required this.body, required this.actions});
+  const _Sheet({
+    required this.title,
+    required this.body,
+    required this.actions,
+  });
 
   final String title;
   final String body;
@@ -155,8 +183,9 @@ class _Sheet extends StatelessWidget {
                 Text(body),
                 const SizedBox(height: 16),
                 Row(
-                    mainAxisAlignment: MainAxisAlignment.end,
-                    children: actions),
+                  mainAxisAlignment: MainAxisAlignment.end,
+                  children: actions,
+                ),
               ],
             ),
           ),
@@ -181,7 +210,7 @@ class _DetailPage extends StatelessWidget {
           child: Text(
             backSwipe
                 ? 'Drag from the left edge to pop. Release past 40% (or fling) '
-                    'and the release velocity carries into the exit spring.'
+                      'and the release velocity carries into the exit spring.'
                 : 'Pushed with NibPageRoute. Use the back button.',
             textAlign: TextAlign.center,
           ),

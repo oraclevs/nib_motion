@@ -60,7 +60,7 @@ drag: const NibDragConfig(
 
 NibDragConfig sets axis, optional Rect constraints, elasticity, and a release mode. springBack is the default release mode; inertia coasts and stay keeps the released offset. snapPoints are receiver-local offsets. In 0.3.5, release velocity is reported in receiver-local logical pixels per second so position and velocity use the same coordinate space.
 
-NibDraggable is a separate wrapper for a drag without NibMotion’s state API. NibPinch handles scaling and NibSwipeDismiss handles threshold-based removal. Choose one gesture owner for the same pointer stream.
+NibDraggable is a separate wrapper for a drag without NibMotion’s state API. NibPinch handles scaling and NibSwipeDismiss handles threshold-based removal. Choose one gesture owner per axis. In 0.4.0, a vertical NibDraggable can wrap a horizontal NibSwipeDismiss so a queue row moves vertically and dismisses horizontally.
 
 <!-- section: limits -->
 ## Verify the full interaction
@@ -77,6 +77,6 @@ In an app, put a meaningful action behind the control, not behind the animation 
 <!-- section: gesture-errors -->
 ## Debug the space and the gesture owner
 
-If a drag seems offset from the finger, inspect transformed ancestors and the configured local bounds. If a scroll view and tile both want the same pan gesture, choose which element should own it; do not layer two competing drag handlers over the same target. NibDraggable is a separate wrapper for direct dragging, while NibPinch and NibSwipeDismiss solve different gestures.
+If a drag seems offset from the finger, inspect transformed ancestors and the configured local bounds. If a scroll view and tile both want the same pan gesture, choose which element should own it. NibDraggable and NibSwipeDismiss can share a row when their axes differ; two handlers competing on one axis cannot both win the gesture arena.
 
 Check the painted position, hit target, focus, and semantics during movement. A test that merely completes without throwing does not establish that the user can still reach the tile. For complex geometry, read the platform limits before relying on a transformed drag in a critical flow.

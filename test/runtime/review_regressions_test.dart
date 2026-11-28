@@ -6,9 +6,9 @@ import 'package:nib_motion/src/layout/nib_layout_frame_hook.dart';
 import 'package:nib_motion/src/layout/nib_layout_scope.dart';
 
 Widget _host(Widget c) => Directionality(
-      textDirection: TextDirection.ltr,
-      child: Align(alignment: Alignment.topLeft, child: c),
-    );
+  textDirection: TextDirection.ltr,
+  child: Align(alignment: Alignment.topLeft, child: c),
+);
 
 RenderNibMotion _render(WidgetTester tester) {
   RenderNibMotion? found;
@@ -29,22 +29,29 @@ const _kf = [
 Future<NibMotionController> _mount(WidgetTester tester) async {
   final c = NibMotionController();
   addTearDown(c.dispose);
-  await tester.pumpWidget(_host(NibMotionConfig(
-    entranceWarmup: Duration.zero,
-    child: NibMotion(
-      controller: c,
-      transition: const NibTransition(
-          duration: Duration(milliseconds: 300), curve: Curves.linear),
-      child: const SizedBox(width: 10, height: 10),
+  await tester.pumpWidget(
+    _host(
+      NibMotionConfig(
+        entranceWarmup: Duration.zero,
+        child: NibMotion(
+          controller: c,
+          transition: const NibTransition(
+            duration: Duration(milliseconds: 300),
+            curve: Curves.linear,
+          ),
+          child: const SizedBox(width: 10, height: 10),
+        ),
+      ),
     ),
-  )));
+  );
   return c;
 }
 
 void main() {
   group('keyframe playback is a proper driver', () {
-    testWidgets('a second start(keyframes:) resolves the first future',
-        (tester) async {
+    testWidgets('a second start(keyframes:) resolves the first future', (
+      tester,
+    ) async {
       final c = await _mount(tester);
       var first = false;
       c.start(keyframes: _kf).then((_) => first = true);
@@ -69,12 +76,16 @@ void main() {
       await tester.pump();
       expect(done, isTrue, reason: 'stop resolves the pending future');
       await tester.pump(const Duration(milliseconds: 400));
-      expect(_render(tester).translateX.value, frozen,
-          reason: 'frozen means frozen');
+      expect(
+        _render(tester).translateX.value,
+        frozen,
+        reason: 'frozen means frozen',
+      );
     });
 
-    testWidgets('animateTo after keyframes wins (newest target)',
-        (tester) async {
+    testWidgets('animateTo after keyframes wins (newest target)', (
+      tester,
+    ) async {
       final c = await _mount(tester);
       c.start(keyframes: _kf);
       await tester.pump();
@@ -83,8 +94,11 @@ void main() {
       c.start(target: const NibAnim(x: 5)).then((_) => done = true);
       await tester.pumpAndSettle();
       expect(done, isTrue);
-      expect(_render(tester).translateX.value, closeTo(5, 0.01),
-          reason: 'the keyframe run must not keep overriding the new target');
+      expect(
+        _render(tester).translateX.value,
+        closeTo(5, 0.01),
+        reason: 'the keyframe run must not keep overriding the new target',
+      );
     });
 
     testWidgets('disposing mid-keyframes resolves the future', (tester) async {
@@ -101,18 +115,24 @@ void main() {
     testWidgets('stop() also freezes a repeat loop', (tester) async {
       final c = NibMotionController();
       addTearDown(c.dispose);
-      await tester.pumpWidget(_host(NibMotionConfig(
-        entranceWarmup: Duration.zero,
-        child: NibMotion(
-          controller: c,
-          initial: const NibAnim(x: 0),
-          animate: const NibAnim(x: 100),
-          repeatAnimationInLoop: true,
-          transition: const NibTransition(
-              duration: Duration(milliseconds: 500), curve: Curves.linear),
-          child: const SizedBox(width: 10, height: 10),
+      await tester.pumpWidget(
+        _host(
+          NibMotionConfig(
+            entranceWarmup: Duration.zero,
+            child: NibMotion(
+              controller: c,
+              initial: const NibAnim(x: 0),
+              animate: const NibAnim(x: 100),
+              repeatAnimationInLoop: true,
+              transition: const NibTransition(
+                duration: Duration(milliseconds: 500),
+                curve: Curves.linear,
+              ),
+              child: const SizedBox(width: 10, height: 10),
+            ),
+          ),
         ),
-      )));
+      );
       await tester.pump();
       await tester.pump(const Duration(milliseconds: 200));
       c.stop();
@@ -125,26 +145,34 @@ void main() {
   group('layout frame hook does not leak render objects', () {
     testWidgets('unmounting a layout box unregisters it', (tester) async {
       final before = NibLayoutFrameHook.registeredCount;
-      await tester.pumpWidget(_host(Column(children: [
-        for (var i = 0; i < 5; i++)
-          NibMotion(
-            key: ValueKey(i),
-            layout: NibLayout.position,
-            child: const SizedBox(width: 10, height: 10),
+      await tester.pumpWidget(
+        _host(
+          Column(
+            children: [
+              for (var i = 0; i < 5; i++)
+                NibMotion(
+                  key: ValueKey(i),
+                  layout: NibLayout.position,
+                  child: const SizedBox(width: 10, height: 10),
+                ),
+            ],
           ),
-      ])));
+        ),
+      );
       expect(NibLayoutFrameHook.registeredCount, before + 5);
       await tester.pumpWidget(const SizedBox());
-      expect(NibLayoutFrameHook.registeredCount, before,
-          reason: 'detached/disposed boxes must leave the static registry');
+      expect(
+        NibLayoutFrameHook.registeredCount,
+        before,
+        reason: 'detached/disposed boxes must leave the static registry',
+      );
     });
 
     testWidgets('switching layout to none unregisters', (tester) async {
       final before = NibLayoutFrameHook.registeredCount;
-      Widget build(NibLayout l) => _host(NibMotion(
-            layout: l,
-            child: const SizedBox(width: 10, height: 10),
-          ));
+      Widget build(NibLayout l) => _host(
+        NibMotion(layout: l, child: const SizedBox(width: 10, height: 10)),
+      );
       await tester.pumpWidget(build(NibLayout.both));
       expect(NibLayoutFrameHook.registeredCount, before + 1);
       await tester.pumpWidget(build(NibLayout.none));
@@ -153,54 +181,75 @@ void main() {
   });
 
   group('layout scope snapshot registry does not grow without bound', () {
-    testWidgets('changing an attached layoutId removes its old snapshot',
-        (tester) async {
+    testWidgets('changing an attached layoutId removes its old snapshot', (
+      tester,
+    ) async {
       NibLayoutScopeData? data;
-      Widget build(Object? id) => _host(NibLayoutScope(
-            child: Builder(builder: (context) {
+      Widget build(Object? id) => _host(
+        NibLayoutScope(
+          child: Builder(
+            builder: (context) {
               data = NibLayoutScope.maybeOf(context);
               return NibMotion(
                 layout: NibLayout.position,
                 layoutId: id,
                 child: const SizedBox(width: 10, height: 10),
               );
-            }),
-          ));
+            },
+          ),
+        ),
+      );
 
       await tester.pumpWidget(build('first'));
       expect(data!.length, 1);
       await tester.pumpWidget(build('second'));
-      expect(data!.length, 1,
-          reason: 'the attached owner no longer uses the first id');
+      expect(
+        data!.length,
+        1,
+        reason: 'the attached owner no longer uses the first id',
+      );
       await tester.pumpWidget(build(null));
       expect(data!.length, 0);
     });
 
-    testWidgets('changing an attached layout scope clears the old scope',
-        (tester) async {
+    testWidgets('changing an attached layout scope clears the old scope', (
+      tester,
+    ) async {
       NibLayoutScopeData? original;
-      await tester.pumpWidget(_host(NibLayoutScope(
-        child: Builder(builder: (context) {
-          original = NibLayoutScope.maybeOf(context);
-          return const NibMotion(
-            layout: NibLayout.position,
-            layoutId: 'item',
-            child: SizedBox(width: 10, height: 10),
-          );
-        }),
-      )));
+      await tester.pumpWidget(
+        _host(
+          NibLayoutScope(
+            child: Builder(
+              builder: (context) {
+                original = NibLayoutScope.maybeOf(context);
+                return const NibMotion(
+                  layout: NibLayout.position,
+                  layoutId: 'item',
+                  child: SizedBox(width: 10, height: 10),
+                );
+              },
+            ),
+          ),
+        ),
+      );
       expect(original!.length, 1);
 
       _render(tester).layoutScope = NibLayoutScopeData();
-      expect(original!.length, 0,
-          reason: 'the attached owner no longer belongs to the old scope');
+      expect(
+        original!.length,
+        0,
+        reason: 'the attached owner no longer belongs to the old scope',
+      );
     });
 
-    testWidgets('detached ids expire without subsequent layout records',
-        (tester) async {
+    testWidgets('detached ids expire without subsequent layout records', (
+      tester,
+    ) async {
       NibLayoutScopeData? data;
-      Widget build(bool show) => _host(NibLayoutScope(
-            child: Builder(builder: (context) {
+      Widget build(bool show) => _host(
+        NibLayoutScope(
+          child: Builder(
+            builder: (context) {
               data = NibLayoutScope.maybeOf(context);
               return show
                   ? NibMotion(
@@ -209,33 +258,44 @@ void main() {
                       child: const SizedBox(width: 10, height: 10),
                     )
                   : const SizedBox();
-            }),
-          ));
+            },
+          ),
+        ),
+      );
 
       await tester.pumpWidget(build(true));
       expect(data!.length, 1);
       await tester.pumpWidget(build(false));
       await tester.pump(NibLayoutScopeData.maxAge);
-      expect(data!.length, 0,
-          reason: 'a quiet scope must release detached render objects');
+      expect(
+        data!.length,
+        0,
+        reason: 'a quiet scope must release detached render objects',
+      );
     });
 
     testWidgets('stale ids of unmounted widgets are pruned', (tester) async {
       NibLayoutScopeData? data;
-      Widget build(Iterable<int> ids) => _host(NibLayoutScope(
-            child: Builder(builder: (context) {
+      Widget build(Iterable<int> ids) => _host(
+        NibLayoutScope(
+          child: Builder(
+            builder: (context) {
               data = NibLayoutScope.maybeOf(context);
-              return Column(children: [
-                for (final id in ids)
-                  NibMotion(
-                    key: ValueKey(id),
-                    layout: NibLayout.position,
-                    layoutId: 'item-$id',
-                    child: const SizedBox(width: 10, height: 2),
-                  ),
-              ]);
-            }),
-          ));
+              return Column(
+                children: [
+                  for (final id in ids)
+                    NibMotion(
+                      key: ValueKey(id),
+                      layout: NibLayout.position,
+                      layoutId: 'item-$id',
+                      child: const SizedBox(width: 10, height: 2),
+                    ),
+                ],
+              );
+            },
+          ),
+        ),
+      );
       await tester.pumpWidget(build(List.generate(100, (i) => i)));
       expect(data!.length, 100);
       await tester.pumpWidget(build(const []));
@@ -245,24 +305,33 @@ void main() {
         await tester.pumpWidget(build([i]));
         await tester.pump(const Duration(milliseconds: 20));
       }
-      expect(data!.length, lessThan(40),
-          reason: 'expired snapshots of dead owners must be dropped '
-              '(they also pin detached render objects in memory)');
+      expect(
+        data!.length,
+        lessThan(40),
+        reason:
+            'expired snapshots of dead owners must be dropped '
+            '(they also pin detached render objects in memory)',
+      );
     });
   });
 
   group('layout FLIP edge cases', () {
     for (final mode in NibLayoutSizeMode.values) {
-      testWidgets('zero-size <-> sized transitions are finite ($mode)',
-          (tester) async {
-        Widget build(double w, double h) => _host(Column(children: [
+      testWidgets('zero-size <-> sized transitions are finite ($mode)', (
+        tester,
+      ) async {
+        Widget build(double w, double h) => _host(
+          Column(
+            children: [
               NibMotion(
                 layout: NibLayout.both,
                 layoutSizeMode: mode,
                 child: SizedBox(width: w, height: h),
               ),
               const SizedBox(width: 5, height: 5),
-            ]));
+            ],
+          ),
+        );
         for (final size in [
           const Size(0, 0),
           const Size(100, 40),
@@ -366,10 +435,16 @@ void main() {
         ..borderRadius = news[13] as MotionValue<BorderRadius?>
         ..boxShadow = news[14] as MotionValue<List<BoxShadow>?>;
       for (var i = 0; i < olds.length; i++) {
-        expect((olds[i] as MotionValue).hasListeners, isFalse,
-            reason: 'old value #$i still listened to');
-        expect(news[i].hasListeners, isTrue,
-            reason: 'new value #$i not listened to');
+        expect(
+          (olds[i] as MotionValue).hasListeners,
+          isFalse,
+          reason: 'old value #$i still listened to',
+        );
+        expect(
+          news[i].hasListeners,
+          isTrue,
+          reason: 'new value #$i not listened to',
+        );
       }
       render.dispose();
       for (final n in news) {
@@ -379,8 +454,9 @@ void main() {
   });
 
   group('external values outlive the widget safely', () {
-    testWidgets('writing blur/rotate/tint after unmount does not throw',
-        (tester) async {
+    testWidgets('writing blur/rotate/tint after unmount does not throw', (
+      tester,
+    ) async {
       final blur = MotionValue<double>(0);
       final rx = MotionValue<double>(0);
       final ry = MotionValue<double>(0);
@@ -391,15 +467,26 @@ void main() {
         ry.dispose();
         tint.dispose();
       });
-      await tester.pumpWidget(_host(NibMotion(
-        motionValues:
-            NibMotionValues(blur: blur, rotateX: rx, rotateY: ry, tint: tint),
-        child: const SizedBox(width: 10, height: 10),
-      )));
+      await tester.pumpWidget(
+        _host(
+          NibMotion(
+            motionValues: NibMotionValues(
+              blur: blur,
+              rotateX: rx,
+              rotateY: ry,
+              tint: tint,
+            ),
+            child: const SizedBox(width: 10, height: 10),
+          ),
+        ),
+      );
       await tester.pumpWidget(const SizedBox());
       for (final v in [blur, rx, ry]) {
-        expect(v.hasListeners, isFalse,
-            reason: 'the render object must detach from external values');
+        expect(
+          v.hasListeners,
+          isFalse,
+          reason: 'the render object must detach from external values',
+        );
       }
       expect(tint.hasListeners, isFalse);
       blur.value = 4;

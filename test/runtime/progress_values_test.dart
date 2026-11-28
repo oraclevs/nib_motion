@@ -2,8 +2,11 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:nib_motion/nib_motion.dart';
 
-Widget _list(NibViewportProgressController c, ScrollController s,
-    {int before = 10}) {
+Widget _list(
+  NibViewportProgressController c,
+  ScrollController s, {
+  int before = 10,
+}) {
   return Directionality(
     textDirection: TextDirection.ltr,
     child: MediaQuery(
@@ -29,54 +32,66 @@ Widget _list(NibViewportProgressController c, ScrollController s,
 
 void main() {
   group('NibViewportProgress', () {
-    testWidgets('remeasures when ancestor layout moves a mounted child',
-        (tester) async {
+    testWidgets('remeasures when ancestor layout moves a mounted child', (
+      tester,
+    ) async {
       final c = NibViewportProgressController();
       final headerHeight = ValueNotifier<double>(900);
       addTearDown(c.dispose);
       addTearDown(headerHeight.dispose);
-      await tester.pumpWidget(Directionality(
-        textDirection: TextDirection.ltr,
-        child: MediaQuery(
-          data: const MediaQueryData(size: Size(400, 600)),
-          child: SizedBox(
-            width: 400,
-            height: 600,
-            child: SingleChildScrollView(
-              child: ValueListenableBuilder<double>(
-                valueListenable: headerHeight,
-                builder: (context, height, child) => Column(children: [
-                  SizedBox(height: height),
-                  child!,
-                  const SizedBox(height: 900),
-                ]),
-                child: NibViewportProgress(
-                  controller: c,
-                  child: const SizedBox(height: 100, width: 400),
+      await tester.pumpWidget(
+        Directionality(
+          textDirection: TextDirection.ltr,
+          child: MediaQuery(
+            data: const MediaQueryData(size: Size(400, 600)),
+            child: SizedBox(
+              width: 400,
+              height: 600,
+              child: SingleChildScrollView(
+                child: ValueListenableBuilder<double>(
+                  valueListenable: headerHeight,
+                  builder: (context, height, child) => Column(
+                    children: [
+                      SizedBox(height: height),
+                      child!,
+                      const SizedBox(height: 900),
+                    ],
+                  ),
+                  child: NibViewportProgress(
+                    controller: c,
+                    child: const SizedBox(height: 100, width: 400),
+                  ),
                 ),
               ),
             ),
           ),
         ),
-      ));
+      );
       await tester.pump();
       expect(c.visibleFraction.value, 0);
 
       headerHeight.value = 100;
       await tester.pump();
       await tester.pump();
-      expect(c.visibleFraction.value, 1,
-          reason: 'on-screen motion should resume after layout moves the card');
+      expect(
+        c.visibleFraction.value,
+        1,
+        reason: 'on-screen motion should resume after layout moves the card',
+      );
 
       headerHeight.value = 900;
       await tester.pump();
       await tester.pump();
-      expect(c.visibleFraction.value, 0,
-          reason: 'offscreen motion should pause after layout moves the card');
+      expect(
+        c.visibleFraction.value,
+        0,
+        reason: 'offscreen motion should pause after layout moves the card',
+      );
     });
 
-    testWidgets('progress runs 0 → 0.5 → 1 as the child crosses the viewport',
-        (tester) async {
+    testWidgets('progress runs 0 → 0.5 → 1 as the child crosses the viewport', (
+      tester,
+    ) async {
       final c = NibViewportProgressController();
       final s = ScrollController();
       addTearDown(() {
@@ -126,27 +141,34 @@ void main() {
         c.dispose();
         s.dispose();
       });
-      await tester.pumpWidget(Directionality(
-        textDirection: TextDirection.ltr,
-        child: MediaQuery(
-          data: const MediaQueryData(size: Size(400, 600)),
-          child: SizedBox(
-            width: 400,
-            height: 600,
-            child: ListView(controller: s, children: [
-              const SizedBox(height: 700),
-              NibViewportProgress(
-                controller: c,
-                child: Builder(builder: (_) {
-                  builds++;
-                  return const SizedBox(height: 100);
-                }),
+      await tester.pumpWidget(
+        Directionality(
+          textDirection: TextDirection.ltr,
+          child: MediaQuery(
+            data: const MediaQueryData(size: Size(400, 600)),
+            child: SizedBox(
+              width: 400,
+              height: 600,
+              child: ListView(
+                controller: s,
+                children: [
+                  const SizedBox(height: 700),
+                  NibViewportProgress(
+                    controller: c,
+                    child: Builder(
+                      builder: (_) {
+                        builds++;
+                        return const SizedBox(height: 100);
+                      },
+                    ),
+                  ),
+                  const SizedBox(height: 3000),
+                ],
               ),
-              const SizedBox(height: 3000),
-            ]),
+            ),
           ),
         ),
-      ));
+      );
       final mounted = builds;
       for (var y = 0.0; y < 1000; y += 50) {
         s.jumpTo(y);
@@ -156,41 +178,47 @@ void main() {
       expect(c.progress.value, greaterThan(0));
     });
 
-    testWidgets('nested scrollables: outer scroll moves an inner-list child',
-        (tester) async {
+    testWidgets('nested scrollables: outer scroll moves an inner-list child', (
+      tester,
+    ) async {
       final c = NibViewportProgressController();
       final outer = ScrollController();
       addTearDown(() {
         c.dispose();
         outer.dispose();
       });
-      await tester.pumpWidget(Directionality(
-        textDirection: TextDirection.ltr,
-        child: MediaQuery(
-          data: const MediaQueryData(size: Size(400, 600)),
-          child: SizedBox(
-            width: 400,
-            height: 600,
-            child: ListView(controller: outer, children: [
-              const SizedBox(height: 1000),
-              SizedBox(
-                height: 100,
-                child: ListView(
-                  scrollDirection: Axis.horizontal,
-                  children: [
-                    NibViewportProgress(
-                      controller: c,
-                      child: const SizedBox(width: 100, height: 100),
+      await tester.pumpWidget(
+        Directionality(
+          textDirection: TextDirection.ltr,
+          child: MediaQuery(
+            data: const MediaQueryData(size: Size(400, 600)),
+            child: SizedBox(
+              width: 400,
+              height: 600,
+              child: ListView(
+                controller: outer,
+                children: [
+                  const SizedBox(height: 1000),
+                  SizedBox(
+                    height: 100,
+                    child: ListView(
+                      scrollDirection: Axis.horizontal,
+                      children: [
+                        NibViewportProgress(
+                          controller: c,
+                          child: const SizedBox(width: 100, height: 100),
+                        ),
+                        const SizedBox(width: 2000),
+                      ],
                     ),
-                    const SizedBox(width: 2000),
-                  ],
-                ),
+                  ),
+                  const SizedBox(height: 3000),
+                ],
               ),
-              const SizedBox(height: 3000),
-            ]),
+            ),
           ),
         ),
-      ));
+      );
       await tester.pump();
       // Inner list is horizontal & the child sits at its left edge, fully
       // inside it: visibility is measured against the inner viewport, which
@@ -200,8 +228,11 @@ void main() {
       await tester.pump();
       await tester.pump();
       expect(c.visibleFraction.value, closeTo(1.0, 0.01));
-      expect(c.progress.value, isNot(before),
-          reason: 'moving the *outer* scroll view must trigger a re-measure');
+      expect(
+        c.progress.value,
+        isNot(before),
+        reason: 'moving the *outer* scroll view must trigger a re-measure',
+      );
     });
 
     testWidgets('detaches listeners on dispose', (tester) async {
@@ -225,18 +256,22 @@ void main() {
         p.dispose();
         pc.dispose();
       });
-      await tester.pumpWidget(Directionality(
-        textDirection: TextDirection.ltr,
-        child: Align(
+      await tester.pumpWidget(
+        Directionality(
+          textDirection: TextDirection.ltr,
+          child: Align(
             alignment: Alignment.topLeft,
             child: SizedBox(
               width: 400,
               height: 600,
-              child: PageView(controller: pc, children: [
-                for (var i = 0; i < 3; i++) const SizedBox(),
-              ]),
-            )),
-      ));
+              child: PageView(
+                controller: pc,
+                children: [for (var i = 0; i < 3; i++) const SizedBox()],
+              ),
+            ),
+          ),
+        ),
+      );
       expect(p.page.value, 0.0);
       final c0 = p.closeness(0);
       final c1 = p.closeness(1);
@@ -264,15 +299,20 @@ void main() {
       pc.dispose();
     });
 
-    testWidgets('dispose stops following (no use-after-dispose)',
-        (tester) async {
+    testWidgets('dispose stops following (no use-after-dispose)', (
+      tester,
+    ) async {
       final pc = PageController();
       final p = NibPageProgress(pc);
-      await tester.pumpWidget(Directionality(
-        textDirection: TextDirection.ltr,
-        child:
-            PageView(controller: pc, children: const [SizedBox(), SizedBox()]),
-      ));
+      await tester.pumpWidget(
+        Directionality(
+          textDirection: TextDirection.ltr,
+          child: PageView(
+            controller: pc,
+            children: const [SizedBox(), SizedBox()],
+          ),
+        ),
+      );
       p.dispose();
       pc.jumpTo(100); // would throw if the listener were still attached
       await tester.pump();
