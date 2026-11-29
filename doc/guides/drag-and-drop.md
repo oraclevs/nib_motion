@@ -60,6 +60,6 @@ NibSwipeDismiss(
 <!-- section: geometry-and-lifecycle -->
 ## Check geometry and interruption
 
-Try a drag under a scrolling parent, release before the spring settles, and start another gesture. Check the painted position, pointer target, keyboard focus, and semantics during motion. The 0.3.5 source verifies selected affine transforms; perspective and near-singular transforms are outside its documented geometry contract. A test that only avoids an exception does not establish that the hit target follows the painted child.
+Try a drag under a scrolling parent, release before the spring settles, and start another gesture. Check the painted position, pointer target, keyboard focus, and semantics during motion. The 0.4.0 source verifies selected affine transforms; perspective and near-singular transforms are outside its documented geometry contract. A test that only avoids an exception does not establish that the hit target follows the painted child.
 
 These wrappers own their internal values and solvers. Your State still owns the item list and any external controller it creates. For list reordering rather than a free dragged offset, use NibReorderable or a Flutter reorderable list with layout motion. Continue to Gestures for temporary hover, press, focus, and NibMotion.drag states.

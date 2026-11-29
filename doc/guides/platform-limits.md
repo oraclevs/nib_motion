@@ -31,7 +31,7 @@ Selected scaled and rotated affine cases have regression tests. Perspective, nea
 
 For a reorder, record where an item is painted, which child receives a tap during movement, where focus goes after the move, and what a screen reader announces. For a drag, compare the reported release velocity with movement in the receiving widget’s local logical pixels per second. For a pop exit, check clipping and hit testing while the old visual remains over the new layout. Numeric widget tests are more informative than a test that only avoids an exception.
 
-Near-zero scale can make coordinate conversion unstable. Perspective transforms and rotated reorder are not within the 0.3.5 verified layout and reorder contract. If your application requires one of those combinations, keep a simpler interaction for now or establish an application-specific test on the target platform. Do not infer support for every transform from the passing uniform-scale regression.
+Near-zero scale can make coordinate conversion unstable. Perspective transforms and rotated reorder are not within the 0.4.0 verified layout and reorder contract. If your application requires one of those combinations, keep a simpler interaction for now or establish an application-specific test on the target platform. Do not infer support for every transform from the passing uniform-scale regression.
 
 <!-- section: exercise -->
 ## Build an evidence note for one screen

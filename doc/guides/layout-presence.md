@@ -66,4 +66,4 @@ A common mistake is to use an exit callback to remove the same item from the sou
 <!-- section: limits -->
 ## Check transforms and clips
 
-Captured exit geometry crosses coordinate spaces. The 0.3.5 source tests selected scaled and rotated cases, but perspective, near-singular transforms, rotated reorder, and ancestor clips spanning different spaces have scoped limits. Use the documented geometry contract before relying on pop exits in a transformed overlay.
+Captured exit geometry crosses coordinate spaces. The 0.4.0 source tests selected scaled and rotated cases, but perspective, near-singular transforms, rotated reorder, and ancestor clips spanning different spaces have scoped limits. Use the documented geometry contract before relying on pop exits in a transformed overlay.

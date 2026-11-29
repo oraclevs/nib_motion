@@ -12,7 +12,7 @@ Render decorative water over a bounded Flutter subtree, with visible sampling st
 <!-- section: availability -->
 ## Stable API and bounded rendering
 
-NibWaterSurface, NibWaterController, sampling policies, quality settings, material optics and bubble emission are available in nib_motion 0.3.5. They are not waiting for 0.3.6. Water is part of the stable public API. It renders a decorative 2D/2.5D approximation; it does not simulate a fluid volume.
+NibWaterSurface, NibWaterController, sampling policies, quality settings, material optics and bubble emission are available in nib_motion 0.4.0. Water is part of the stable public API. It renders a decorative 2D/2.5D approximation; it does not simulate a fluid volume.
 
 Use the live example to disturb a bounded surface. Its status comes from onStatus. Refractive means the surface bound a sampled image and shader; fallback means direct content or outlines without refraction. Neither status measures GPU completion, display latency or sustained frame rate.
 
@@ -47,4 +47,4 @@ Browser and physical-device parity, long-running GPU cost and platform-view capt
 
 [Profile a real screen](performance.md)
 
-[Published water API](https://pub.dev/documentation/nib_motion/0.3.5/nib_motion/NibWaterSurface-class.html)
+[Water API introduced in 0.3.5](https://pub.dev/documentation/nib_motion/0.3.5/nib_motion/NibWaterSurface-class.html)
