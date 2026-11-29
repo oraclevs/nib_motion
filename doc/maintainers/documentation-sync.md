@@ -37,13 +37,12 @@ search/navigation coverage, links, assets and the published implementation.
 
 ## Version policy
 
-The guides currently describe the published 0.3.5 API even though the candidate
-pubspec is 0.3.6. Documentation corrections applicable to 0.3.5 may retain that
-stable target. Do not mark a new API as published because it exists on a branch.
-Unreleased guides require the `next` channel and an explicitly reviewed consumer
-contract; the stable deployment rejects a next-channel source or version
-mismatch. Changing the stable target requires verifying the pub.dev archive,
-updating the website dependency/source contract and running consumer checks.
+The guides describe nib_motion 0.4.0. Before its pub.dev archive is verified,
+the source uses the `next` channel and a reviewed consumer contract. The
+website keeps that channel out of public guide prose. Production rejects a
+next-channel source or version mismatch. Once the archive is verified, record
+its SHA-256 in the website contract, change the source to `stable`, and rerun
+consumer checks.
 
 ## Automation and release boundaries
 
