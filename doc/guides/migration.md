@@ -14,7 +14,7 @@ Move one interaction from implicit widgets or an AnimationController to state ta
 
 Keep your state management, layout and business callbacks. Select a small animation with a clear endpoint and keyboard action. Replace its paint animation, compare the behavior, then decide whether more of the screen benefits.
 
-These guides accompany the nib_motion 0.4.0 release candidate for Flutter 3.50. The latest published version is 0.3.7. Shader rendering still needs checks on your target device.
+These guides cover nib_motion 0.4.0 on Flutter 3.50 or newer. Check shader rendering on your target device.
 
 For 0.4.0, import Material types from package:material_ui/material_ui.dart. NibPageProgress.tab now accepts that package's TabController. Add material_ui as a direct app dependency when using its widgets. Cupertino apps should import package:cupertino_ui/cupertino_ui.dart and depend on cupertino_ui directly.
 

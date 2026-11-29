@@ -14,11 +14,11 @@ developed together in the same monorepo:
 
 | Package | pub.dev | Path (this monorepo) | Version | What it is |
 |---|---|---|---|---|
-| `nib_motion` | [pub.dev/packages/nib_motion](https://pub.dev/packages/nib_motion) | `MotionNib/motion/` | 0.4.0 candidate | A declarative, physics-based animation framework for Flutter. Depends on Flutter and `material_ui`. |
+| `nib_motion` | [pub.dev/packages/nib_motion](https://pub.dev/packages/nib_motion) | `MotionNib/motion/` | 0.4.0 | A declarative, physics-based animation framework for Flutter. Depends on Flutter and `material_ui`. |
 | `nib_components` | [pub.dev/packages/nib_components](https://pub.dev/packages/nib_components) | `ComponetsNib/nib_components/` | 0.2.3 | A Flutter UI component library with 30+ theme-aware widgets built on `nib_motion`. |
 
 Published `nib_components` 0.2.3 depends on `nib_motion: ^0.3.5` and does not
-resolve this 0.4.0 candidate. It needs its own migration before both packages
+resolve nib_motion 0.4.0. It needs its own migration before both packages
 can be used together on the new UI packages. You can use
 `nib_motion` completely standalone, on any Flutter widget, with no
 `nib_components` dependency at all.

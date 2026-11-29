@@ -63,7 +63,7 @@ follow than coordinating a separate controller for each interaction.
 `NibMotion` takes the starting values, target values, and transition together.
 Use an optional controller when you need imperative control.
 
-The 0.4.0 release candidate requires **Flutter 3.50.0 or newer** and Dart
+NibMotion 0.4.0 requires **Flutter 3.50.0 or newer** and Dart
 `>=3.13.0 <4.0.0`. It depends on Flutter's official `material_ui` package for
 its Material scaffold, debugger, and tab controller APIs. Applications using
 Material widgets should declare `material_ui` directly. See the

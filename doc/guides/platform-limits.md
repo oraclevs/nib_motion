@@ -12,7 +12,7 @@ Separate source behavior, tested geometry, and device evidence.
 <!-- section: sdk -->
 ## Check the package constraints
 
-The 0.4.0 candidate declares Flutter 3.50 or newer and Dart 3.13 or newer. Published archives can carry different constraints. Resolve the exact archive or path package used by your app, and run analysis and tests under that SDK rather than inferring support from source inspection alone.
+NibMotion 0.4.0 requires Flutter 3.50 or newer and Dart 3.13 or newer. Other versions can have different constraints. Resolve the exact archive or path package used by your app, and run analysis and tests under that SDK rather than inferring support from source inspection alone.
 
 <!-- section: runtime-check -->
 ## Check your actual dependency and renderer

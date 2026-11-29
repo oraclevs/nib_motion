@@ -16,7 +16,7 @@ NibMotion connects targets, reactive motion values and drivers in one model. A d
 
 Begin with initial, animate and a transition on one widget. Controllers and lower-level solvers are available when your interaction needs them. Continuous paint updates can avoid rebuilding the child every frame; text content changes and application state still rebuild where needed.
 
-These guides accompany the nib_motion 0.4.0 release candidate for Flutter 3.50. The latest published version is 0.3.7. Shader rendering still needs checks on your target device.
+These guides cover nib_motion 0.4.0 on Flutter 3.50 or newer. Check shader rendering on your target device.
 
 NibComponents is a separate UI library that depends on NibMotion. NibGenUI is a separate, unpublished structured-UI preview. Neither is required to animate an existing Flutter widget.
 
