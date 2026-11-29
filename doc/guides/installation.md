@@ -21,7 +21,7 @@ If you only want animation, add nib_motion. nib_components is a separate package
 
 Run the package manager from your Flutter app, then import the public barrel. These guides cover nib_motion 0.4.0. Check pubspec.lock for the version your app resolved.
 
-```dart
+```bash
 flutter pub add nib_motion material_ui
 flutter pub get
 flutter pub deps --style=compact
