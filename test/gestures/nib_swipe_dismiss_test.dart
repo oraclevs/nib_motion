@@ -1,5 +1,8 @@
+import 'dart:ui' show PointerDeviceKind;
+
 import 'package:material_ui/material_ui.dart' hide DismissDirection;
 import 'package:flutter_test/flutter_test.dart';
+import 'package:nib_motion/nib_motion.dart' show NibDraggable;
 import 'package:nib_motion/src/gestures/nib_swipe_dismiss.dart';
 
 Widget _wrap(Widget child) {
@@ -33,6 +36,78 @@ double _readOffset(RenderObject renderNibSwipeDismiss) {
 
 void main() {
   group('NibSwipeDismiss', () {
+    testWidgets('full-row reorder and left swipe coexist inside a sheet', (
+      tester,
+    ) async {
+      final tracks = ['a', 'b', 'c'];
+      var sheetDragEnds = 0;
+      await tester.pumpWidget(
+        MaterialApp(
+          home: Scaffold(
+            body: NibDraggable(
+              axis: Axis.vertical,
+              onDragEnd: (_, _) => sheetDragEnds++,
+              child: StatefulBuilder(
+                builder: (context, setState) => SizedBox(
+                  width: 300,
+                  child: ReorderableListView(
+                    buildDefaultDragHandles: false,
+                    shrinkWrap: true,
+                    physics: const NeverScrollableScrollPhysics(),
+                    onReorderItem: (from, to) => setState(() {
+                      tracks.insert(to, tracks.removeAt(from));
+                    }),
+                    children: [
+                      for (final (index, id) in tracks.indexed)
+                        ReorderableDragStartListener(
+                          key: ValueKey(id),
+                          index: index,
+                          child: NibSwipeDismiss(
+                            dismissDirection: DismissDirection.endToStart,
+                            dismissThreshold: 0.4,
+                            onDismissed: () =>
+                                setState(() => tracks.remove(id)),
+                            child: SizedBox(
+                              height: 60,
+                              child: Center(child: Text(id)),
+                            ),
+                          ),
+                        ),
+                    ],
+                  ),
+                ),
+              ),
+            ),
+          ),
+        ),
+      );
+
+      final second = find.text('b');
+      final secondStart = tester.getTopLeft(second).dy;
+      final drag = await tester.startGesture(
+        tester.getCenter(find.text('a')),
+        kind: PointerDeviceKind.mouse,
+      );
+      await drag.moveBy(const Offset(0, 40));
+      await tester.pump(const Duration(milliseconds: 16));
+      await drag.moveBy(const Offset(0, 65));
+      await tester.pumpAndSettle();
+      expect(tester.getTopLeft(second).dy, lessThan(secondStart));
+      await drag.up();
+      await tester.pumpAndSettle();
+      expect(tracks.first, 'b');
+      expect(sheetDragEnds, 0);
+
+      await tester.timedDrag(
+        find.text('a'),
+        const Offset(-200, 0),
+        const Duration(milliseconds: 300),
+      );
+      await tester.pumpAndSettle();
+      expect(tracks, ['b', 'c']);
+      expect(sheetDragEnds, 0);
+    });
+
     testWidgets('scaled parent settles using local release velocity', (
       tester,
     ) async {
