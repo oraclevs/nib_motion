@@ -45,7 +45,7 @@ When an exit never appears, check that the removed direct child has a unique non
 <!-- section: graph -->
 ## When a copied example does not compile
 
-Check the package version and Flutter SDK in pubspec.lock, then compare the public constructor with the API browser for that version. These Motion guides target the hosted 0.3.5 API. Prefer the public barrel and run the example in a small app against the same dependency graph.
+Check the package version and Flutter SDK in pubspec.lock, then compare the public constructor with the API browser for that version. These Motion guides target nib_motion 0.4.0. Prefer the public barrel and run the example in a small app against the same dependency graph.
 
 <!-- section: finish-debug -->
 ## Verify the fix at the boundary

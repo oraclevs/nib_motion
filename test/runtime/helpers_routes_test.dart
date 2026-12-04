@@ -5,18 +5,18 @@ import 'package:nib_motion/nib_motion.dart';
 final _navKey = GlobalKey<NavigatorState>();
 
 Widget _host({bool reduced = false}) => Directionality(
-      textDirection: TextDirection.ltr,
-      child: NibMotionConfig(
-        reducedMotion: reduced,
-        child: Navigator(
-          key: _navKey,
-          onGenerateRoute: (settings) => PageRouteBuilder<void>(
-            settings: settings,
-            pageBuilder: (_, __, ___) => const Text('home'),
-          ),
-        ),
+  textDirection: TextDirection.ltr,
+  child: NibMotionConfig(
+    reducedMotion: reduced,
+    child: Navigator(
+      key: _navKey,
+      onGenerateRoute: (settings) => PageRouteBuilder<void>(
+        settings: settings,
+        pageBuilder: (_, __, ___) => const Text('home'),
       ),
-    );
+    ),
+  ),
+);
 
 RenderNibMotion? _motionUnder(WidgetTester tester, Finder finder) {
   RenderNibMotion? found;
@@ -56,8 +56,9 @@ void main() {
       expect(find.byKey(const ValueKey('d')), findsNothing);
     });
 
-    testWidgets('barrier tap dismisses when barrierDismissible',
-        (tester) async {
+    testWidgets('barrier tap dismisses when barrierDismissible', (
+      tester,
+    ) async {
       await tester.pumpWidget(_host());
       final result = showNibDialog<int>(
         context: _navKey.currentContext!,
@@ -71,8 +72,9 @@ void main() {
       expect(find.byKey(const ValueKey('d')), findsNothing);
     });
 
-    testWidgets('barrier tap does nothing when not dismissible',
-        (tester) async {
+    testWidgets('barrier tap does nothing when not dismissible', (
+      tester,
+    ) async {
       await tester.pumpWidget(_host());
       showNibDialog<void>(
         context: _navKey.currentContext!,
@@ -100,33 +102,44 @@ void main() {
       await tester.pumpAndSettle();
       expect(tester.takeException(), isNull);
       expect(
-          find.byType(SizedBox).evaluate().where((e) =>
-              (e.widget.key as ValueKey?)?.value.toString().startsWith('d') ??
-              false),
-          isEmpty);
+        find
+            .byType(SizedBox)
+            .evaluate()
+            .where(
+              (e) =>
+                  (e.widget.key as ValueKey?)?.value.toString().startsWith(
+                    'd',
+                  ) ??
+                  false,
+            ),
+        isEmpty,
+      );
       expect(find.text('home'), findsOneWidget);
     });
 
-    testWidgets('reduced motion: content is at rest immediately, exit instant',
-        (tester) async {
-      await tester.pumpWidget(_host(reduced: true));
-      showNibDialog<void>(
-        context: _navKey.currentContext!,
-        builder: (_) =>
-            const SizedBox(width: 50, height: 50, key: ValueKey('d')),
-      );
-      await tester.pump();
-      await tester.pump(const Duration(milliseconds: 16));
-      final motion = _motionUnder(tester, find.byKey(const ValueKey('d')))!;
-      expect(motion.opacity.value, 1.0);
-      expect(motion.scaleX.value, 1.0);
-      _navKey.currentState!.pop();
-      await tester.pumpAndSettle();
-      expect(find.byKey(const ValueKey('d')), findsNothing);
-    });
+    testWidgets(
+      'reduced motion: content is at rest immediately, exit instant',
+      (tester) async {
+        await tester.pumpWidget(_host(reduced: true));
+        showNibDialog<void>(
+          context: _navKey.currentContext!,
+          builder: (_) =>
+              const SizedBox(width: 50, height: 50, key: ValueKey('d')),
+        );
+        await tester.pump();
+        await tester.pump(const Duration(milliseconds: 16));
+        final motion = _motionUnder(tester, find.byKey(const ValueKey('d')))!;
+        expect(motion.opacity.value, 1.0);
+        expect(motion.scaleX.value, 1.0);
+        _navKey.currentState!.pop();
+        await tester.pumpAndSettle();
+        expect(find.byKey(const ValueKey('d')), findsNothing);
+      },
+    );
 
-    testWidgets('custom initial/animate/exit and transition are honoured',
-        (tester) async {
+    testWidgets('custom initial/animate/exit and transition are honoured', (
+      tester,
+    ) async {
       await tester.pumpWidget(_host());
       showNibDialog<void>(
         context: _navKey.currentContext!,
@@ -149,8 +162,9 @@ void main() {
   });
 
   group('interruption', () {
-    testWidgets('a pop during the enter spring continues from where it was',
-        (tester) async {
+    testWidgets('a pop during the enter spring continues from where it was', (
+      tester,
+    ) async {
       await tester.pumpWidget(_host());
       showNibDialog<void>(
         context: _navKey.currentContext!,
@@ -166,21 +180,27 @@ void main() {
       _navKey.currentState!.pop();
       await tester.pump();
       await tester.pump(const Duration(milliseconds: 16));
-      expect((motion.opacity.value - before).abs(), lessThan(0.35),
-          reason: 'no jump to fully visible or fully hidden');
+      expect(
+        (motion.opacity.value - before).abs(),
+        lessThan(0.35),
+        reason: 'no jump to fully visible or fully hidden',
+      );
       await tester.pumpAndSettle();
       expect(find.byKey(const ValueKey('d')), findsNothing);
     });
   });
 
   group('NibPageRoute', () {
-    testWidgets('pushes a full page that animates in and pops with a result',
-        (tester) async {
+    testWidgets('pushes a full page that animates in and pops with a result', (
+      tester,
+    ) async {
       await tester.pumpWidget(_host());
-      final result = _navKey.currentState!.push<String>(NibPageRoute<String>(
-        builder: (_) =>
-            const SizedBox(key: ValueKey('p'), width: 200, height: 200),
-      ));
+      final result = _navKey.currentState!.push<String>(
+        NibPageRoute<String>(
+          builder: (_) =>
+              const SizedBox(key: ValueKey('p'), width: 200, height: 200),
+        ),
+      );
       await tester.pumpAndSettle();
       final motion = _motionUnder(tester, find.byKey(const ValueKey('p')))!;
       expect(motion.opacity.value, 1.0);

@@ -22,11 +22,12 @@ enum NibWaterSampling {
 /// The renderer retains at most one input image and one output picture.
 class NibWaterQuality {
   /// Requests device resolution, bounded by pixels, bytes and texture axes.
-  const NibWaterQuality(
-      {this.scale = 1,
-      this.maxPixels = 4000000,
-      this.maxBytes = 16000000,
-      this.maxTextureSize = 4096});
+  const NibWaterQuality({
+    this.scale = 1,
+    this.maxPixels = 4000000,
+    this.maxBytes = 16000000,
+    this.maxTextureSize = 4096,
+  });
 
   /// Multiplier of device pixel ratio, in .25..2.
   final double scale;
@@ -61,7 +62,8 @@ class NibWaterQuality {
         !devicePixelRatio.isFinite ||
         devicePixelRatio <= 0) {
       throw ArgumentError(
-          'Water bounds and device pixel ratio must be finite and positive');
+        'Water bounds and device pixel ratio must be finite and positive',
+      );
     }
     final requested = devicePixelRatio * scale;
     if (!requested.isFinite || !(size.width * size.height).isFinite) {
@@ -69,9 +71,12 @@ class NibWaterQuality {
     }
     final budget = math.min(maxPixels, maxBytes ~/ 4);
     var effective = math.min(
-        requested,
-        math.min(math.sqrt(budget / (size.width * size.height)),
-            maxTextureSize / math.max(size.width, size.height)));
+      requested,
+      math.min(
+        math.sqrt(budget / (size.width * size.height)),
+        maxTextureSize / math.max(size.width, size.height),
+      ),
+    );
     bool fits(double value) =>
         (size.width * value).ceil() <= maxTextureSize &&
         (size.height * value).ceil() <= maxTextureSize &&
@@ -96,21 +101,27 @@ class NibWaterQuality {
       throw ArgumentError('Water input cannot fit the requested budget');
     }
     return NibWaterResolution(
-        requested,
-        effective,
-        (size.width * effective).ceil(),
-        (size.height * effective).ceil(),
-        effective < requested
-            ? 'Input texture reduced by pixel/byte/axis budget'
-            : 'Device-relative target met');
+      requested,
+      effective,
+      (size.width * effective).ceil(),
+      (size.height * effective).ceil(),
+      effective < requested
+          ? 'Input texture reduced by pixel/byte/axis budget'
+          : 'Device-relative target met',
+    );
   }
 }
 
 /// Selected input dimensions; memory estimates exclude engine intermediates.
 class NibWaterResolution {
   /// Records a resolved sampling budget.
-  const NibWaterResolution(this.requestedScale, this.effectiveScale, this.width,
-      this.height, this.reason);
+  const NibWaterResolution(
+    this.requestedScale,
+    this.effectiveScale,
+    this.width,
+    this.height,
+    this.reason,
+  );
 
   /// Requested pixels per logical pixel.
   final double requestedScale;

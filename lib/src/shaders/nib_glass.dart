@@ -183,7 +183,9 @@ class _NibGlassState extends State<NibGlass> {
     return ui.ImageFilter.compose(
       outer: ui.ImageFilter.shader(shader),
       inner: ui.ImageFilter.blur(
-          sigmaX: widget.blurSigma, sigmaY: widget.blurSigma),
+        sigmaX: widget.blurSigma,
+        sigmaY: widget.blurSigma,
+      ),
     );
   }
 
@@ -306,7 +308,9 @@ class _GlassBackdrop extends SingleChildRenderObjectWidget {
 
   @override
   void updateRenderObject(
-      BuildContext context, _RenderGlassBackdrop renderObject) {
+    BuildContext context,
+    _RenderGlassBackdrop renderObject,
+  ) {
     renderObject.filterFor = filterFor;
   }
 }

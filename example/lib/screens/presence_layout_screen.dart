@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:nib_motion/nib_motion.dart';
 
 import 'demo_scaffold.dart';
@@ -19,71 +19,84 @@ class _PresenceLayoutScreenState extends State<PresenceLayoutScreen> {
   int _next = 5;
 
   Widget _item(int id) => NibMotion(
-        key: ValueKey(id),
-        initial: const NibAnim(opacity: 0, scale: 0.5),
-        animate: const NibAnim(opacity: 1, scale: 1),
-        exit: const NibAnim(opacity: 0, scale: 0.5),
-        transition: NibSpring.spatialDefault.transition,
-        child: GestureDetector(
-          onTap: () => setState(() => _ids.remove(id)),
-          child: DemoBox(
-            size: 56,
-            color: Colors.primaries[id % Colors.primaries.length],
-            label: '$id',
-          ),
-        ),
-      );
+    key: ValueKey(id),
+    initial: const NibAnim(opacity: 0, scale: 0.5),
+    animate: const NibAnim(opacity: 1, scale: 1),
+    exit: const NibAnim(opacity: 0, scale: 0.5),
+    transition: NibSpring.spatialDefault.transition,
+    child: GestureDetector(
+      onTap: () => setState(() => _ids.remove(id)),
+      child: DemoBox(
+        size: 56,
+        color: Colors.primaries[id % Colors.primaries.length],
+        label: '$id',
+      ),
+    ),
+  );
 
   @override
   Widget build(BuildContext context) {
     return DemoScaffold(
       title: 'NibPresence.layout',
-      blurb: 'One call wires the layout scope, pop exit and FLIP reflow. '
+      blurb:
+          'One call wires the layout scope, pop exit and FLIP reflow. '
           'Tap a box to remove it; siblings close the gap immediately with '
           'pop, or after the exit with sync.',
       child: Padding(
         padding: const EdgeInsets.all(16),
-        child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          Wrap(spacing: 8, runSpacing: 8, children: [
-            for (final a in NibPresenceAxis.values)
-              ChoiceChip(
-                label: Text(a.name),
-                selected: _axis == a,
-                onSelected: (_) => setState(() => _axis = a),
-              ),
-            FilterChip(
-              label: const Text('pop exit'),
-              selected: _exit == NibExitLayout.pop,
-              onSelected: (v) => setState(
-                  () => _exit = v ? NibExitLayout.pop : NibExitLayout.sync),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Wrap(
+              spacing: 8,
+              runSpacing: 8,
+              children: [
+                for (final a in NibPresenceAxis.values)
+                  ChoiceChip(
+                    label: Text(a.name),
+                    selected: _axis == a,
+                    onSelected: (_) => setState(() => _axis = a),
+                  ),
+                FilterChip(
+                  label: const Text('pop exit'),
+                  selected: _exit == NibExitLayout.pop,
+                  onSelected: (v) => setState(
+                    () => _exit = v ? NibExitLayout.pop : NibExitLayout.sync,
+                  ),
+                ),
+                ActionChip(
+                  label: const Text('Add'),
+                  onPressed: () => setState(
+                    () => _ids.insert(
+                      _ids.isEmpty ? 0 : _ids.length ~/ 2,
+                      _next++,
+                    ),
+                  ),
+                ),
+              ],
             ),
-            ActionChip(
-              label: const Text('Add'),
-              onPressed: () => setState(() =>
-                  _ids.insert(_ids.isEmpty ? 0 : _ids.length ~/ 2, _next++)),
-            ),
-          ]),
-          const SizedBox(height: 16),
-          Expanded(
-            child: SingleChildScrollView(
-              scrollDirection: _axis == NibPresenceAxis.row
-                  ? Axis.horizontal
-                  : Axis.vertical,
-              child: Align(
-                alignment: Alignment.topLeft,
-                child: NibPresence.layout(
-                  key: ValueKey(_axis),
-                  axis: _axis,
-                  exitLayout: _exit,
-                  spacing: 8,
-                  runSpacing: 8,
-                  stagger: const Duration(milliseconds: 40),
-                  children: [for (final id in _ids) _item(id)],
+            const SizedBox(height: 16),
+            Expanded(
+              child: SingleChildScrollView(
+                scrollDirection: _axis == NibPresenceAxis.row
+                    ? Axis.horizontal
+                    : Axis.vertical,
+                child: Align(
+                  alignment: Alignment.topLeft,
+                  child: NibPresence.layout(
+                    key: ValueKey(_axis),
+                    axis: _axis,
+                    exitLayout: _exit,
+                    spacing: 8,
+                    runSpacing: 8,
+                    stagger: const Duration(milliseconds: 40),
+                    children: [for (final id in _ids) _item(id)],
+                  ),
                 ),
               ),
             ),
-          ),
-        ]),
+          ],
+        ),
       ),
     );
   }

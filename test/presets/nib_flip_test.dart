@@ -1,10 +1,12 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:nib_motion/src/presets/nib_flip.dart';
 
 Widget _wrap(Widget child) {
   return Directionality(
-      textDirection: TextDirection.ltr, child: Center(child: child));
+    textDirection: TextDirection.ltr,
+    child: Center(child: child),
+  );
 }
 
 /// Builds a `NibFlip` whose [front]/[back] are tappable buttons, so the
@@ -39,54 +41,56 @@ Widget _flip({
 void main() {
   group('NibFlip', () {
     testWidgets(
-        'shows front initially and back after toggling isFlipped past the midpoint',
-        (tester) async {
-      var frontTaps = 0;
-      var backTaps = 0;
+      'shows front initially and back after toggling isFlipped past the midpoint',
+      (tester) async {
+        var frontTaps = 0;
+        var backTaps = 0;
 
-      await tester.pumpWidget(
-        _flip(
-          isFlipped: false,
-          duration: const Duration(milliseconds: 200),
-          onFrontTap: () => frontTaps++,
-          onBackTap: () => backTaps++,
-        ),
-      );
+        await tester.pumpWidget(
+          _flip(
+            isFlipped: false,
+            duration: const Duration(milliseconds: 200),
+            onFrontTap: () => frontTaps++,
+            onBackTap: () => backTaps++,
+          ),
+        );
 
-      await tester.tap(find.byType(NibFlip));
-      expect(frontTaps, 1);
-      expect(backTaps, 0);
+        await tester.tap(find.byType(NibFlip));
+        expect(frontTaps, 1);
+        expect(backTaps, 0);
 
-      await tester.pumpWidget(
-        _flip(
-          isFlipped: true,
-          duration: const Duration(milliseconds: 200),
-          onFrontTap: () => frontTaps++,
-          onBackTap: () => backTaps++,
-        ),
-      );
+        await tester.pumpWidget(
+          _flip(
+            isFlipped: true,
+            duration: const Duration(milliseconds: 200),
+            onFrontTap: () => frontTaps++,
+            onBackTap: () => backTaps++,
+          ),
+        );
 
-      // Immediately after toggling, progress hasn't reached the 0.5 midpoint
-      // yet, so the front face should still be the hit-testable one.
-      await tester.tap(find.byType(NibFlip));
-      expect(frontTaps, 2);
-      expect(backTaps, 0);
+        // Immediately after toggling, progress hasn't reached the 0.5 midpoint
+        // yet, so the front face should still be the hit-testable one.
+        await tester.tap(find.byType(NibFlip));
+        expect(frontTaps, 2);
+        expect(backTaps, 0);
 
-      // Advance partway past the midpoint of the flip.
-      await tester.pump(const Duration(milliseconds: 110));
+        // Advance partway past the midpoint of the flip.
+        await tester.pump(const Duration(milliseconds: 110));
 
-      await tester.tap(find.byType(NibFlip));
-      expect(frontTaps, 2);
-      expect(backTaps, 1);
+        await tester.tap(find.byType(NibFlip));
+        expect(frontTaps, 2);
+        expect(backTaps, 1);
 
-      await tester.pumpAndSettle();
-      await tester.tap(find.byType(NibFlip));
-      expect(backTaps, 2);
-      expect(tester.takeException(), isNull);
-    });
+        await tester.pumpAndSettle();
+        await tester.tap(find.byType(NibFlip));
+        expect(backTaps, 2);
+        expect(tester.takeException(), isNull);
+      },
+    );
 
-    testWidgets('toggling back to isFlipped: false reveals front again',
-        (tester) async {
+    testWidgets('toggling back to isFlipped: false reveals front again', (
+      tester,
+    ) async {
       var frontTaps = 0;
       var backTaps = 0;
 

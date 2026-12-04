@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:nib_motion/nib_motion.dart';
 
 import 'demo_scaffold.dart';
@@ -58,51 +58,59 @@ class _TimelineScrubScreenState extends State<TimelineScrubScreen> {
   }
 
   Widget _tile(NibMotionController c, Color color, String label) => NibMotion(
-        controller: c,
-        initial: _hidden,
-        child: DemoBox(size: 72, color: color, label: label),
-      );
+    controller: c,
+    initial: _hidden,
+    child: DemoBox(size: 72, color: color, label: label),
+  );
 
   @override
   Widget build(BuildContext context) {
     return DemoScaffold(
       title: 'Timeline drag-scrub',
-      blurb: 'Drag anywhere on the stage to scrub the timeline (RTL and '
+      blurb:
+          'Drag anywhere on the stage to scrub the timeline (RTL and '
           'reverse aware). A starts at 0, B follows A, C starts with A plus '
           '200 ms. The slider shows the last seek, not playback progress.',
-      child: Column(children: [
-        Expanded(
-          child: NibTimelineDragScrubber(
-            timeline: _timeline,
-            child: Container(
-              color: Colors.indigo.withAlpha(16),
-              child: Center(
-                child: Row(mainAxisSize: MainAxisSize.min, children: [
-                  _tile(_a, Colors.indigo, 'A'),
-                  const SizedBox(width: 16),
-                  _tile(_b, Colors.teal, 'B'),
-                  const SizedBox(width: 16),
-                  _tile(_c, Colors.orange, 'C'),
-                ]),
+      child: Column(
+        children: [
+          Expanded(
+            child: NibTimelineDragScrubber(
+              timeline: _timeline,
+              child: Container(
+                color: Colors.indigo.withAlpha(16),
+                child: Center(
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      _tile(_a, Colors.indigo, 'A'),
+                      const SizedBox(width: 16),
+                      _tile(_b, Colors.teal, 'B'),
+                      const SizedBox(width: 16),
+                      _tile(_c, Colors.orange, 'C'),
+                    ],
+                  ),
+                ),
               ),
             ),
           ),
-        ),
-        Padding(
-          padding: const EdgeInsets.all(16),
-          child: Column(children: [
-            NibTimelineScrubber(timeline: _timeline),
-            const SizedBox(height: 8),
-            FilledButton(
-              onPressed: () {
-                _timeline.seek(0);
-                _timeline.play();
-              },
-              child: const Text('Play'),
+          Padding(
+            padding: const EdgeInsets.all(16),
+            child: Column(
+              children: [
+                NibTimelineScrubber(timeline: _timeline),
+                const SizedBox(height: 8),
+                FilledButton(
+                  onPressed: () {
+                    _timeline.seek(0);
+                    _timeline.play();
+                  },
+                  child: const Text('Play'),
+                ),
+              ],
             ),
-          ]),
-        ),
-      ]),
+          ),
+        ],
+      ),
     );
   }
 }

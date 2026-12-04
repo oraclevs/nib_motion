@@ -12,7 +12,10 @@ import 'nib_layout_scope.dart';
 
 /// Builds the visual of an item while it is (or is not) being dragged.
 typedef NibReorderDecorator = Widget Function(
-    BuildContext context, Widget child, bool dragging);
+  BuildContext context,
+  Widget child,
+  bool dragging,
+);
 
 /// A list whose items are reordered by long-press and drag, with the other
 /// items gliding out of the way.
@@ -155,8 +158,9 @@ class _NibReorderableState extends State<NibReorderable>
     });
     // Keep pointer, layout slots, and paint translation in the same space.
     final paintedBox = box is RenderNibMotion ? box.child ?? box : box;
-    final paintedOrigin =
-        _main(paintedBox.localToGlobal(Offset.zero, ancestor: space));
+    final paintedOrigin = _main(
+      paintedBox.localToGlobal(Offset.zero, ancestor: space),
+    );
     _grabOffset = _main(space.globalToLocal(pointer)) - paintedOrigin;
     _lastPointer = pointer;
     _updateAutoScroll();
@@ -215,8 +219,10 @@ class _NibReorderableState extends State<NibReorderable>
       return;
     }
     final position = state.position;
-    final target = (position.pixels + velocity * dt)
-        .clamp(position.minScrollExtent, position.maxScrollExtent);
+    final target = (position.pixels + velocity * dt).clamp(
+      position.minScrollExtent,
+      position.maxScrollExtent,
+    );
     if (target == position.pixels) return;
     position.jumpTo(target);
     // Items moved under the pointer: re-place the dragged item.
@@ -240,7 +246,7 @@ class _NibReorderableState extends State<NibReorderable>
     // Where does the dragged item belong among its siblings?
     final siblings = [
       for (final key in order)
-        if (key != dragged) key
+        if (key != dragged) key,
     ];
     var newIndex = 0;
     for (final key in siblings) {
@@ -269,10 +275,8 @@ class _NibReorderableState extends State<NibReorderable>
 
     // Move the item so it stays under the finger in the new layout.
     final offset = paintedOrigin - slot;
-    _ctl(dragged).set(NibAnim(
-      x: _horizontal ? offset : 0,
-      y: _horizontal ? 0 : offset,
-    ));
+    _ctl(dragged)
+        .set(NibAnim(x: _horizontal ? offset : 0, y: _horizontal ? 0 : offset));
 
     if (!_sameOrder(target, order)) setState(() => _order = target);
     _updateAutoScroll();
@@ -320,9 +324,12 @@ class _NibReorderableState extends State<NibReorderable>
     final spaced = <Widget>[];
     for (var i = 0; i < items.length; i++) {
       if (i > 0 && _gap > 0) {
-        spaced.add(SizedBox(
+        spaced.add(
+          SizedBox(
             width: _horizontal ? _gap : null,
-            height: _horizontal ? null : _gap));
+            height: _horizontal ? null : _gap,
+          ),
+        );
       }
       if (keys.where(byKey.containsKey).elementAt(i) == _dragged) {
         raisedIndex = spaced.length;
@@ -341,11 +348,17 @@ class _NibReorderableState extends State<NibReorderable>
     );
   }
 
-  Widget _item(BuildContext context, Key key, Widget child,
-      NibTransition transition, NibReorderDecorator? decorator) {
+  Widget _item(
+    BuildContext context,
+    Key key,
+    Widget child,
+    NibTransition transition,
+    NibReorderDecorator? decorator,
+  ) {
     final dragging = key == _dragged;
-    final content =
-        decorator != null ? decorator(context, child, dragging) : child;
+    final content = decorator != null
+        ? decorator(context, child, dragging)
+        : child;
     return NibMotion(
       key: _gk(key),
       controller: _ctl(key),
@@ -381,15 +394,17 @@ class _PaintLastFlex extends MultiChildRenderObjectWidget {
 
   @override
   RenderObject createRenderObject(BuildContext context) => _RenderPaintLastFlex(
-        direction: direction,
-        mainAxisSize: MainAxisSize.min,
-        textDirection: Directionality.maybeOf(context),
-        raisedIndex: raisedIndex,
-      );
+    direction: direction,
+    mainAxisSize: MainAxisSize.min,
+    textDirection: Directionality.maybeOf(context),
+    raisedIndex: raisedIndex,
+  );
 
   @override
   void updateRenderObject(
-      BuildContext context, covariant _RenderPaintLastFlex renderObject) {
+    BuildContext context,
+    covariant _RenderPaintLastFlex renderObject,
+  ) {
     renderObject
       ..direction = direction
       ..textDirection = Directionality.maybeOf(context)

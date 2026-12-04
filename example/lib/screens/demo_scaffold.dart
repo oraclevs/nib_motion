@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../gallery/scope.dart';
 
@@ -46,8 +46,12 @@ class DemoScaffold extends StatelessWidget {
 /// A small coloured rounded square used as the moving subject in demos.
 class DemoBox extends StatelessWidget {
   /// Creates a box of [size] filled with [color].
-  const DemoBox(
-      {super.key, this.size = 56, this.color = Colors.indigo, this.label});
+  const DemoBox({
+    super.key,
+    this.size = 56,
+    this.color = Colors.indigo,
+    this.label,
+  });
 
   /// Edge length.
   final double size;

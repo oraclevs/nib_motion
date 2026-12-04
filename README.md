@@ -52,7 +52,7 @@ refractive `layerSampler` path. Water rendering varies by platform and renderer.
 
 [Watch the full water recording](https://github.com/oraclevs/nib_motion/blob/115644ca416a9efdd686b2770322ce329dd86dbf/assets/showcase/nibmotion-water.mp4) · [Review both recordings locally](assets/showcase/index.html) · [Capture details](doc/maintainers/water-showcase.md)
 
-These recordings accompany the published 0.3.6 release. Media URLs use an
+These recordings first accompanied the published 0.3.6 release. Media URLs use an
 immutable commit so branch cleanup keeps them available.
 
 ## Start with a destination
@@ -63,33 +63,36 @@ follow than coordinating a separate controller for each interaction.
 `NibMotion` takes the starting values, target values, and transition together.
 Use an optional controller when you need imperative control.
 
-Requires **Flutter 3.29.0 or newer**. The package declares Dart `>=3.0.0 <4.0.0`;
-Flutter 3.29 ships Dart 3.7. The only runtime dependency is the Flutter SDK.
+NibMotion 0.4.0 requires **Flutter 3.50.0 or newer** and Dart
+`>=3.13.0 <4.0.0`. It depends on Flutter's official `material_ui` package for
+its Material scaffold, debugger, and tab controller APIs. Applications using
+Material widgets should declare `material_ui` directly. See the
+[0.4.0 migration notes](doc/migration.md#upgrading-to-040).
 
 ```bash
-flutter pub add nib_motion
+flutter pub add nib_motion material_ui
 ```
 
 Paste this complete entrance example into `lib/main.dart`, then run `flutter run`:
 
 ```dart
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:nib_motion/nib_motion.dart';
 
 void main() => runApp(
-      MaterialApp(
-        home: Scaffold(
-          body: Center(
-            child: NibMotion(
-              initial: const NibAnim(opacity: 0, y: 24),
-              animate: const NibAnim(opacity: 1, y: 0),
-              transition: NibTransition.springSnappy,
-              child: const Text('Hello, NibMotion'),
-            ),
-          ),
+  MaterialApp(
+    home: Scaffold(
+      body: Center(
+        child: NibMotion(
+          initial: const NibAnim(opacity: 0, y: 24),
+          animate: const NibAnim(opacity: 1, y: 0),
+          transition: NibTransition.springSnappy,
+          child: const Text('Hello, NibMotion'),
         ),
       ),
-    );
+    ),
+  ),
+);
 ```
 
 ## Change your mind mid-animation
@@ -99,7 +102,7 @@ existing motion; you don't need to stop a controller or calculate a new starting
 This is also a complete `lib/main.dart`:
 
 ```dart
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:nib_motion/nib_motion.dart';
 
 void main() => runApp(const MaterialApp(home: SpringDemo()));

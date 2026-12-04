@@ -184,17 +184,11 @@ class _NibFlipState extends State<NibFlip>
         flipAxis: widget.flipAxis,
         front: ExcludeFocus(
           excluding: showingBack,
-          child: ExcludeSemantics(
-            excluding: showingBack,
-            child: widget.front,
-          ),
+          child: ExcludeSemantics(excluding: showingBack, child: widget.front),
         ),
         back: ExcludeFocus(
           excluding: !showingBack,
-          child: ExcludeSemantics(
-            excluding: !showingBack,
-            child: widget.back,
-          ),
+          child: ExcludeSemantics(excluding: !showingBack, child: widget.back),
         ),
       ),
     );
@@ -205,11 +199,12 @@ class _NibFlipState extends State<NibFlip>
 /// both), and paints only whichever is the current visible face according to
 /// [progress], rotated in 3D around the center of the stack.
 class _NibFlipBox extends StatelessWidget {
-  const _NibFlipBox(
-      {required this.progress,
-      required this.flipAxis,
-      required this.front,
-      required this.back});
+  const _NibFlipBox({
+    required this.progress,
+    required this.flipAxis,
+    required this.front,
+    required this.back,
+  });
 
   final MotionValue<double> progress;
   final Axis flipAxis;
@@ -223,15 +218,17 @@ class _NibFlipBox extends StatelessWidget {
       fit: StackFit.passthrough,
       children: [
         _NibFlipFace(
-            progress: progress,
-            flipAxis: flipAxis,
-            showBack: false,
-            child: front),
+          progress: progress,
+          flipAxis: flipAxis,
+          showBack: false,
+          child: front,
+        ),
         _NibFlipFace(
-            progress: progress,
-            flipAxis: flipAxis,
-            showBack: true,
-            child: back),
+          progress: progress,
+          flipAxis: flipAxis,
+          showBack: true,
+          child: back,
+        ),
       ],
     );
   }
@@ -242,12 +239,12 @@ class _NibFlipBox extends StatelessWidget {
 /// the currently-visible one — otherwise it paints nothing and does not hit
 /// test, so both faces can be stacked without either blocking the other.
 class _NibFlipFace extends SingleChildRenderObjectWidget {
-  const _NibFlipFace(
-      {required this.progress,
-      required this.flipAxis,
-      required this.showBack,
-      required Widget child})
-      : super(child: child);
+  const _NibFlipFace({
+    required this.progress,
+    required this.flipAxis,
+    required this.showBack,
+    required Widget child,
+  }) : super(child: child);
 
   final MotionValue<double> progress;
   final Axis flipAxis;
@@ -256,12 +253,17 @@ class _NibFlipFace extends SingleChildRenderObjectWidget {
   @override
   _RenderNibFlipFace createRenderObject(BuildContext context) {
     return _RenderNibFlipFace(
-        progress: progress, flipAxis: flipAxis, showBack: showBack);
+      progress: progress,
+      flipAxis: flipAxis,
+      showBack: showBack,
+    );
   }
 
   @override
   void updateRenderObject(
-      BuildContext context, _RenderNibFlipFace renderObject) {
+    BuildContext context,
+    _RenderNibFlipFace renderObject,
+  ) {
     renderObject
       ..progress = progress
       ..flipAxis = flipAxis
@@ -270,13 +272,13 @@ class _NibFlipFace extends SingleChildRenderObjectWidget {
 }
 
 class _RenderNibFlipFace extends RenderProxyBox {
-  _RenderNibFlipFace(
-      {required MotionValue<double> progress,
-      required Axis flipAxis,
-      required bool showBack})
-      : _progress = progress,
-        _flipAxis = flipAxis,
-        _showBack = showBack {
+  _RenderNibFlipFace({
+    required MotionValue<double> progress,
+    required Axis flipAxis,
+    required bool showBack,
+  }) : _progress = progress,
+       _flipAxis = flipAxis,
+       _showBack = showBack {
     _progress.addListener(_onProgressChanged);
   }
 
@@ -332,9 +334,11 @@ class _RenderNibFlipFace extends RenderProxyBox {
     final center = size.center(Offset.zero);
     final matrix = Matrix4.translationValues(center.dx, center.dy, 0.0)
       ..setEntry(3, 2, 0.001)
-      ..multiply(_flipAxis == Axis.horizontal
-          ? Matrix4.rotationY(angle)
-          : Matrix4.rotationX(angle))
+      ..multiply(
+        _flipAxis == Axis.horizontal
+            ? Matrix4.rotationY(angle)
+            : Matrix4.rotationX(angle),
+      )
       ..multiply(Matrix4.translationValues(-center.dx, -center.dy, 0.0));
 
     context.pushTransform(needsCompositing, offset, matrix, super.paint);

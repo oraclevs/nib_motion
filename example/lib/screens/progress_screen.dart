@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:nib_motion/nib_motion.dart';
 
 import 'demo_scaffold.dart';
@@ -12,7 +12,8 @@ class ProgressScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     return DemoScaffold(
       title: 'Viewport progress',
-      blurb: 'Each card reads NibViewportProgress (0 entering, 0.5 centred, '
+      blurb:
+          'Each card reads NibViewportProgress (0 entering, 0.5 centred, '
           '1 leaving) and maps it to opacity, scale, rotation and parallax.',
       child: ListView.builder(
         itemCount: 8,
@@ -33,8 +34,10 @@ class _ProgressCard extends StatefulWidget {
 
 class _ProgressCardState extends State<_ProgressCard> {
   final _controller = NibViewportProgressController();
-  late final _opacity =
-      _controller.progress.mapRange([0, 0.5, 1], [0.15, 1, 0.15]);
+  late final _opacity = _controller.progress.mapRange(
+    [0, 0.5, 1],
+    [0.15, 1, 0.15],
+  );
   late final _scale = _controller.progress.mapRange([0, 0.5, 1], [0.8, 1, 0.8]);
   late final _rotate = _controller.progress.mapRange([0, 1], [-0.03, 0.03]);
   late final _y = _controller.progress.mapRange([0, 1], [60, -60]);

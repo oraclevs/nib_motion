@@ -65,10 +65,10 @@ enum NibLayoutChannelMode {
 class NibLayoutChannels {
   /// Creates channels at rest (translation 0, scale 1).
   NibLayoutChannels()
-      : x = MotionValue<double>(0),
-        y = MotionValue<double>(0),
-        scaleX = MotionValue<double>(1),
-        scaleY = MotionValue<double>(1);
+    : x = MotionValue<double>(0),
+      y = MotionValue<double>(0),
+      scaleX = MotionValue<double>(1),
+      scaleY = MotionValue<double>(1);
 
   /// Horizontal FLIP translation, in the parent's coordinate space.
   final MotionValue<double> x;

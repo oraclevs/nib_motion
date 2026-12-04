@@ -1,6 +1,6 @@
 import 'dart:io';
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:nib_motion/nib_motion.dart';
 
@@ -26,8 +26,9 @@ void main() {
     expect(render.translateY.value, 0);
   });
 
-  testWidgets('button retargets a moving spring and stays usable',
-      (tester) async {
+  testWidgets('button retargets a moving spring and stays usable', (
+    tester,
+  ) async {
     await tester.pumpWidget(const MaterialApp(home: retarget.SpringDemo()));
     await tester.pump(const Duration(milliseconds: 500));
     await tester.tap(find.byType(FilledButton));

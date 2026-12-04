@@ -28,7 +28,7 @@ Glass samples a backdrop where shader filters are supported. Water samples its d
 <!-- section: bundle -->
 ## Check shader assets in the consumer
 
-The published 0.3.5 package declares six fragment shaders: shimmer, dissolve, gradient sweep, liquid glass, the nav indicator, and the water material. Water is part of the stable public API. NibShaderLoader loads package asset keys and caches compiled FragmentPrograms. NibMotionConfig.init can preload them; preloadAll swallows failures so startup can continue.
+NibMotion 0.4.0 declares six fragment shaders: shimmer, dissolve, gradient sweep, liquid glass, the nav indicator, and the water material. Water is part of the stable public API. NibShaderLoader loads package asset keys and caches compiled FragmentPrograms. NibMotionConfig.init can preload them; preloadAll swallows failures so startup can continue.
 
 Inspect a built consumer’s asset manifest and rendered result. A successful compile alone does not prove that a particular shader path ran.
 
@@ -61,7 +61,7 @@ NibShimmer(
 <!-- section: asset-check -->
 ## Inspect the built consumer
 
-The published 0.3.5 package declares six fragment shader assets, including the water material alongside shimmer, dissolve, gradient sweep, liquid glass, and the navigation indicator. A package example can find an asset that a mispackaged consumer cannot, so inspect the final consumer asset manifest and load the effect there. A successful Dart or web compile is insufficient: serve the release build, observe the interaction, and record whether the shader path or fallback painted.
+NibMotion 0.4.0 declares six fragment shader assets, including the water material alongside shimmer, dissolve, gradient sweep, liquid glass, and the navigation indicator. A package example can find an asset that a mispackaged consumer cannot, so inspect the final consumer asset manifest and load the effect there. A successful Dart or web compile is insufficient: serve the release build, observe the interaction, and record whether the shader path or fallback painted.
 
 For a hands-on check, render the shimmer snippet in an isolated app, toggle enabled at runtime, and compare it with reduced motion enabled. Then try NibDissolve with both directions. Capture the device, SDK, browser backend or renderer, and a screenshot or short recording. If raster frames spike, compare with the effect removed in the same profile workload before adjusting a visual parameter. A static fallback that leaves the content readable is preferable to a hidden control.
 

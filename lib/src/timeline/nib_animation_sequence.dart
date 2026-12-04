@@ -136,10 +136,14 @@ class NibAnimationSequence {
   ///
   /// Must be called at most once, after recording the steps to repeat and
   /// before calling [play].
-  NibAnimationSequence loop(
-      [int? times, NibLoopMode mode = NibLoopMode.restart]) {
-    assert(times == null || times > 0,
-        'NibAnimationSequence.loop: times must be positive if provided.');
+  NibAnimationSequence loop([
+    int? times,
+    NibLoopMode mode = NibLoopMode.restart,
+  ]) {
+    assert(
+      times == null || times > 0,
+      'NibAnimationSequence.loop: times must be positive if provided.',
+    );
     _loopCount = times ?? -1;
     _loopMode = mode;
     return this;

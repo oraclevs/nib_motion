@@ -1,5 +1,18 @@
 # Migrating to NibMotion
 
+## Upgrading to 0.4.0
+
+NibMotion 0.4.0 requires Flutter 3.50 and Dart 3.13 or newer. Add
+`material_ui` to applications that use Material widgets, and replace
+`package:flutter/material.dart` imports with
+`package:material_ui/material_ui.dart`. For Cupertino widgets, depend on
+`cupertino_ui` directly and import `package:cupertino_ui/cupertino_ui.dart`.
+
+`NibPageProgress.tab` now takes `TabController` from `material_ui`. Update
+the controller import in callers; controllers created from the older Flutter
+Material library are a different type. The horizontal swipe and vertical
+drag gesture fix needs no caller change.
+
 Migrate one interaction first. Keep your existing state model, replace that
 interaction's animation wiring, then test interruption, reduced motion, and
 layout on the platforms you ship. NibMotion does not require an app-wide rewrite.

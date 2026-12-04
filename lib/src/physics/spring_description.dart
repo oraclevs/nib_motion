@@ -25,12 +25,18 @@ class NibSpringDescription {
     this.mass = 1.0,
     this.stiffness = 100.0,
     this.damping = 10.0,
-  })  : assert(mass > 0 && mass < double.infinity,
-            'NibSpringDescription.mass must be positive and finite.'),
-        assert(stiffness > 0 && stiffness < double.infinity,
-            'NibSpringDescription.stiffness must be positive and finite.'),
-        assert(damping >= 0 && damping < double.infinity,
-            'NibSpringDescription.damping must be non-negative and finite.');
+  }) : assert(
+         mass > 0 && mass < double.infinity,
+         'NibSpringDescription.mass must be positive and finite.',
+       ),
+       assert(
+         stiffness > 0 && stiffness < double.infinity,
+         'NibSpringDescription.stiffness must be positive and finite.',
+       ),
+       assert(
+         damping >= 0 && damping < double.infinity,
+         'NibSpringDescription.damping must be non-negative and finite.',
+       );
 
   /// Creates a description **without** validation.
   ///
@@ -126,8 +132,9 @@ class NibSpringDescription {
     // Release-mode safety net (debug builds assert in the constructor).
     return flutter_physics.SpringDescription(
       mass: mass > 0 && mass < double.infinity ? mass : 1.0,
-      stiffness:
-          stiffness > 0 && stiffness < double.infinity ? stiffness : 100.0,
+      stiffness: stiffness > 0 && stiffness < double.infinity
+          ? stiffness
+          : 100.0,
       damping: damping >= 0 && damping < double.infinity ? damping : 10.0,
     );
   }

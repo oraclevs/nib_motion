@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:nib_motion/nib_motion.dart';
 
 import 'demo_scaffold.dart';
@@ -59,40 +59,44 @@ class _TimelineScreenState extends State<TimelineScreen> {
     super.dispose();
   }
 
-  Widget _line(NibMotionController c, Widget child) => NibMotion(
-        controller: c,
-        initial: _hidden,
-        child: child,
-      );
+  Widget _line(NibMotionController c, Widget child) =>
+      NibMotion(controller: c, initial: _hidden, child: child);
 
   @override
   Widget build(BuildContext context) {
     return DemoScaffold(
       title: 'Timeline',
-      blurb: 'Entries are placed with labels and "after" offsets. Press play, '
+      blurb:
+          'Entries are placed with labels and "after" offsets. Press play, '
           'or drag the scrubber to seek. The slider shows your last seek, '
           'not playback progress.',
       child: Padding(
         padding: const EdgeInsets.all(16),
-        child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          _line(_title, const Text('Title', style: TextStyle(fontSize: 32))),
-          const SizedBox(height: 8),
-          _line(_subtitle, const Text('Subtitle after the title')),
-          const SizedBox(height: 16),
-          _line(
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            _line(_title, const Text('Title', style: TextStyle(fontSize: 32))),
+            const SizedBox(height: 8),
+            _line(_subtitle, const Text('Subtitle after the title')),
+            const SizedBox(height: 16),
+            _line(
               _cta,
               FilledButton(
-                  onPressed: () {}, child: const Text('Overlaps title'))),
-          const Spacer(),
-          NibTimelineScrubber(timeline: _timeline),
-          FilledButton(
-            onPressed: () {
-              _timeline.seek(0);
-              _timeline.play();
-            },
-            child: const Text('Play'),
-          ),
-        ]),
+                onPressed: () {},
+                child: const Text('Overlaps title'),
+              ),
+            ),
+            const Spacer(),
+            NibTimelineScrubber(timeline: _timeline),
+            FilledButton(
+              onPressed: () {
+                _timeline.seek(0);
+                _timeline.play();
+              },
+              child: const Text('Play'),
+            ),
+          ],
+        ),
       ),
     );
   }

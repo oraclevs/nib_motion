@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:nib_motion/nib_motion.dart';
 
 import 'demo_scaffold.dart';
@@ -20,15 +20,19 @@ class _ShowcaseTextScreenState extends State<ShowcaseTextScreen> {
   Widget build(BuildContext context) {
     final colors = Theme.of(context).colorScheme;
     final style = Theme.of(context).textTheme.headlineLarge!.copyWith(
-          fontWeight: FontWeight.w700,
-          height: 1.2,
-          color: colors.onPrimaryContainer,
-        );
+      fontWeight: FontWeight.w700,
+      height: 1.2,
+      color: colors.onPrimaryContainer,
+    );
     const phrase = 'Small details. Strong impressions.';
     final Widget text;
     if (_mode == 2) {
-      text = NibTypewriter(phrase,
-          cursor: null, speed: const Duration(milliseconds: 45), style: style);
+      text = NibTypewriter(
+        phrase,
+        cursor: null,
+        speed: const Duration(milliseconds: 45),
+        style: style,
+      );
     } else if (_mode == 3) {
       text = NibTextReveal(
         direction: NibTextRevealDirection.up,
@@ -50,7 +54,8 @@ class _ShowcaseTextScreenState extends State<ShowcaseTextScreen> {
     }
     return DemoScaffold(
       title: 'Text in motion',
-      blurb: 'Choose a reveal, then replay it. The same sentence takes on a '
+      blurb:
+          'Choose a reveal, then replay it. The same sentence takes on a '
           'different rhythm with each treatment.',
       child: ListView(
         padding: const EdgeInsets.all(20),
@@ -61,22 +66,26 @@ class _ShowcaseTextScreenState extends State<ShowcaseTextScreen> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  Wrap(spacing: 8, runSpacing: 8, children: [
-                    for (final (i, label) in [
-                      'Words',
-                      'Characters',
-                      'Typewriter',
-                      'Wipe'
-                    ].indexed)
-                      ChoiceChip(
-                        label: Text(label),
-                        selected: _mode == i,
-                        onSelected: (_) => setState(() {
-                          _mode = i;
-                          _replay++;
-                        }),
-                      ),
-                  ]),
+                  Wrap(
+                    spacing: 8,
+                    runSpacing: 8,
+                    children: [
+                      for (final (i, label) in [
+                        'Words',
+                        'Characters',
+                        'Typewriter',
+                        'Wipe',
+                      ].indexed)
+                        ChoiceChip(
+                          label: Text(label),
+                          selected: _mode == i,
+                          onSelected: (_) => setState(() {
+                            _mode = i;
+                            _replay++;
+                          }),
+                        ),
+                    ],
+                  ),
                   const SizedBox(height: 20),
                   Container(
                     constraints: const BoxConstraints(minHeight: 280),
@@ -89,12 +98,15 @@ class _ShowcaseTextScreenState extends State<ShowcaseTextScreen> {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       mainAxisAlignment: MainAxisAlignment.center,
                       children: [
-                        Text('A LITTLE EXPRESSION',
-                            style: TextStyle(
-                                color: colors.onPrimaryContainer,
-                                letterSpacing: 1.8,
-                                fontSize: 11,
-                                fontWeight: FontWeight.w700)),
+                        Text(
+                          'A LITTLE EXPRESSION',
+                          style: TextStyle(
+                            color: colors.onPrimaryContainer,
+                            letterSpacing: 1.8,
+                            fontSize: 11,
+                            fontWeight: FontWeight.w700,
+                          ),
+                        ),
                         const SizedBox(height: 24),
                         KeyedSubtree(key: ValueKey(_replay), child: text),
                       ],

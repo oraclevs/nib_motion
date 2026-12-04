@@ -15,17 +15,17 @@ Widget _host(Widget child, {TextDirection dir = TextDirection.ltr}) =>
     );
 
 NibAnim _randomAnim(Random r) => NibAnim(
-      x: r.nextBool() ? r.nextDouble() * 200 - 100 : null,
-      y: r.nextBool() ? r.nextDouble() * 200 - 100 : null,
-      scale: r.nextBool() ? 0.5 + r.nextDouble() : null,
-      rotate: r.nextBool() ? r.nextDouble() : null,
-      rotateX: r.nextBool() ? r.nextDouble() * 0.3 : null,
-      rotateY: r.nextBool() ? r.nextDouble() * 0.3 : null,
-      blur: r.nextBool() ? r.nextDouble() * 8 : null,
-      tint: r.nextBool() ? Color(0x00FF0000 | r.nextInt(0xFF) << 24) : null,
-      opacity: r.nextBool() ? r.nextDouble() : null,
-      color: r.nextBool() ? Color(0xFF000000 | r.nextInt(0xFFFFFF)) : null,
-    );
+  x: r.nextBool() ? r.nextDouble() * 200 - 100 : null,
+  y: r.nextBool() ? r.nextDouble() * 200 - 100 : null,
+  scale: r.nextBool() ? 0.5 + r.nextDouble() : null,
+  rotate: r.nextBool() ? r.nextDouble() : null,
+  rotateX: r.nextBool() ? r.nextDouble() * 0.3 : null,
+  rotateY: r.nextBool() ? r.nextDouble() * 0.3 : null,
+  blur: r.nextBool() ? r.nextDouble() * 8 : null,
+  tint: r.nextBool() ? Color(0x00FF0000 | r.nextInt(0xFF) << 24) : null,
+  opacity: r.nextBool() ? r.nextDouble() : null,
+  color: r.nextBool() ? Color(0xFF000000 | r.nextInt(0xFFFFFF)) : null,
+);
 
 NibTransition _randomTransition(Random r) {
   switch (r.nextInt(4)) {
@@ -40,29 +40,37 @@ NibTransition _randomTransition(Random r) {
       );
     default:
       return NibTransition.springWith(
-          duration: Duration(milliseconds: 100 + r.nextInt(500)),
-          bounce: r.nextDouble() * 0.6);
+        duration: Duration(milliseconds: 100 + r.nextInt(500)),
+        bounce: r.nextDouble() * 0.6,
+      );
   }
 }
 
 void main() {
   for (final seed in [1, 2, 3]) {
-    testWidgets('controller fuzz seed $seed: every future settles',
-        (tester) async {
+    testWidgets('controller fuzz seed $seed: every future settles', (
+      tester,
+    ) async {
       final r = Random(seed);
       final controllers = [for (var i = 0; i < 4; i++) NibMotionController()];
-      await tester.pumpWidget(_host(NibMotionConfig(
-        entranceWarmup: Duration.zero,
-        child: Wrap(children: [
-          for (final c in controllers)
-            NibMotion(
-              controller: c,
-              whileTap: const NibAnim(scale: 0.9),
-              reverseTransition: NibTransition.springSnappy,
-              child: const SizedBox(width: 20, height: 20),
+      await tester.pumpWidget(
+        _host(
+          NibMotionConfig(
+            entranceWarmup: Duration.zero,
+            child: Wrap(
+              children: [
+                for (final c in controllers)
+                  NibMotion(
+                    controller: c,
+                    whileTap: const NibAnim(scale: 0.9),
+                    reverseTransition: NibTransition.springSnappy,
+                    child: const SizedBox(width: 20, height: 20),
+                  ),
+              ],
             ),
-        ]),
-      )));
+          ),
+        ),
+      );
 
       final futures = <Future<void>>[];
       var pending = 0;
@@ -73,28 +81,44 @@ void main() {
           case 1:
           case 2:
             pending++;
-            futures.add(c
-                .start(target: _randomAnim(r), transition: _randomTransition(r))
-                .whenComplete(() => pending--));
+            futures.add(
+              c
+                  .start(
+                    target: _randomAnim(r),
+                    transition: _randomTransition(r),
+                  )
+                  .whenComplete(() => pending--),
+            );
           case 3:
             c.stop();
           case 4:
             c.set(_randomAnim(r), keepVelocity: r.nextBool());
           case 5:
             pending++;
-            futures.add(c.start(keyframes: [
-              NibKeyframe(at: 0, value: _randomAnim(r)),
-              NibKeyframe(
-                  at: 0.5,
-                  value: _randomAnim(r),
-                  spring: NibSpringDescription.wobbly),
-              NibKeyframe(at: 1, value: _randomAnim(r)),
-            ], transition: _randomTransition(r)).whenComplete(() => pending--));
+            futures.add(
+              c
+                  .start(
+                    keyframes: [
+                      NibKeyframe(at: 0, value: _randomAnim(r)),
+                      NibKeyframe(
+                        at: 0.5,
+                        value: _randomAnim(r),
+                        spring: NibSpringDescription.wobbly,
+                      ),
+                      NibKeyframe(at: 1, value: _randomAnim(r)),
+                    ],
+                    transition: _randomTransition(r),
+                  )
+                  .whenComplete(() => pending--),
+            );
         }
         await tester.pump(Duration(milliseconds: r.nextInt(60)));
       }
-      await tester.pumpAndSettle(const Duration(milliseconds: 50),
-          EnginePhase.sendSemanticsUpdate, const Duration(seconds: 30));
+      await tester.pumpAndSettle(
+        const Duration(milliseconds: 50),
+        EnginePhase.sendSemanticsUpdate,
+        const Duration(seconds: 30),
+      );
       expect(pending, 0, reason: 'a future never completed');
       // Tear down mid-nothing: no exception, no leaked tickers.
       await tester.pumpWidget(const SizedBox());
@@ -104,19 +128,25 @@ void main() {
     });
   }
 
-  testWidgets('dispose mid-animation resolves futures and leaks nothing',
-      (tester) async {
+  testWidgets('dispose mid-animation resolves futures and leaks nothing', (
+    tester,
+  ) async {
     final c = NibMotionController();
-    await tester.pumpWidget(_host(NibMotion(
-      controller: c,
-      layout: NibLayout.both,
-      child: const SizedBox(width: 20, height: 20),
-    )));
+    await tester.pumpWidget(
+      _host(
+        NibMotion(
+          controller: c,
+          layout: NibLayout.both,
+          child: const SizedBox(width: 20, height: 20),
+        ),
+      ),
+    );
     var done = false;
     c
         .start(
-            target: const NibAnim(x: 100, blur: 6, rotateY: 0.2),
-            transition: NibTransition.springWobbly)
+          target: const NibAnim(x: 100, blur: 6, rotateY: 0.2),
+          transition: NibTransition.springWobbly,
+        )
         .then((_) => done = true);
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 40));
@@ -133,30 +163,30 @@ void main() {
       var next = 3;
       var starts = 0, completes = 0, exits = 0, enters = 0;
       Widget build(List<int> ids, NibPresenceAxis axis) => _host(
-            NibPresence.layout(
-              key: ValueKey(axis),
-              onAnimationStart: () => starts++,
-              onAnimationComplete: () => completes++,
-              onChildExit: (_) => exits++,
-              onChildEnter: (_) => enters++,
-              axis: axis,
-              spacing: 4,
-              runSpacing: 4,
-              stagger: const Duration(milliseconds: 20),
-              children: [
-                for (final id in ids)
-                  NibMotion(
-                    key: ValueKey(id),
-                    initial: const NibAnim(opacity: 0, y: 10),
-                    animate: const NibAnim(opacity: 1, y: 0),
-                    exit: const NibAnim(opacity: 0),
-                    layout: NibLayout.both,
-                    child: SizedBox(width: 20.0 + id % 3 * 10, height: 20),
-                  ),
-              ],
-            ),
-            dir: dir,
-          );
+        NibPresence.layout(
+          key: ValueKey(axis),
+          onAnimationStart: () => starts++,
+          onAnimationComplete: () => completes++,
+          onChildExit: (_) => exits++,
+          onChildEnter: (_) => enters++,
+          axis: axis,
+          spacing: 4,
+          runSpacing: 4,
+          stagger: const Duration(milliseconds: 20),
+          children: [
+            for (final id in ids)
+              NibMotion(
+                key: ValueKey(id),
+                initial: const NibAnim(opacity: 0, y: 10),
+                animate: const NibAnim(opacity: 1, y: 0),
+                exit: const NibAnim(opacity: 0),
+                layout: NibLayout.both,
+                child: SizedBox(width: 20.0 + id % 3 * 10, height: 20),
+              ),
+          ],
+        ),
+        dir: dir,
+      );
       var axis = NibPresenceAxis.wrap;
       await tester.pumpWidget(build(ids, axis));
       for (var step = 0; step < 120; step++) {
@@ -179,39 +209,48 @@ void main() {
         await tester.pumpWidget(build(ids, axis));
         await tester.pump(Duration(milliseconds: r.nextInt(80)));
       }
-      await tester.pumpAndSettle(const Duration(milliseconds: 50),
-          EnginePhase.sendSemanticsUpdate, const Duration(seconds: 30));
+      await tester.pumpAndSettle(
+        const Duration(milliseconds: 50),
+        EnginePhase.sendSemanticsUpdate,
+        const Duration(seconds: 30),
+      );
       expect(find.byType(NibMotion), findsNWidgets(ids.length));
-      expect(completes, starts,
-          reason: 'every aggregate start is matched by one complete');
+      expect(
+        completes,
+        starts,
+        reason: 'every aggregate start is matched by one complete',
+      );
       expect(exits, greaterThan(0));
       expect(enters, greaterThan(0));
       await tester.pumpWidget(const SizedBox());
     });
   }
 
-  testWidgets('layout FLIP while scrolling a list and inserting items',
-      (tester) async {
+  testWidgets('layout FLIP while scrolling a list and inserting items', (
+    tester,
+  ) async {
     final r = Random(11);
     final scroll = ScrollController();
     addTearDown(scroll.dispose);
     var ids = [for (var i = 0; i < 30; i++) i];
     var next = 30;
-    Widget build() => _host(SizedBox(
-          width: 200,
-          height: 300,
-          child: ListView(
-            controller: scroll,
-            children: [
-              for (final id in ids)
-                NibMotion(
-                  key: ValueKey(id),
-                  layout: NibLayout.both,
-                  child: SizedBox(height: 30.0 + id % 4 * 10),
-                ),
-            ],
-          ),
-        ));
+    Widget build() => _host(
+      SizedBox(
+        width: 200,
+        height: 300,
+        child: ListView(
+          controller: scroll,
+          children: [
+            for (final id in ids)
+              NibMotion(
+                key: ValueKey(id),
+                layout: NibLayout.both,
+                child: SizedBox(height: 30.0 + id % 4 * 10),
+              ),
+          ],
+        ),
+      ),
+    );
     await tester.pumpWidget(build());
     for (var step = 0; step < 80; step++) {
       switch (r.nextInt(4)) {
@@ -229,34 +268,49 @@ void main() {
       await tester.pumpWidget(build());
       await tester.pump(Duration(milliseconds: r.nextInt(50)));
     }
-    await tester.pumpAndSettle(const Duration(milliseconds: 50),
-        EnginePhase.sendSemanticsUpdate, const Duration(seconds: 30));
+    await tester.pumpAndSettle(
+      const Duration(milliseconds: 50),
+      EnginePhase.sendSemanticsUpdate,
+      const Duration(seconds: 30),
+    );
     await tester.pumpWidget(const SizedBox());
   });
 
   testWidgets('rapid route push/pop with every route kind', (tester) async {
     final r = Random(5);
     final navKey = GlobalKey<NavigatorState>();
-    await tester.pumpWidget(Directionality(
-      textDirection: TextDirection.ltr,
-      child: Navigator(
-        key: navKey,
-        onGenerateRoute: (_) => PageRouteBuilder<void>(
-          pageBuilder: (_, __, ___) => const SizedBox.expand(),
+    await tester.pumpWidget(
+      Directionality(
+        textDirection: TextDirection.ltr,
+        child: Navigator(
+          key: navKey,
+          onGenerateRoute: (_) => PageRouteBuilder<void>(
+            pageBuilder: (_, __, ___) => const SizedBox.expand(),
+          ),
         ),
       ),
-    ));
+    );
     final results = <Future<Object?>>[];
     for (var step = 0; step < 60; step++) {
       final nav = navKey.currentState!;
       switch (r.nextInt(5)) {
         case 0:
-          results.add(nav.push<Object?>(NibModalRoute<Object?>(
-              builder: (_) => const SizedBox(width: 50, height: 50))));
+          results.add(
+            nav.push<Object?>(
+              NibModalRoute<Object?>(
+                builder: (_) => const SizedBox(width: 50, height: 50),
+              ),
+            ),
+          );
         case 1:
-          results.add(nav.push<Object?>(NibPageRoute<Object?>(
-              backSwipe: r.nextBool(),
-              builder: (_) => const SizedBox.expand())));
+          results.add(
+            nav.push<Object?>(
+              NibPageRoute<Object?>(
+                backSwipe: r.nextBool(),
+                builder: (_) => const SizedBox.expand(),
+              ),
+            ),
+          );
         case 2:
         case 3:
           if (nav.canPop()) nav.pop(step);
@@ -271,8 +325,11 @@ void main() {
       navKey.currentState!.pop();
       await tester.pump(const Duration(milliseconds: 20));
     }
-    await tester.pumpAndSettle(const Duration(milliseconds: 50),
-        EnginePhase.sendSemanticsUpdate, const Duration(seconds: 30));
+    await tester.pumpAndSettle(
+      const Duration(milliseconds: 50),
+      EnginePhase.sendSemanticsUpdate,
+      const Duration(seconds: 30),
+    );
     // Every pushed route's future must complete.
     var completed = 0;
     for (final f in results) {
@@ -287,17 +344,19 @@ void main() {
     final r = Random(9);
     final target = ValueNotifier<Offset>(Offset.zero);
     addTearDown(target.dispose);
-    Widget build(bool show) => _host(show
-        ? ValueListenableBuilder<Offset>(
-            valueListenable: target,
-            builder: (_, v, __) => NibValueBuilder<Offset>(
-              target: v,
-              converter: MotionConverter.offset,
-              transition: r.nextBool() ? null : _randomTransition(r),
-              builder: (_, o) => SizedBox(width: 10 + o.dx.abs() % 50),
-            ),
-          )
-        : const SizedBox());
+    Widget build(bool show) => _host(
+      show
+          ? ValueListenableBuilder<Offset>(
+              valueListenable: target,
+              builder: (_, v, __) => NibValueBuilder<Offset>(
+                target: v,
+                converter: MotionConverter.offset,
+                transition: r.nextBool() ? null : _randomTransition(r),
+                builder: (_, o) => SizedBox(width: 10 + o.dx.abs() % 50),
+              ),
+            )
+          : const SizedBox(),
+    );
     await tester.pumpWidget(build(true));
     for (var i = 0; i < 100; i++) {
       target.value = Offset(r.nextDouble() * 300, r.nextDouble() * 300);

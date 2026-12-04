@@ -44,7 +44,7 @@ NibPinch(
 <!-- section: swipe -->
 ## Remove the model item after dismissal
 
-NibSwipeDismiss compares the released offset with dismissThreshold times the widget extent. The default threshold is 0.5. A short swipe springs home; a qualifying swipe animates offscreen and then calls onDismissed. Remove the item from your source list in that callback. DismissDirection.horizontal accepts either side; startToEnd and endToStart restrict horizontal direction, while vertical allows both vertical directions.
+NibSwipeDismiss compares the released offset with dismissThreshold times the widget extent. The default threshold is 0.5. A short swipe springs home; a qualifying swipe animates offscreen and then calls onDismissed. Remove the item from your source list in that callback. DismissDirection.horizontal accepts either side; startToEnd and endToStart restrict horizontal direction, while vertical allows both vertical directions. A horizontal dismiss can sit inside a vertical NibDraggable. That drag reports its offset on release, so sibling rows move only after your callback changes the list.
 
 The optional background sits behind the child while swiping. It can explain the action, but the visible item also needs an accessible delete or archive control if dismissal has meaning. Test repeated input while the offscreen animation is pending so the same item cannot trigger a second destructive action.
 
@@ -57,9 +57,11 @@ NibSwipeDismiss(
 )
 ```
 
+For a music queue that shifts other songs during the drag, use a Flutter `ReorderableListView` and update the queue in `onReorderItem`. Set `buildDefaultDragHandles: false`, then wrap each complete swipeable row in `ReorderableDragStartListener`. The listener can start a drag from the title or artwork; `NibSwipeDismiss` still handles a left swipe. Keep a stable item key and an accessible Remove button. When the list is inside a player sheet, use `shrinkWrap: true` and test the sheet's own vertical gesture beside reorder and swipe. A list built from only `queue.take(4)` cannot drag a song to a hidden position.
+
 <!-- section: geometry-and-lifecycle -->
 ## Check geometry and interruption
 
-Try a drag under a scrolling parent, release before the spring settles, and start another gesture. Check the painted position, pointer target, keyboard focus, and semantics during motion. The 0.3.5 source verifies selected affine transforms; perspective and near-singular transforms are outside its documented geometry contract. A test that only avoids an exception does not establish that the hit target follows the painted child.
+Try a drag under a scrolling parent, release before the spring settles, and start another gesture. Check the painted position, pointer target, keyboard focus, and semantics during motion. The 0.4.0 source verifies selected affine transforms; perspective and near-singular transforms are outside its documented geometry contract. A test that only avoids an exception does not establish that the hit target follows the painted child.
 
 These wrappers own their internal values and solvers. Your State still owns the item list and any external controller it creates. For list reordering rather than a free dragged offset, use NibReorderable or a Flutter reorderable list with layout motion. Continue to Gestures for temporary hover, press, focus, and NibMotion.drag states.

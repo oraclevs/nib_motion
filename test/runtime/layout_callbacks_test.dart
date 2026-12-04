@@ -1,41 +1,46 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:nib_motion/nib_motion.dart';
 
 Widget _wrap(Widget child) => Directionality(
-      textDirection: TextDirection.ltr,
-      child: Align(alignment: Alignment.topLeft, child: child),
-    );
+  textDirection: TextDirection.ltr,
+  child: Align(alignment: Alignment.topLeft, child: child),
+);
 
 Widget _pItem(String id, {bool layout = true}) => NibMotion(
-      key: ValueKey(id),
-      layout: layout ? NibLayout.position : NibLayout.none,
-      exit: const NibAnim(opacity: 0),
-      transition: const NibTransition(duration: Duration(milliseconds: 100)),
-      child: const SizedBox(width: 50, height: 50),
-    );
+  key: ValueKey(id),
+  layout: layout ? NibLayout.position : NibLayout.none,
+  exit: const NibAnim(opacity: 0),
+  transition: const NibTransition(duration: Duration(milliseconds: 100)),
+  child: const SizedBox(width: 50, height: 50),
+);
 
 String _k(Key k) => (k as ValueKey).value as String;
 
 void main() {
   group('NibPresence lifecycle callbacks', () {
-    Widget host(List<String> ids, List<String> log,
-            {NibExitLayout exitLayout = NibExitLayout.pop}) =>
-        _wrap(NibLayoutScope(
-          child: NibPresence(
-            exitLayout: exitLayout,
-            layoutBuilder: (context, children) => Column(children: children),
-            onChildEnter: (k) => log.add('enter:${_k(k)}'),
-            onChildExit: (k) => log.add('exit:${_k(k)}'),
-            onChildMove: (k) => log.add('move:${_k(k)}'),
-            onAnimationStart: () => log.add('start'),
-            onAnimationComplete: () => log.add('complete'),
-            children: [for (final id in ids) _pItem(id)],
-          ),
-        ));
+    Widget host(
+      List<String> ids,
+      List<String> log, {
+      NibExitLayout exitLayout = NibExitLayout.pop,
+    }) => _wrap(
+      NibLayoutScope(
+        child: NibPresence(
+          exitLayout: exitLayout,
+          layoutBuilder: (context, children) => Column(children: children),
+          onChildEnter: (k) => log.add('enter:${_k(k)}'),
+          onChildExit: (k) => log.add('exit:${_k(k)}'),
+          onChildMove: (k) => log.add('move:${_k(k)}'),
+          onAnimationStart: () => log.add('start'),
+          onAnimationComplete: () => log.add('complete'),
+          children: [for (final id in ids) _pItem(id)],
+        ),
+      ),
+    );
 
-    testWidgets('initial children are not reported as entering',
-        (tester) async {
+    testWidgets('initial children are not reported as entering', (
+      tester,
+    ) async {
       final log = <String>[];
       await tester.pumpWidget(host(['a', 'b'], log));
       await tester.pumpAndSettle();
@@ -52,8 +57,9 @@ void main() {
       expect(log, isNot(contains('enter:a')));
     });
 
-    testWidgets('onChildExit fires after the exit animation, not before',
-        (tester) async {
+    testWidgets('onChildExit fires after the exit animation, not before', (
+      tester,
+    ) async {
       final log = <String>[];
       await tester.pumpWidget(host(['a', 'b'], log));
       await tester.pumpAndSettle();
@@ -76,8 +82,9 @@ void main() {
       expect(log, isNot(contains('move:a')));
     });
 
-    testWidgets('aggregated start/complete fire once around all animations',
-        (tester) async {
+    testWidgets('aggregated start/complete fire once around all animations', (
+      tester,
+    ) async {
       final log = <String>[];
       await tester.pumpWidget(host(['a', 'b', 'c'], log));
       await tester.pumpAndSettle();
@@ -90,8 +97,9 @@ void main() {
       expect(log.indexOf('complete'), greaterThan(log.indexOf('move:c')));
     });
 
-    testWidgets('a superseded move does not leave the aggregate hanging',
-        (tester) async {
+    testWidgets('a superseded move does not leave the aggregate hanging', (
+      tester,
+    ) async {
       final log = <String>[];
       await tester.pumpWidget(host(['a', 'b', 'c'], log));
       await tester.pumpAndSettle();
@@ -107,17 +115,19 @@ void main() {
   });
 
   group('NibLayoutGroup callbacks', () {
-    Widget host(List<String> ids, List<String> log) => _wrap(NibLayoutGroup(
-          onChildEnter: (k) => log.add('enter:${_k(k)}'),
-          onChildExit: (k) => log.add('exit:${_k(k)}'),
-          onChildMove: (k) => log.add('move:${_k(k)}'),
-          onAnimationStart: () => log.add('start'),
-          onAnimationComplete: () => log.add('complete'),
-          children: [
-            for (final id in ids)
-              SizedBox(key: ValueKey(id), width: 50, height: 50),
-          ],
-        ));
+    Widget host(List<String> ids, List<String> log) => _wrap(
+      NibLayoutGroup(
+        onChildEnter: (k) => log.add('enter:${_k(k)}'),
+        onChildExit: (k) => log.add('exit:${_k(k)}'),
+        onChildMove: (k) => log.add('move:${_k(k)}'),
+        onAnimationStart: () => log.add('start'),
+        onAnimationComplete: () => log.add('complete'),
+        children: [
+          for (final id in ids)
+            SizedBox(key: ValueKey(id), width: 50, height: 50),
+        ],
+      ),
+    );
 
     testWidgets('enter, exit and move are reported', (tester) async {
       final log = <String>[];
@@ -140,8 +150,9 @@ void main() {
       expect(log, contains('exit:a'));
     });
 
-    testWidgets('aggregated start/complete fire once per batch',
-        (tester) async {
+    testWidgets('aggregated start/complete fire once per batch', (
+      tester,
+    ) async {
       final log = <String>[];
       await tester.pumpWidget(host(['a', 'b'], log));
       await tester.pumpAndSettle();
@@ -153,8 +164,9 @@ void main() {
   });
 
   group('NibPageProgress.tab', () {
-    testWidgets('follows a TabController animation fractionally',
-        (tester) async {
+    testWidgets('follows a TabController animation fractionally', (
+      tester,
+    ) async {
       final tab = TabController(length: 3, vsync: const TestVSync());
       addTearDown(tab.dispose);
       final progress = NibPageProgress.tab(tab);

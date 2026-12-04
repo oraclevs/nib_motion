@@ -23,7 +23,9 @@ class _NibDraggableBox extends SingleChildRenderObjectWidget {
 
   @override
   void updateRenderObject(
-      BuildContext context, _RenderNibDraggable renderObject) {
+    BuildContext context,
+    _RenderNibDraggable renderObject,
+  ) {
     renderObject
       ..x = x
       ..y = y;
@@ -33,10 +35,11 @@ class _NibDraggableBox extends SingleChildRenderObjectWidget {
 /// Paints [child] translated by [x]/[y], reading both directly during
 /// [paint] so dragging never triggers a widget rebuild.
 class _RenderNibDraggable extends RenderProxyBox with PaintTransformHitTest {
-  _RenderNibDraggable(
-      {required MotionValue<double> x, required MotionValue<double> y})
-      : _x = x,
-        _y = y {
+  _RenderNibDraggable({
+    required MotionValue<double> x,
+    required MotionValue<double> y,
+  }) : _x = x,
+       _y = y {
     _x.addListener(_onChanged);
     _y.addListener(_onChanged);
   }
@@ -177,8 +180,9 @@ class _NibDraggableState extends State<NibDraggable>
     _springX?.stop();
     _springY?.stop();
     _velocityPosition = Offset.zero;
-    _velocityTracker =
-        VelocityTracker.withKind(details.kind ?? PointerDeviceKind.touch);
+    _velocityTracker = VelocityTracker.withKind(
+      details.kind ?? PointerDeviceKind.touch,
+    );
     widget.onDragStart?.call();
   }
 
@@ -190,7 +194,9 @@ class _NibDraggableState extends State<NibDraggable>
     // Keep release velocity in the same local coordinates as the offset.
     _velocityPosition += Offset(dx, dy);
     _velocityTracker?.addPosition(
-        details.sourceTimeStamp ?? Duration.zero, _velocityPosition);
+      details.sourceTimeStamp ?? Duration.zero,
+      _velocityPosition,
+    );
 
     var newX = _x.value + dx;
     var newY = _y.value + dy;
@@ -225,17 +231,27 @@ class _NibDraggableState extends State<NibDraggable>
         return;
       }
 
-      final solverX = _springX ??=
-          SpringSolver(vsync: this, value: _x, spring: widget.spring);
+      final solverX = _springX ??= SpringSolver(
+        vsync: this,
+        value: _x,
+        spring: widget.spring,
+      );
       solverX.spring = widget.spring;
       solverX.animateTo(
-          target: target.dx, initialVelocity: velocity.pixelsPerSecond.dx);
+        target: target.dx,
+        initialVelocity: velocity.pixelsPerSecond.dx,
+      );
 
-      final solverY = _springY ??=
-          SpringSolver(vsync: this, value: _y, spring: widget.spring);
+      final solverY = _springY ??= SpringSolver(
+        vsync: this,
+        value: _y,
+        spring: widget.spring,
+      );
       solverY.spring = widget.spring;
       solverY.animateTo(
-          target: target.dy, initialVelocity: velocity.pixelsPerSecond.dy);
+        target: target.dy,
+        initialVelocity: velocity.pixelsPerSecond.dy,
+      );
     }
   }
 

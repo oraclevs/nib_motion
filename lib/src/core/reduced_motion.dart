@@ -104,8 +104,8 @@ class NibMotionConfig extends InheritedWidget {
     final override = _reducedMotionOverride;
     if (override != null) return override;
 
-    final config =
-        context.dependOnInheritedWidgetOfExactType<NibMotionConfig>();
+    final config = context
+        .dependOnInheritedWidgetOfExactType<NibMotionConfig>();
     final configValue = config?.reducedMotion;
     if (configValue != null) return configValue;
 
@@ -193,8 +193,12 @@ class NibMotionConfig extends InheritedWidget {
     bool respectReducedMotion = true,
   }) async {
     _globalDefaultTransition = defaultTransition;
-    _globalReducedMotion = respectReducedMotion &&
-        WidgetsBinding.instance.platformDispatcher.accessibilityFeatures
+    _globalReducedMotion =
+        respectReducedMotion &&
+        WidgetsBinding
+            .instance
+            .platformDispatcher
+            .accessibilityFeatures
             .disableAnimations;
 
     if (preloadShaders) {

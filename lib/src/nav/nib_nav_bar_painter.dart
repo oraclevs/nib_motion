@@ -34,17 +34,17 @@ class NibNavBarPainter extends CustomPainter {
     required this.itemScales,
     required this.itemOpacities,
   }) : super(
-          repaint: Listenable.merge(<Listenable>[
-            if (liquidTail != null) liquidTail,
-            if (liquidPhase != null) liquidPhase,
-            indicatorX,
-            indicatorWidth,
-            indicatorHeight,
-            indicatorOpacity,
-            ...itemScales,
-            ...itemOpacities,
-          ]),
-        );
+         repaint: Listenable.merge(<Listenable>[
+           if (liquidTail != null) liquidTail,
+           if (liquidPhase != null) liquidPhase,
+           indicatorX,
+           indicatorWidth,
+           indicatorHeight,
+           indicatorOpacity,
+           ...itemScales,
+           ...itemOpacities,
+         ]),
+       );
 
   /// Compiled water shader; null uses the painted lens fallback.
   final ui.FragmentShader? liquidShader;
@@ -106,13 +106,15 @@ class NibNavBarPainter extends CustomPainter {
     final rect = Offset.zero & size;
     final path = Path();
     if (style.borderRadius != null) {
-      path.addRRect(RRect.fromRectAndCorners(
-        rect,
-        topLeft: style.borderRadius!.topLeft,
-        topRight: style.borderRadius!.topRight,
-        bottomLeft: style.borderRadius!.bottomLeft,
-        bottomRight: style.borderRadius!.bottomRight,
-      ));
+      path.addRRect(
+        RRect.fromRectAndCorners(
+          rect,
+          topLeft: style.borderRadius!.topLeft,
+          topRight: style.borderRadius!.topRight,
+          bottomLeft: style.borderRadius!.bottomLeft,
+          bottomRight: style.borderRadius!.bottomRight,
+        ),
+      );
     } else {
       path.addRect(rect);
     }
@@ -151,8 +153,10 @@ class NibNavBarPainter extends CustomPainter {
         final baseColor =
             indicator.color ?? _withAlpha(style.activeColor, 0.12);
         final paint = Paint()
-          ..color =
-              _scaleAlpha(baseColor, indicatorOpacity.value.clamp(0.0, 1.0));
+          ..color = _scaleAlpha(
+            baseColor,
+            indicatorOpacity.value.clamp(0.0, 1.0),
+          );
         final height = indicatorHeight.value;
         final yCenter = size.height / 2;
         final rect = Rect.fromLTWH(
@@ -172,10 +176,13 @@ class NibNavBarPainter extends CustomPainter {
       case NibNavIndicatorType.line:
         final baseColor = indicator.color ?? style.activeColor;
         final paint = Paint()
-          ..color =
-              _scaleAlpha(baseColor, indicatorOpacity.value.clamp(0.0, 1.0));
-        final thickness =
-            indicatorHeight.value > 0 ? indicatorHeight.value : 3.0;
+          ..color = _scaleAlpha(
+            baseColor,
+            indicatorOpacity.value.clamp(0.0, 1.0),
+          );
+        final thickness = indicatorHeight.value > 0
+            ? indicatorHeight.value
+            : 3.0;
         canvas.drawRect(
           Rect.fromLTWH(indicatorX.value, 0, indicatorWidth.value, thickness),
           paint,
@@ -184,8 +191,10 @@ class NibNavBarPainter extends CustomPainter {
       case NibNavIndicatorType.dot:
         final baseColor = indicator.color ?? style.activeColor;
         final paint = Paint()
-          ..color =
-              _scaleAlpha(baseColor, indicatorOpacity.value.clamp(0.0, 1.0));
+          ..color = _scaleAlpha(
+            baseColor,
+            indicatorOpacity.value.clamp(0.0, 1.0),
+          );
         final radius = indicatorHeight.value > 0 ? indicatorHeight.value : 4.0;
         canvas.drawCircle(
           Offset(
@@ -229,7 +238,11 @@ class NibNavBarPainter extends CustomPainter {
       final left = math.min(x - w / 2, x + tail - w / 2) - 4;
       canvas.drawRect(
         Rect.fromLTRB(
-            left, 0, math.max(x + w / 2, x + tail + w / 2) + 4, size.height),
+          left,
+          0,
+          math.max(x + w / 2, x + tail + w / 2) + 4,
+          size.height,
+        ),
         Paint()..shader = shader,
       );
       return;
@@ -243,32 +256,35 @@ class NibNavBarPainter extends CustomPainter {
     );
     final shape = RRect.fromRectAndRadius(rect, Radius.circular(h / 2));
     canvas.drawRRect(
-        shape,
-        Paint()
-          ..shader = ui.Gradient.linear(
-            rect.topLeft,
-            rect.bottomRight,
-            [
-              Color.lerp(color, const Color(0xFFFFFFFF), .18)!,
-              color,
-              Color.lerp(color, style.activeColor, .22)!
-            ],
-            [0, .45, 1],
-          ));
+      shape,
+      Paint()
+        ..shader = ui.Gradient.linear(
+          rect.topLeft,
+          rect.bottomRight,
+          [
+            Color.lerp(color, const Color(0xFFFFFFFF), .18)!,
+            color,
+            Color.lerp(color, style.activeColor, .22)!,
+          ],
+          [0, .45, 1],
+        ),
+    );
     canvas.drawRRect(
-        shape.deflate(.75),
-        Paint()
-          ..style = PaintingStyle.stroke
-          ..strokeWidth = 1.2
-          ..shader = ui.Gradient.linear(rect.topLeft, rect.bottomRight, [
+      shape.deflate(.75),
+      Paint()
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = 1.2
+        ..shader = ui.Gradient.linear(
+          rect.topLeft,
+          rect.bottomRight,
+          [
             const Color(0x99FFFFFF),
             const Color(0x08FFFFFF),
-            const Color(0x55FFFFFF)
-          ], [
-            0,
-            .5,
-            1
-          ]));
+            const Color(0x55FFFFFF),
+          ],
+          [0, .5, 1],
+        ),
+    );
   }
 
   /// The painting area for items/labels/indicator, after deflating [size] by
@@ -302,8 +318,9 @@ class NibNavBarPainter extends CustomPainter {
         final textPainter = TextPainter(
           text: TextSpan(
             text: item.label,
-            style: (style.labelStyle ?? const TextStyle(fontSize: 12))
-                .copyWith(color: color),
+            style: (style.labelStyle ?? const TextStyle(fontSize: 12)).copyWith(
+              color: color,
+            ),
           ),
           textDirection: TextDirection.ltr,
           maxLines: 1,
@@ -316,8 +333,10 @@ class NibNavBarPainter extends CustomPainter {
         // clipped by an ancestor.
         final labelY = (contentRect.top + contentRect.height * 0.66).clamp(
           contentRect.top,
-          (contentRect.bottom - textPainter.height)
-              .clamp(contentRect.top, contentRect.bottom),
+          (contentRect.bottom - textPainter.height).clamp(
+            contentRect.top,
+            contentRect.bottom,
+          ),
         );
 
         textPainter.paint(
@@ -384,8 +403,10 @@ class NibNavBarPainter extends CustomPainter {
         textDirection: TextDirection.ltr,
       )..layout();
 
-      final pillWidth = (textPainter.width + _badgeHorizontalPadding * 2)
-          .clamp(_badgePillHeight, double.infinity);
+      final pillWidth = (textPainter.width + _badgeHorizontalPadding * 2).clamp(
+        _badgePillHeight,
+        double.infinity,
+      );
       final pillRect = Rect.fromCenter(
         center: badgeCenter,
         width: pillWidth,
@@ -393,7 +414,9 @@ class NibNavBarPainter extends CustomPainter {
       );
       canvas.drawRRect(
         RRect.fromRectAndRadius(
-            pillRect, Radius.circular(_badgePillHeight / 2)),
+          pillRect,
+          Radius.circular(_badgePillHeight / 2),
+        ),
         paint,
       );
 

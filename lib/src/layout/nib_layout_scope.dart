@@ -72,7 +72,9 @@ class _NibLayoutScopeBox extends SingleChildRenderObjectWidget {
 
   @override
   void updateRenderObject(
-      BuildContext context, RenderNibLayoutScope renderObject) {
+    BuildContext context,
+    RenderNibLayoutScope renderObject,
+  ) {
     // The child may be a relayout boundary; rebuilds must still remeasure FLIP.
     renderObject.markNeedsLayout();
   }

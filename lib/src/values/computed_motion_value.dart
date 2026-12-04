@@ -28,8 +28,8 @@ class ComputedMotionValue<T> extends MotionValue<T> {
   /// Creates a value that evaluates [compute] whenever it is read after one of
   /// [dependencies] has changed.
   ComputedMotionValue(List<Listenable> dependencies, this.compute)
-      : _dependencies = List<Listenable>.unmodifiable(dependencies),
-        super(compute()) {
+    : _dependencies = List<Listenable>.unmodifiable(dependencies),
+      super(compute()) {
     _cache = super.value;
     for (final dependency in _dependencies) {
       dependency.addListener(_onDependencyChanged);

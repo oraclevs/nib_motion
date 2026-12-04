@@ -63,7 +63,10 @@ class NibSliverHeaderDelegate extends SliverPersistentHeaderDelegate {
 
   @override
   Widget build(
-      BuildContext context, double shrinkOffset, bool overlapsContent) {
+    BuildContext context,
+    double shrinkOffset,
+    bool overlapsContent,
+  ) {
     final range = maxExtent - minExtent;
     progress.value = range <= 0 ? 1.0 : (shrinkOffset / range).clamp(0.0, 1.0);
     // Reusing the same widget instance lets Flutter skip rebuilding the

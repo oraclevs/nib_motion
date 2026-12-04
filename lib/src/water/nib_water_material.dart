@@ -6,13 +6,14 @@ import 'dart:ui';
 /// water. Input and semantic bounds remain those of the original widgets.
 class NibWaterMaterial {
   /// Creates clear optics. All numeric settings are validated by the surface.
-  const NibWaterMaterial(
-      {this.refraction = 8,
-      this.highlight = .3,
-      this.blurSigma = 0,
-      this.depth = 0,
-      this.absorption = 0,
-      this.tint = const Color(0xFF000000)});
+  const NibWaterMaterial({
+    this.refraction = 8,
+    this.highlight = .3,
+    this.blurSigma = 0,
+    this.depth = 0,
+    this.absorption = 0,
+    this.tint = const Color(0xFF000000),
+  });
 
   /// No deliberate blur or absorption; moderate displacement and highlights.
   static const clear = NibWaterMaterial();

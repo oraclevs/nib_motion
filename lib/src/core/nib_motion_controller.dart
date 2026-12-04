@@ -13,8 +13,11 @@ class NibMotionSequenceStep {
   /// Creates a sequence step that animates to [target] using [transition]
   /// (or each `NibMotion`'s default transition if `null`), then waits for
   /// [wait] before the next step starts.
-  const NibMotionSequenceStep(
-      {required this.target, this.transition, this.wait});
+  const NibMotionSequenceStep({
+    required this.target,
+    this.transition,
+    this.wait,
+  });
 
   /// The animation values to transition toward.
   final NibAnim target;
@@ -89,10 +92,11 @@ class NibMotionController extends ChangeNotifier {
   ///   `repeatAnimationInLoop` loop).
   ///
   /// Only one of `target`/`keyframes` may be provided.
-  Future<void> start(
-      {NibAnim? target,
-      List<NibKeyframe>? keyframes,
-      NibTransition? transition}) {
+  Future<void> start({
+    NibAnim? target,
+    List<NibKeyframe>? keyframes,
+    NibTransition? transition,
+  }) {
     assert(
       target == null || keyframes == null,
       'NibMotionController.start: only one of `target` or `keyframes` may be provided.',
@@ -133,9 +137,8 @@ class NibMotionController extends ChangeNotifier {
 
   /// A snapshot of the velocity of every [NibProperty].
   Map<NibProperty, double> get velocities => <NibProperty, double>{
-        for (final property in NibProperty.values)
-          property: velocityOf(property),
-      };
+    for (final property in NibProperty.values) property: velocityOf(property),
+  };
 
   /// The start state of the first attached `NibMotion` (its `initial`),
   /// merged over [NibAnim.identity]; [NibAnim.identity] if none is attached.

@@ -145,8 +145,9 @@ class _NibTimelineDragScrubberState extends State<NibTimelineDragScrubber>
   }
 
   void _update(DragUpdateDetails details) {
-    final delta =
-        widget.axis == Axis.horizontal ? details.delta.dx : details.delta.dy;
+    final delta = widget.axis == Axis.horizontal
+        ? details.delta.dx
+        : details.delta.dy;
     _accumulated += delta;
     _sign = _dragSign();
     widget.timeline.seek(_startProgress + _sign * _accumulated / _extent);
@@ -181,7 +182,10 @@ class _NibTimelineDragScrubberState extends State<NibTimelineDragScrubber>
       }
       _release.value = from;
       final solver = _spring ??= SpringSolver(
-          vsync: this, value: _release, spring: widget.releaseSpring);
+        vsync: this,
+        value: _release,
+        spring: widget.releaseSpring,
+      );
       solver.spring = widget.releaseSpring;
       solver.animateTo(target: target, initialVelocity: velocity);
     }

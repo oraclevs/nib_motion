@@ -62,8 +62,12 @@ class _RenderNibPinch extends RenderProxyBox with PaintTransformHitTest {
       super.paint(context, offset);
       return;
     }
-    context.pushTransform(needsCompositing, offset, matrix,
-        (context, offset) => super.paint(context, offset));
+    context.pushTransform(
+      needsCompositing,
+      offset,
+      matrix,
+      (context, offset) => super.paint(context, offset),
+    );
   }
 
   @override
@@ -121,8 +125,9 @@ class NibPinch extends StatefulWidget {
 
 class _NibPinchState extends State<NibPinch>
     with TickerProviderStateMixin, NibReducedMotionMixin {
-  late final MotionValue<double> _scale =
-      MotionValue<double>(widget.initialScale);
+  late final MotionValue<double> _scale = MotionValue<double>(
+    widget.initialScale,
+  );
 
   SpringSolver? _springSolver;
   double _scaleStart = 1.0;
@@ -148,8 +153,10 @@ class _NibPinchState extends State<NibPinch>
   }
 
   void _handleScaleUpdate(ScaleUpdateDetails details) {
-    final newScale =
-        (_scaleStart * details.scale).clamp(widget.minScale, widget.maxScale);
+    final newScale = (_scaleStart * details.scale).clamp(
+      widget.minScale,
+      widget.maxScale,
+    );
     _scale.value = newScale;
     widget.onScaleChanged?.call(newScale);
   }
@@ -163,8 +170,11 @@ class _NibPinchState extends State<NibPinch>
       return;
     }
 
-    final solver = _springSolver ??=
-        SpringSolver(vsync: this, value: _scale, spring: widget.spring);
+    final solver = _springSolver ??= SpringSolver(
+      vsync: this,
+      value: _scale,
+      spring: widget.spring,
+    );
     solver.spring = widget.spring;
     solver.animateTo(target: widget.initialScale);
   }

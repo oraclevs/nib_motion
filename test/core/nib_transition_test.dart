@@ -21,22 +21,15 @@ void main() {
       expect(transition.spring, NibSpringDescription.gentle);
     });
 
-    test('springGentle/springSnappy/springWobbly presets use matching springs',
-        () {
-      expect(
-        NibTransition.springGentle.spring,
-        NibSpringDescription.gentle,
-      );
-      expect(NibTransition.springGentle.type, NibTransitionType.spring);
+    test(
+      'springGentle/springSnappy/springWobbly presets use matching springs',
+      () {
+        expect(NibTransition.springGentle.spring, NibSpringDescription.gentle);
+        expect(NibTransition.springGentle.type, NibTransitionType.spring);
 
-      expect(
-        NibTransition.springSnappy.spring,
-        NibSpringDescription.snappy,
-      );
-      expect(
-        NibTransition.springWobbly.spring,
-        NibSpringDescription.wobbly,
-      );
-    });
+        expect(NibTransition.springSnappy.spring, NibSpringDescription.snappy);
+        expect(NibTransition.springWobbly.spring, NibSpringDescription.wobbly);
+      },
+    );
   });
 }

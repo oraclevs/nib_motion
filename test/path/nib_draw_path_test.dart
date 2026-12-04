@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:nib_motion/src/path/nib_draw_path.dart';
 
@@ -11,28 +11,28 @@ Path _zigZag() {
 
 void main() {
   group('NibDrawPath', () {
-    testWidgets('builds and paints without throwing at various progress values',
-        (
-      tester,
-    ) async {
-      for (final autoPlay in [false]) {
-        await tester.pumpWidget(
-          Directionality(
-            textDirection: TextDirection.ltr,
-            child: SizedBox(
-              width: 120,
-              height: 60,
-              child: NibDrawPath(path: _zigZag(), autoPlay: autoPlay),
+    testWidgets(
+      'builds and paints without throwing at various progress values',
+      (tester) async {
+        for (final autoPlay in [false]) {
+          await tester.pumpWidget(
+            Directionality(
+              textDirection: TextDirection.ltr,
+              child: SizedBox(
+                width: 120,
+                height: 60,
+                child: NibDrawPath(path: _zigZag(), autoPlay: autoPlay),
+              ),
             ),
-          ),
-        );
-        await tester.pump();
-        await tester.pump(const Duration(milliseconds: 1));
-        await tester.pump(const Duration(milliseconds: 500));
-        await tester.pump(const Duration(milliseconds: 1000));
-        expect(find.byType(NibDrawPath), findsOneWidget);
-      }
-    });
+          );
+          await tester.pump();
+          await tester.pump(const Duration(milliseconds: 1));
+          await tester.pump(const Duration(milliseconds: 500));
+          await tester.pump(const Duration(milliseconds: 1000));
+          expect(find.byType(NibDrawPath), findsOneWidget);
+        }
+      },
+    );
 
     testWidgets('autoPlay reveals path over duration', (tester) async {
       const duration = Duration(milliseconds: 1000);
@@ -71,8 +71,11 @@ void main() {
           child: SizedBox(
             width: 120,
             height: 60,
-            child:
-                NibDrawPath(path: _zigZag(), duration: duration, repeat: true),
+            child: NibDrawPath(
+              path: _zigZag(),
+              duration: duration,
+              repeat: true,
+            ),
           ),
         ),
       );
@@ -96,7 +99,9 @@ void main() {
             width: 120,
             height: 60,
             child: NibDrawPath(
-                path: _zigZag(), duration: const Duration(milliseconds: 200)),
+              path: _zigZag(),
+              duration: const Duration(milliseconds: 200),
+            ),
           ),
         ),
       );

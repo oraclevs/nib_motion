@@ -31,14 +31,18 @@ void main() {
       solver.dispose();
     });
 
-    testWidgets('max bound: overshoots, springs back, rests exactly on bound',
-        (tester) async {
+    testWidgets('max bound: overshoots, springs back, rests exactly on bound', (
+      tester,
+    ) async {
       final value = MotionValue<double>(0);
       final solver = InertiaSolver(vsync: const TestVSync(), value: value);
       solver.animateTo(velocity: 3000, max: 100);
       final trace = await _run(tester, solver, value);
-      expect(trace.reduce((a, b) => a > b ? a : b), greaterThan(100),
-          reason: 'elastic overshoot past the bound');
+      expect(
+        trace.reduce((a, b) => a > b ? a : b),
+        greaterThan(100),
+        reason: 'elastic overshoot past the bound',
+      );
       expect(trace.last, 100);
       expect(value.velocity, 0);
       expect(trace.every((v) => v.isFinite), isTrue);
@@ -55,8 +59,9 @@ void main() {
       solver.dispose();
     });
 
-    testWidgets('velocity that never reaches the bound stops short of it',
-        (tester) async {
+    testWidgets('velocity that never reaches the bound stops short of it', (
+      tester,
+    ) async {
       final value = MotionValue<double>(0);
       final solver = InertiaSolver(vsync: const TestVSync(), value: value);
       solver.animateTo(velocity: 100, max: 1000);
@@ -66,8 +71,9 @@ void main() {
       solver.dispose();
     });
 
-    testWidgets('starting outside the bound springs back to it',
-        (tester) async {
+    testWidgets('starting outside the bound springs back to it', (
+      tester,
+    ) async {
       final value = MotionValue<double>(160);
       final solver = InertiaSolver(vsync: const TestVSync(), value: value);
       solver.animateTo(velocity: 0, max: 100);
@@ -80,9 +86,10 @@ void main() {
       final value = MotionValue<double>(0);
       final inertia = InertiaSolver(vsync: const TestVSync(), value: value);
       final spring = SpringSolver(
-          vsync: const TestVSync(),
-          value: value,
-          spring: NibSpringDescription.gentle);
+        vsync: const TestVSync(),
+        value: value,
+        spring: NibSpringDescription.gentle,
+      );
       inertia.animateTo(velocity: 2000);
       await tester.pump();
       await tester.pump(const Duration(milliseconds: 100));
@@ -91,8 +98,11 @@ void main() {
       spring.animateTo(target: 0);
       await tester.pump();
       await tester.pump(const Duration(milliseconds: 8));
-      expect(value.value, greaterThan(at),
-          reason: 'momentum carries into the spring');
+      expect(
+        value.value,
+        greaterThan(at),
+        reason: 'momentum carries into the spring',
+      );
       inertia.dispose();
       spring.dispose();
     });

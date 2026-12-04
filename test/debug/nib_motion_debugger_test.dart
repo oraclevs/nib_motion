@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:nib_motion/src/debug/motion_value_inspector.dart';
 import 'package:nib_motion/src/debug/nib_motion_debugger.dart';
@@ -77,9 +77,7 @@ void main() {
     ) async {
       await tester.pumpWidget(
         const MaterialApp(
-          home: Scaffold(
-            body: NibMotionDebugger(child: SizedBox()),
-          ),
+          home: Scaffold(body: NibMotionDebugger(child: SizedBox())),
         ),
       );
 
@@ -135,52 +133,55 @@ void main() {
     });
 
     testWidgets(
-        'MotionValues list is height-capped and scrollable when it has many entries',
-        (
-      WidgetTester tester,
-    ) async {
-      // One NibMotion alone contributes 11 entries; a real app easily
-      // registers dozens. Without a height cap + scroll, this list would
-      // grow unbounded and run off the bottom of the screen.
-      for (var i = 0; i < 40; i++) {
-        NibMotionRegistry.instance
-            .register('demo.value$i', MotionValue<double>(i.toDouble()));
-      }
+      'MotionValues list is height-capped and scrollable when it has many entries',
+      (WidgetTester tester) async {
+        // One NibMotion alone contributes 11 entries; a real app easily
+        // registers dozens. Without a height cap + scroll, this list would
+        // grow unbounded and run off the bottom of the screen.
+        for (var i = 0; i < 40; i++) {
+          NibMotionRegistry.instance.register(
+            'demo.value$i',
+            MotionValue<double>(i.toDouble()),
+          );
+        }
 
-      await tester.pumpWidget(
-        const MaterialApp(
-          home: Scaffold(
-            body: NibMotionDebugger(
-              enabled: true,
-              showMotionValues: true,
-              child: SizedBox(),
+        await tester.pumpWidget(
+          const MaterialApp(
+            home: Scaffold(
+              body: NibMotionDebugger(
+                enabled: true,
+                showMotionValues: true,
+                child: SizedBox(),
+              ),
             ),
           ),
-        ),
-      );
+        );
 
-      expect(find.byType(SingleChildScrollView), findsOneWidget);
+        expect(find.byType(SingleChildScrollView), findsOneWidget);
 
-      final scrollView = tester
-          .widget<SingleChildScrollView>(find.byType(SingleChildScrollView));
-      final constrainedBox = tester.widget<ConstrainedBox>(
-        find
-            .ancestor(
+        final scrollView = tester.widget<SingleChildScrollView>(
+          find.byType(SingleChildScrollView),
+        );
+        final constrainedBox = tester.widget<ConstrainedBox>(
+          find
+              .ancestor(
                 of: find.byWidget(scrollView),
-                matching: find.byType(ConstrainedBox))
-            .first,
-      );
-      expect(constrainedBox.constraints.maxHeight, lessThan(300));
+                matching: find.byType(ConstrainedBox),
+              )
+              .first,
+        );
+        expect(constrainedBox.constraints.maxHeight, lessThan(300));
 
-      // The panel itself must stay within that cap (plus title/FPS/padding)
-      // rather than growing with the number of registered values.
-      final panelHeight = tester
-          .getSize(find.byKey(const ValueKey('nib_motion_debugger_panel')))
-          .height;
-      expect(panelHeight, lessThan(400));
+        // The panel itself must stay within that cap (plus title/FPS/padding)
+        // rather than growing with the number of registered values.
+        final panelHeight = tester
+            .getSize(find.byKey(const ValueKey('nib_motion_debugger_panel')))
+            .height;
+        expect(panelHeight, lessThan(400));
 
-      expect(tester.takeException(), isNull);
-    });
+        expect(tester.takeException(), isNull);
+      },
+    );
 
     testWidgets('showFps: false hides the FPS overlay', (
       WidgetTester tester,

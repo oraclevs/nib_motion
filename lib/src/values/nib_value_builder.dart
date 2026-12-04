@@ -40,9 +40,9 @@ class NibValueBuilder<T> extends StatefulWidget {
     this.transition,
     this.initial,
     this.onEnd,
-  })  : _builder = builder,
-        _childBuilder = null,
-        child = null;
+  }) : _builder = builder,
+       _childBuilder = null,
+       child = null;
 
   /// Like the default constructor, but passes a prebuilt [child] through to
   /// [childBuilder] so the static part of the subtree is built once and never
@@ -61,14 +61,14 @@ class NibValueBuilder<T> extends StatefulWidget {
     required this.target,
     required Widget this.child,
     required Widget Function(BuildContext context, T value, Widget child)
-        childBuilder,
+    childBuilder,
     this.converter,
     this.spring,
     this.transition,
     this.initial,
     this.onEnd,
-  })  : _builder = null,
-        _childBuilder = childBuilder;
+  }) : _builder = null,
+       _childBuilder = childBuilder;
 
   /// The value to animate toward.
   final T target;
@@ -79,7 +79,7 @@ class NibValueBuilder<T> extends StatefulWidget {
 
   final Widget Function(BuildContext context, T value)? _builder;
   final Widget Function(BuildContext context, T value, Widget child)?
-      _childBuilder;
+  _childBuilder;
 
   /// The prebuilt static subtree passed to the builder by
   /// [NibValueBuilder.withChild]; `null` for the default constructor.
@@ -118,10 +118,12 @@ class _NibValueBuilderState<T> extends State<NibValueBuilder<T>>
   @override
   void initState() {
     super.initState();
-    _converter = widget.converter ??
+    _converter =
+        widget.converter ??
         MotionConverter.maybeFor<T>() ??
         (throw ArgumentError(
-            'NibValueBuilder<$T> needs a converter: no built-in one exists.'));
+          'NibValueBuilder<$T> needs a converter: no built-in one exists.',
+        ));
     _value = MotionValue<T>(widget.initial ?? widget.target);
     _solver = MultiSpringSolver<T>(
       vsync: this,
@@ -169,9 +171,11 @@ class _NibValueBuilderState<T> extends State<NibValueBuilder<T>>
       ..value = 0.0;
     void tick() {
       final t = transition.curve.transform(controller.value);
-      _value.update(_converter.denormalize([
-        for (var i = 0; i < from.length; i++) from[i] + (to[i] - from[i]) * t,
-      ]));
+      _value.update(
+        _converter.denormalize([
+          for (var i = 0; i < from.length; i++) from[i] + (to[i] - from[i]) * t,
+        ]),
+      );
     }
 
     controller.removeListener(_tweenListener ?? () {});

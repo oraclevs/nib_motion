@@ -1,10 +1,12 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:nib_motion/nib_motion.dart';
 
 Widget _wrap(Widget child) {
   return Directionality(
-      textDirection: TextDirection.ltr, child: Center(child: child));
+    textDirection: TextDirection.ltr,
+    child: Center(child: child),
+  );
 }
 
 RenderNibMotion _findRenderNibMotion(WidgetTester tester) {
@@ -24,65 +26,67 @@ RenderNibMotion _findRenderNibMotion(WidgetTester tester) {
 void main() {
   group('NibAnimationSequence', () {
     testWidgets(
-        'animate -> wait -> animate -> call runs in order and completes',
-        (tester) async {
-      final controller = NibMotionController();
-      addTearDown(controller.dispose);
+      'animate -> wait -> animate -> call runs in order and completes',
+      (tester) async {
+        final controller = NibMotionController();
+        addTearDown(controller.dispose);
 
-      const transition = NibTransition(duration: Duration(milliseconds: 20));
+        const transition = NibTransition(duration: Duration(milliseconds: 20));
 
-      await tester.pumpWidget(
-        _wrap(
-          NibMotion(
-            initial: const NibAnim(opacity: 0.0, x: 0.0),
-            controller: controller,
-            transition: transition,
-            child: const SizedBox(width: 20, height: 20),
+        await tester.pumpWidget(
+          _wrap(
+            NibMotion(
+              initial: const NibAnim(opacity: 0.0, x: 0.0),
+              controller: controller,
+              transition: transition,
+              child: const SizedBox(width: 20, height: 20),
+            ),
           ),
-        ),
-      );
+        );
 
-      final render = _findRenderNibMotion(tester);
+        final render = _findRenderNibMotion(tester);
 
-      var callbackRan = false;
-      var doneFired = false;
+        var callbackRan = false;
+        var doneFired = false;
 
-      final sequence = NibAnimationSequence(controller)
-          .animate(const NibAnim(opacity: 1.0))
-          .wait(const Duration(milliseconds: 30))
-          .animate(const NibAnim(x: 50.0))
-          .call(() => callbackRan = true);
-      addTearDown(sequence.dispose);
+        final sequence = NibAnimationSequence(controller)
+            .animate(const NibAnim(opacity: 1.0))
+            .wait(const Duration(milliseconds: 30))
+            .animate(const NibAnim(x: 50.0))
+            .call(() => callbackRan = true);
+        addTearDown(sequence.dispose);
 
-      sequence.play().then((_) => doneFired = true);
+        sequence.play().then((_) => doneFired = true);
 
-      // Step 1 (animate opacity) runs first; x must not have moved yet.
-      await tester.pump();
-      await tester.pump(const Duration(milliseconds: 20));
-      expect(render.opacity.value, closeTo(1.0, 0.01));
-      expect(render.translateX.value, closeTo(0.0, 0.01));
-      expect(callbackRan, isFalse);
+        // Step 1 (animate opacity) runs first; x must not have moved yet.
+        await tester.pump();
+        await tester.pump(const Duration(milliseconds: 20));
+        expect(render.opacity.value, closeTo(1.0, 0.01));
+        expect(render.translateX.value, closeTo(0.0, 0.01));
+        expect(callbackRan, isFalse);
 
-      // Still inside the `.wait(30ms)` — x must not have moved.
-      await tester.pump(const Duration(milliseconds: 10));
-      expect(render.translateX.value, closeTo(0.0, 0.01));
-      expect(callbackRan, isFalse);
+        // Still inside the `.wait(30ms)` — x must not have moved.
+        await tester.pump(const Duration(milliseconds: 10));
+        expect(render.translateX.value, closeTo(0.0, 0.01));
+        expect(callbackRan, isFalse);
 
-      // Past the wait; step 3 (animate x) runs. The wait's Timer fires
-      // mid-pump, so the tween it starts needs an extra pump cycle beyond
-      // its nominal duration before it's actually ticked to completion.
-      await tester.pump(const Duration(milliseconds: 20));
-      await tester.pump(const Duration(milliseconds: 20));
-      await tester.pump(const Duration(milliseconds: 20));
-      expect(render.translateX.value, closeTo(50.0, 0.01));
+        // Past the wait; step 3 (animate x) runs. The wait's Timer fires
+        // mid-pump, so the tween it starts needs an extra pump cycle beyond
+        // its nominal duration before it's actually ticked to completion.
+        await tester.pump(const Duration(milliseconds: 20));
+        await tester.pump(const Duration(milliseconds: 20));
+        await tester.pump(const Duration(milliseconds: 20));
+        expect(render.translateX.value, closeTo(50.0, 0.01));
 
-      await tester.pumpAndSettle();
-      expect(callbackRan, isTrue);
-      expect(doneFired, isTrue);
-    });
+        await tester.pumpAndSettle();
+        expect(callbackRan, isTrue);
+        expect(doneFired, isTrue);
+      },
+    );
 
-    testWidgets('loop(2) runs the recorded steps twice then completes',
-        (tester) async {
+    testWidgets('loop(2) runs the recorded steps twice then completes', (
+      tester,
+    ) async {
       final controller = NibMotionController();
       addTearDown(controller.dispose);
 

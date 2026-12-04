@@ -77,8 +77,9 @@ class _NibParallaxState extends State<NibParallax> {
 
   void _attach() {
     _bridge = ScrollMotionBridge(controller: widget.scrollController);
-    final source =
-        widget.axis == Axis.horizontal ? _bridge.scrollX : _bridge.scrollY;
+    final source = widget.axis == Axis.horizontal
+        ? _bridge.scrollX
+        : _bridge.scrollY;
     _offset = source.transform((value) => value * widget.factor);
   }
 
@@ -97,8 +98,9 @@ class _NibParallaxState extends State<NibParallax> {
     } else if (oldWidget.factor != widget.factor) {
       // Re-derive with the new factor; the old derived value is replaced
       // wholesale since `DerivedMotionValue`'s mapper is immutable.
-      final source =
-          widget.axis == Axis.horizontal ? _bridge.scrollX : _bridge.scrollY;
+      final source = widget.axis == Axis.horizontal
+          ? _bridge.scrollX
+          : _bridge.scrollY;
       _offset.dispose();
       _offset = source.transform((value) => value * widget.factor);
     }

@@ -30,7 +30,7 @@ Press Change target, then press it again before the square arrives. The square r
 [Installation and package versions](installation.md)
 
 ```dart
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:nib_motion/nib_motion.dart';
 
 void main() => runApp(const MaterialApp(home: SpringLesson()));

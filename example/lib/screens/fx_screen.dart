@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:nib_motion/nib_motion.dart';
 
 import 'demo_scaffold.dart';
@@ -30,22 +30,31 @@ class _FxScreenState extends State<FxScreen> {
   Widget build(BuildContext context) {
     return DemoScaffold(
       title: 'Effects & tokens',
-      blurb: 'rotateX/rotateY use perspective; blur and tint are paint-time '
+      blurb:
+          'rotateX/rotateY use perspective; blur and tint are paint-time '
           'layers. Below, the same move under each NibSpring token.',
-      child: ListView(padding: const EdgeInsets.all(16), children: [
-        Wrap(spacing: 8, children: [
-          FilledButton(
-              onPressed: () => setState(() => _flipped = !_flipped),
-              child: const Text('Flip')),
-          FilledButton(
-              onPressed: () => setState(() => _fx = !_fx),
-              child: const Text('Blur + tint')),
-          FilledButton(
-              onPressed: () => setState(() => _moved = !_moved),
-              child: const Text('Move')),
-        ]),
-        const SizedBox(height: 24),
-        Wrap(
+      child: ListView(
+        padding: const EdgeInsets.all(16),
+        children: [
+          Wrap(
+            spacing: 8,
+            children: [
+              FilledButton(
+                onPressed: () => setState(() => _flipped = !_flipped),
+                child: const Text('Flip'),
+              ),
+              FilledButton(
+                onPressed: () => setState(() => _fx = !_fx),
+                child: const Text('Blur + tint'),
+              ),
+              FilledButton(
+                onPressed: () => setState(() => _moved = !_moved),
+                child: const Text('Move'),
+              ),
+            ],
+          ),
+          const SizedBox(height: 24),
+          Wrap(
             alignment: WrapAlignment.spaceEvenly,
             spacing: 12,
             runSpacing: 16,
@@ -59,7 +68,10 @@ class _FxScreenState extends State<FxScreen> {
                 animate: NibAnim(rotateX: _flipped ? 0.25 : 0),
                 transition: NibSpring.bouncy.transition,
                 child: const DemoBox(
-                    size: 96, color: Colors.pink, label: 'rotateX'),
+                  size: 96,
+                  color: Colors.pink,
+                  label: 'rotateX',
+                ),
               ),
               NibMotion(
                 animate: NibAnim(
@@ -69,23 +81,25 @@ class _FxScreenState extends State<FxScreen> {
                 transition: NibSpring.effectsDefault.transition,
                 child: const DemoBox(size: 96, color: Colors.teal, label: 'fx'),
               ),
-            ]),
-        const SizedBox(height: 32),
-        for (final entry in _tokens.entries) ...[
-          Text(entry.key),
-          SizedBox(
-            height: 40,
-            child: Align(
-              alignment: Alignment.centerLeft,
-              child: NibMotion(
-                animate: NibAnim(x: _moved ? 220 : 0),
-                transition: entry.value,
-                child: const DemoBox(size: 32),
+            ],
+          ),
+          const SizedBox(height: 32),
+          for (final entry in _tokens.entries) ...[
+            Text(entry.key),
+            SizedBox(
+              height: 40,
+              child: Align(
+                alignment: Alignment.centerLeft,
+                child: NibMotion(
+                  animate: NibAnim(x: _moved ? 220 : 0),
+                  transition: entry.value,
+                  child: const DemoBox(size: 32),
+                ),
               ),
             ),
-          ),
+          ],
         ],
-      ]),
+      ),
     );
   }
 }

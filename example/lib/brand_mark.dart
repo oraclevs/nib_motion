@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:nib_motion/nib_motion.dart';
 
 /// The README mark drawn with NibMotion's path and transform primitives.
@@ -75,12 +75,11 @@ class _InkPainter extends CustomPainter {
       const Offset(158, 160),
       150,
       Paint()
-        ..shader = const RadialGradient(
-          colors: [Color(0x423A9DAB), Color(0x003A9DAB)],
-        ).createShader(Rect.fromCircle(
-          center: const Offset(158, 160),
-          radius: 150,
-        )),
+        ..shader =
+            const RadialGradient(colors: [Color(0x423A9DAB), Color(0x003A9DAB)])
+                .createShader(
+                  Rect.fromCircle(center: const Offset(158, 160), radius: 150),
+                ),
     );
     final n = Path()
       ..moveTo(75, 232)

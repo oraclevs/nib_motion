@@ -52,7 +52,10 @@ class MotionValue<T> extends ChangeNotifier implements ValueListenable<T> {
       // built from it) forever. Loud in debug, ignored in release.
       if (kDebugMode) {
         throw ArgumentError.value(
-            candidate, 'newValue', 'MotionValue<double> must stay finite');
+          candidate,
+          'newValue',
+          'MotionValue<double> must stay finite',
+        );
       }
       return;
     }
@@ -81,8 +84,7 @@ class MotionValue<T> extends ChangeNotifier implements ValueListenable<T> {
   static ComputedMotionValue<R> computed<R>(
     List<Listenable> dependencies,
     R Function() compute,
-  ) =>
-      ComputedMotionValue<R>(dependencies, compute);
+  ) => ComputedMotionValue<R>(dependencies, compute);
 
   /// Creates a [DerivedMotionValue] that tracks `mapper(value)`.
   ///
@@ -116,14 +118,16 @@ extension MotionValueMapRange on MotionValue<double> {
   }) {
     if (inputRange.length < 2 || inputRange.length != outputRange.length) {
       throw ArgumentError(
-          'mapRange requires matching ranges with at least two stops');
+        'mapRange requires matching ranges with at least two stops',
+      );
     }
     for (var i = 0; i < inputRange.length; i++) {
       if (!inputRange[i].isFinite ||
           !outputRange[i].isFinite ||
           (i > 0 && inputRange[i] <= inputRange[i - 1])) {
         throw ArgumentError(
-            'mapRange stops must be finite and input stops strictly increasing');
+          'mapRange stops must be finite and input stops strictly increasing',
+        );
       }
     }
     final inputs = List<double>.unmodifiable(inputRange);

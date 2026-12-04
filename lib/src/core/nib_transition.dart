@@ -49,12 +49,13 @@ class NibTransition {
     Duration duration = const Duration(milliseconds: 500),
     double bounce = 0.0,
     Duration delay = Duration.zero,
-  }) =>
-      NibTransition(
-        spring: NibSpringDescription.fromDuration(
-            duration: duration, bounce: bounce),
-        delay: delay,
-      );
+  }) => NibTransition(
+    spring: NibSpringDescription.fromDuration(
+      duration: duration,
+      bounce: bounce,
+    ),
+    delay: delay,
+  );
 
   /// A gentle spring transition (see [NibSpringDescription.gentle]).
   static const NibTransition springGentle = NibTransition(
@@ -174,5 +175,11 @@ class NibTransition {
 
   @override
   int get hashCode => Object.hash(
-      duration, curve, delay, spring, delayChildren, staggerChildren);
+    duration,
+    curve,
+    delay,
+    spring,
+    delayChildren,
+    staggerChildren,
+  );
 }

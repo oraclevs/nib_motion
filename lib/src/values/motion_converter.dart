@@ -72,8 +72,8 @@ class _CustomConverter<T> extends MotionConverter<T> {
     required this.channels,
     required List<double> Function(T value) normalize,
     required T Function(List<double> channels) denormalize,
-  })  : _normalize = normalize,
-        _denormalize = denormalize;
+  }) : _normalize = normalize,
+       _denormalize = denormalize;
 
   @override
   final int channels;
@@ -160,9 +160,9 @@ class _ColorConverter extends MotionConverter<Color> {
   List<double> normalize(Color v) => [v.a, v.r, v.g, v.b];
   @override
   Color denormalize(List<double> c) => Color.from(
-        alpha: c[0].clamp(0.0, 1.0),
-        red: c[1].clamp(0.0, 1.0),
-        green: c[2].clamp(0.0, 1.0),
-        blue: c[3].clamp(0.0, 1.0),
-      );
+    alpha: c[0].clamp(0.0, 1.0),
+    red: c[1].clamp(0.0, 1.0),
+    green: c[2].clamp(0.0, 1.0),
+    blue: c[3].clamp(0.0, 1.0),
+  );
 }

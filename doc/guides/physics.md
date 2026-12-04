@@ -48,14 +48,14 @@ Most applications only need NibTransition(spring: ...). SpringSolver is the lowe
 
 SpringSolver accepts a TickerProvider, MotionValue<double>, and spring description. animateTo takes a target in the same units as that value; an optional from resets the start position, while initialVelocity is in those units per second. With no override it can inherit MotionValue.velocity across retargets. Its Future completes on settlement, supersession, stop, or dispose. The completion callback is for natural settlement, so do not use it as the only cleanup path after cancellation.
 
-InertiaSolver starts from the current value with a velocity, not a destination. Its optional min and max bounds can make it coast past an edge and spring back. drag defaults to 0.135; higher values closer to one coast farther. Keep local positions and local velocities in the same coordinate system before feeding either driver. For a drag receiver, 0.3.5 reports release velocity in receiver-local logical pixels per second. A global pointer velocity sent into a local simulation can produce a visibly wrong trajectory.
+InertiaSolver starts from the current value with a velocity, not a destination. Its optional min and max bounds can make it coast past an edge and spring back. drag defaults to 0.135; higher values closer to one coast farther. Keep local positions and local velocities in the same coordinate system before feeding either driver. For a drag receiver, nib_motion 0.4.0 reports release velocity in receiver-local logical pixels per second. A global pointer velocity sent into a local simulation can produce a visibly wrong trajectory.
 
 <!-- section: drivers -->
 ## Drive a value directly
 
 SpringSolver.animateTo moves a MotionValue toward a target and can carry velocity across a retarget. InertiaSolver uses a FrictionSimulation; its drag parameter defaults to 0.135 and animateTo starts with a supplied velocity. Both drivers expose stop and dispose.
 
-Keep velocity and position in matching units. The 0.3.5 drag path reports receiver-local logical pixels per second; do not feed a global pointer velocity into a local offset simulation without converting it.
+Keep velocity and position in matching units. The nib_motion 0.4.0 drag path reports receiver-local logical pixels per second; do not feed a global pointer velocity into a local offset simulation without converting it.
 
 <!-- section: driver-exercise -->
 ## Test interruption and disposal

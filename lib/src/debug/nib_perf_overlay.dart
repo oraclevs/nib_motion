@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter/scheduler.dart';
 
 /// A small live FPS counter overlay, intended for use inside debug tooling
@@ -84,7 +84,8 @@ class _NibPerfOverlayState extends State<NibPerfOverlay> {
     final label = fps == null ? 'FPS: --' : 'FPS: ${fps.toStringAsFixed(0)}';
     return Text(
       label,
-      style: widget.textStyle ??
+      style:
+          widget.textStyle ??
           const TextStyle(
             color: Colors.greenAccent,
             fontSize: 12,

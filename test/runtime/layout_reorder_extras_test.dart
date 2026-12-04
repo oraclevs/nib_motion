@@ -75,15 +75,17 @@ void main() {
 
     testWidgets('horizontal spacing', (tester) async {
       await tester.pumpWidget(
-          const _Host(ids: ['a', 'b', 'c'], spacing: 8, axis: Axis.horizontal));
+        const _Host(ids: ['a', 'b', 'c'], spacing: 8, axis: Axis.horizontal),
+      );
       expect(_painted(tester, 'b').dx, 58);
       expect(_painted(tester, 'c').dx, 116);
     });
 
     testWidgets('reordering still works with spacing', (tester) async {
       final log = <(int, int)>[];
-      await tester
-          .pumpWidget(_Host(ids: const ['a', 'b', 'c'], spacing: 10, log: log));
+      await tester.pumpWidget(
+        _Host(ids: const ['a', 'b', 'c'], spacing: 10, log: log),
+      );
       final g = await tester.startGesture(const Offset(25, 25));
       await tester.pump(kLongPressTimeout + const Duration(milliseconds: 50));
       await g.moveBy(const Offset(0, 70));
@@ -99,12 +101,17 @@ void main() {
   });
 
   group('NibReorderable auto-scroll', () {
-    testWidgets('dragging near the bottom edge scrolls a vertical list',
-        (tester) async {
+    testWidgets('dragging near the bottom edge scrolls a vertical list', (
+      tester,
+    ) async {
       final controller = ScrollController();
       addTearDown(controller.dispose);
-      await tester.pumpWidget(_Host(
-          ids: [for (var i = 0; i < 10; i++) 'i$i'], controller: controller));
+      await tester.pumpWidget(
+        _Host(
+          ids: [for (var i = 0; i < 10; i++) 'i$i'],
+          controller: controller,
+        ),
+      );
       final g = await tester.startGesture(const Offset(25, 25));
       await tester.pump(kLongPressTimeout + const Duration(milliseconds: 50));
       await g.moveTo(const Offset(25, 190)); // 10px from the bottom edge
@@ -119,8 +126,12 @@ void main() {
     testWidgets('dragging near the top edge scrolls back up', (tester) async {
       final controller = ScrollController(initialScrollOffset: 200);
       addTearDown(controller.dispose);
-      await tester.pumpWidget(_Host(
-          ids: [for (var i = 0; i < 10; i++) 'i$i'], controller: controller));
+      await tester.pumpWidget(
+        _Host(
+          ids: [for (var i = 0; i < 10; i++) 'i$i'],
+          controller: controller,
+        ),
+      );
       final g = await tester.startGesture(const Offset(25, 100));
       await tester.pump(kLongPressTimeout + const Duration(milliseconds: 50));
       await g.moveTo(const Offset(25, 8));
@@ -135,10 +146,13 @@ void main() {
     testWidgets('horizontal lists auto-scroll too', (tester) async {
       final controller = ScrollController();
       addTearDown(controller.dispose);
-      await tester.pumpWidget(_Host(
+      await tester.pumpWidget(
+        _Host(
           ids: [for (var i = 0; i < 10; i++) 'i$i'],
           axis: Axis.horizontal,
-          controller: controller));
+          controller: controller,
+        ),
+      );
       final g = await tester.startGesture(const Offset(25, 25));
       await tester.pump(kLongPressTimeout + const Duration(milliseconds: 50));
       await g.moveTo(const Offset(190, 25));
@@ -150,12 +164,17 @@ void main() {
       await tester.pumpAndSettle();
     });
 
-    testWidgets('no scrolling when the pointer stays mid-viewport',
-        (tester) async {
+    testWidgets('no scrolling when the pointer stays mid-viewport', (
+      tester,
+    ) async {
       final controller = ScrollController();
       addTearDown(controller.dispose);
-      await tester.pumpWidget(_Host(
-          ids: [for (var i = 0; i < 10; i++) 'i$i'], controller: controller));
+      await tester.pumpWidget(
+        _Host(
+          ids: [for (var i = 0; i < 10; i++) 'i$i'],
+          controller: controller,
+        ),
+      );
       final g = await tester.startGesture(const Offset(25, 25));
       await tester.pump(kLongPressTimeout + const Duration(milliseconds: 50));
       await g.moveTo(const Offset(25, 100));
@@ -167,12 +186,17 @@ void main() {
       await tester.pumpAndSettle();
     });
 
-    testWidgets('the auto-scroll ticker stops when the drag ends',
-        (tester) async {
+    testWidgets('the auto-scroll ticker stops when the drag ends', (
+      tester,
+    ) async {
       final controller = ScrollController();
       addTearDown(controller.dispose);
-      await tester.pumpWidget(_Host(
-          ids: [for (var i = 0; i < 10; i++) 'i$i'], controller: controller));
+      await tester.pumpWidget(
+        _Host(
+          ids: [for (var i = 0; i < 10; i++) 'i$i'],
+          controller: controller,
+        ),
+      );
       final g = await tester.startGesture(const Offset(25, 25));
       await tester.pump(kLongPressTimeout + const Duration(milliseconds: 50));
       await g.moveTo(const Offset(25, 190));

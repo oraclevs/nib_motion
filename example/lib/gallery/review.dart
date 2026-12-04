@@ -53,7 +53,8 @@ Map<String, DemoReview> importReviews(String source, Set<String> allowedSlugs) {
       data['schemaVersion'] != 1 ||
       data['reviews'] is! Map<String, dynamic>) {
     throw const FormatException(
-        'Expected a NibMotion review export (version 1).');
+      'Expected a NibMotion review export (version 1).',
+    );
   }
   final entries = data['reviews'] as Map<String, dynamic>;
   final result = <String, DemoReview>{};
@@ -66,15 +67,19 @@ Map<String, DemoReview> importReviews(String source, Set<String> allowedSlugs) {
         value['notes'] is! String ||
         (value['notes'] as String).length > 10000) {
       throw FormatException(
-          'Invalid notes for ${entry.key} (maximum 10,000 characters).');
+        'Invalid notes for ${entry.key} (maximum 10,000 characters).',
+      );
     }
-    final statuses =
-        ReviewStatus.values.where((s) => s.name == value['status']);
+    final statuses = ReviewStatus.values.where(
+      (s) => s.name == value['status'],
+    );
     if (statuses.isEmpty) {
       throw FormatException('Invalid review status for ${entry.key}.');
     }
-    result[entry.key] =
-        DemoReview(status: statuses.single, notes: value['notes'] as String);
+    result[entry.key] = DemoReview(
+      status: statuses.single,
+      notes: value['notes'] as String,
+    );
   }
   return result;
 }

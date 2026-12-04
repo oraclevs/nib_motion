@@ -112,7 +112,10 @@ class _ScrubberPainter extends CustomPainter {
       ..strokeCap = StrokeCap.round
       ..strokeWidth = 4;
     canvas.drawLine(
-        Offset(0, y), Offset(size.width, y), track..color = inactive);
+      Offset(0, y),
+      Offset(size.width, y),
+      track..color = inactive,
+    );
     canvas.drawLine(Offset(0, y), Offset(x, y), track..color = active);
     canvas.drawCircle(Offset(x, y), 8, Paint()..color = active);
   }

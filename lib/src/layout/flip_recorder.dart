@@ -28,8 +28,12 @@ class FlipRecorder {
     final box = _boxFor(key);
     if (box == null) return;
     final offset = _paintedOrigin(box, ancestor);
-    _rects[key] =
-        Rect.fromLTWH(offset.dx, offset.dy, box.size.width, box.size.height);
+    _rects[key] = Rect.fromLTWH(
+      offset.dx,
+      offset.dy,
+      box.size.width,
+      box.size.height,
+    );
   }
 
   /// The rect most recently recorded for [key] via [record], or `null` if

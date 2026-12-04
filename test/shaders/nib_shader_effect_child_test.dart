@@ -13,28 +13,33 @@ const _shot = ValueKey('shot');
 const _w = 120.0, _h = 80.0;
 
 Widget _host(Widget child) => Directionality(
-      textDirection: TextDirection.ltr,
-      child: NibMotionConfig(
-        reducedMotion: false,
-        child: Align(
-          alignment: Alignment.topLeft,
-          child: RepaintBoundary(
-            key: _shot,
-            child: SizedBox(width: _w, height: _h, child: child),
-          ),
-        ),
+  textDirection: TextDirection.ltr,
+  child: NibMotionConfig(
+    reducedMotion: false,
+    child: Align(
+      alignment: Alignment.topLeft,
+      child: RepaintBoundary(
+        key: _shot,
+        child: SizedBox(width: _w, height: _h, child: child),
       ),
-    );
+    ),
+  ),
+);
 
 Future<Color> _pixel(WidgetTester tester, Offset p) async {
-  final boundary =
-      tester.renderObject<RenderRepaintBoundary>(find.byKey(_shot));
+  final boundary = tester.renderObject<RenderRepaintBoundary>(
+    find.byKey(_shot),
+  );
   final c = await tester.runAsync(() async {
     final image = await boundary.toImage();
     final data = (await image.toByteData(format: ui.ImageByteFormat.rawRgba))!;
     final i = (p.dy.round() * image.width + p.dx.round()) * 4;
-    return Color.fromARGB(data.getUint8(i + 3), data.getUint8(i),
-        data.getUint8(i + 1), data.getUint8(i + 2));
+    return Color.fromARGB(
+      data.getUint8(i + 3),
+      data.getUint8(i),
+      data.getUint8(i + 1),
+      data.getUint8(i + 2),
+    );
   });
   return c!;
 }
@@ -43,26 +48,26 @@ Future<Color> _pixel(WidgetTester tester, Offset p) async {
 /// refractive index, chromatic aberration, saturation, light intensity,
 /// light (2), tint rgba (4), origin (2), glass size (2).
 List<MotionValue<double>> _glassUniforms({required Color tint}) => [
-      for (final v in <double>[
-        0, // radius
-        1, // thickness
-        1.0, // refractive index
-        0, // chromatic aberration
-        1, // saturation
-        0, // light intensity
-        0, 0, // light direction
-        tint.r, tint.g, tint.b, tint.a,
-        0, 0, // origin
-        _w, _h, // glass size
-      ])
-        MotionValue<double>(v),
-    ];
+  for (final v in <double>[
+    0, // radius
+    1, // thickness
+    1.0, // refractive index
+    0, // chromatic aberration
+    1, // saturation
+    0, // light intensity
+    0, 0, // light direction
+    tint.r, tint.g, tint.b, tint.a,
+    0, 0, // origin
+    _w, _h, // glass size
+  ])
+    MotionValue<double>(v),
+];
 
 void main() {
   setUp(() {
     NibShaderLoader.resetForTesting();
-    NibShaderLoader.assetKeyResolver =
-        (key) => key.replaceFirst('packages/nib_motion/', '');
+    NibShaderLoader.assetKeyResolver = (key) =>
+        key.replaceFirst('packages/nib_motion/', '');
     TestWidgetsFlutterBinding.ensureInitialized();
   });
   tearDown(NibShaderLoader.resetForTesting);
@@ -85,18 +90,23 @@ void main() {
     );
   });
 
-  testWidgets('without Impeller support the child paints untouched',
-      (tester) async {
+  testWidgets('without Impeller support the child paints untouched', (
+    tester,
+  ) async {
     if (ui.ImageFilter.isShaderFilterSupported) {
       return; // covered by the Impeller test below
     }
     await tester.runAsync(NibShaderLoader.liquidGlass);
-    await tester.pumpWidget(_host(NibShaderEffect(
-      asset: NibShaderAssets.liquidGlass,
-      sampleChild: true,
-      uniforms: _glassUniforms(tint: const Color(0xFFFF0000)),
-      child: const ColoredBox(color: Color(0xFFFFFFFF)),
-    )));
+    await tester.pumpWidget(
+      _host(
+        NibShaderEffect(
+          asset: NibShaderAssets.liquidGlass,
+          sampleChild: true,
+          uniforms: _glassUniforms(tint: const Color(0xFFFF0000)),
+          child: const ColoredBox(color: Color(0xFFFFFFFF)),
+        ),
+      ),
+    );
     await tester.pump();
     await tester.pump();
     expect(tester.takeException(), isNull);
@@ -104,8 +114,9 @@ void main() {
     await tester.pumpWidget(const SizedBox());
   });
 
-  testWidgets('Impeller: the shader receives and transforms the child pixels',
-      (tester) async {
+  testWidgets('Impeller: the shader receives and transforms the child pixels', (
+    tester,
+  ) async {
     if (!ui.ImageFilter.isShaderFilterSupported) {
       return; // run with --enable-impeller
     }
@@ -114,20 +125,28 @@ void main() {
     await tester.runAsync(NibShaderLoader.liquidGlass);
 
     final tint = _glassUniforms(tint: const Color(0x00FF0000));
-    await tester.pumpWidget(_host(NibShaderEffect(
-      asset: NibShaderAssets.liquidGlass,
-      sampleChild: true,
-      uniforms: tint,
-      child: const ColoredBox(color: Color(0xFFFFFFFF)),
-    )));
+    await tester.pumpWidget(
+      _host(
+        NibShaderEffect(
+          asset: NibShaderAssets.liquidGlass,
+          sampleChild: true,
+          uniforms: tint,
+          child: const ColoredBox(color: Color(0xFFFFFFFF)),
+        ),
+      ),
+    );
     for (var i = 0; i < 3; i++) {
       await tester.runAsync(
-          () => Future<void>.delayed(const Duration(milliseconds: 20)));
+        () => Future<void>.delayed(const Duration(milliseconds: 20)),
+      );
       await tester.pump(const Duration(milliseconds: 20));
     }
     final untinted = await _pixel(tester, const Offset(60, 40));
-    expect(untinted.g, greaterThan(0.8),
-        reason: 'no tint: the child sampled through the shader stays light');
+    expect(
+      untinted.g,
+      greaterThan(0.8),
+      reason: 'no tint: the child sampled through the shader stays light',
+    );
 
     // Opaque red tint: the output is now the shader's, not the child's.
     tint[8].value = 1; // r
@@ -137,8 +156,11 @@ void main() {
     await tester.pump();
     final tinted = await _pixel(tester, const Offset(60, 40));
     expect(tinted.r, greaterThan(0.8));
-    expect(tinted.g, lessThan(0.3),
-        reason: 'the live uniform changed what the shader drew');
+    expect(
+      tinted.g,
+      lessThan(0.3),
+      reason: 'the live uniform changed what the shader drew',
+    );
     await tester.pumpWidget(const SizedBox());
   });
 }

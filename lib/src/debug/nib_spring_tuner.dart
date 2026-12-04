@@ -55,8 +55,8 @@ class _NibSpringTunerState extends State<NibSpringTuner>
   late NibSpringTunerMode _mode = widget.mode;
   late final ({Duration duration, double bounce}) _initialDurationBounce =
       nibSpringToDurationBounce(widget.initial);
-  late double _durationMs =
-      _initialDurationBounce.duration.inMilliseconds.toDouble();
+  late double _durationMs = _initialDurationBounce.duration.inMilliseconds
+      .toDouble();
   late double _bounce = _initialDurationBounce.bounce;
   late double _mass = widget.initial.mass;
   late double _stiffness = widget.initial.stiffness;
@@ -72,7 +72,10 @@ class _NibSpringTunerState extends State<NibSpringTuner>
           bounce: _bounce,
         )
       : NibSpringDescription(
-          mass: _mass, stiffness: _stiffness, damping: _damping);
+          mass: _mass,
+          stiffness: _stiffness,
+          damping: _damping,
+        );
 
   String get _snippet {
     if (_mode == NibSpringTunerMode.durationBounce) {
@@ -90,7 +93,10 @@ class _NibSpringTunerState extends State<NibSpringTuner>
   void initState() {
     super.initState();
     _solver = SpringSolver(
-        vsync: this, value: _position, spring: NibSpringDescription.gentle);
+      vsync: this,
+      value: _position,
+      spring: NibSpringDescription.gentle,
+    );
   }
 
   @override
@@ -310,8 +316,10 @@ class _TunerSlider extends StatelessWidget {
         children: [
           SizedBox(
             width: 110,
-            child: Text('$label ${value.toStringAsFixed(2)}',
-                style: const TextStyle(fontSize: 11)),
+            child: Text(
+              '$label ${value.toStringAsFixed(2)}',
+              style: const TextStyle(fontSize: 11),
+            ),
           ),
           Expanded(
             child: Builder(
@@ -342,19 +350,24 @@ class _SliderPainter extends CustomPainter {
   void paint(Canvas canvas, Size size) {
     final y = size.height / 2;
     canvas.drawLine(
-        Offset(0, y),
-        Offset(size.width, y),
-        Paint()
-          ..color = const Color(0x33000000)
-          ..strokeWidth = 3);
+      Offset(0, y),
+      Offset(size.width, y),
+      Paint()
+        ..color = const Color(0x33000000)
+        ..strokeWidth = 3,
+    );
     canvas.drawLine(
-        Offset(0, y),
-        Offset(size.width * fraction, y),
-        Paint()
-          ..color = const Color(0xFF02569B)
-          ..strokeWidth = 3);
-    canvas.drawCircle(Offset(size.width * fraction, y), 7,
-        Paint()..color = const Color(0xFF02569B));
+      Offset(0, y),
+      Offset(size.width * fraction, y),
+      Paint()
+        ..color = const Color(0xFF02569B)
+        ..strokeWidth = 3,
+    );
+    canvas.drawCircle(
+      Offset(size.width * fraction, y),
+      7,
+      Paint()..color = const Color(0xFF02569B),
+    );
   }
 
   @override
@@ -367,7 +380,8 @@ class _SliderPainter extends CustomPainter {
 /// clamped to the tuner's slider ranges (100–2000 ms, −0.9…0.9). Mass is not
 /// representable in this mode and is normalised to 1.
 ({Duration duration, double bounce}) nibSpringToDurationBounce(
-    NibSpringDescription spring) {
+  NibSpringDescription spring,
+) {
   final omega = math.sqrt(spring.stiffness / spring.mass);
   final periodMs = (2 * math.pi / omega) * 1000;
   final zeta = spring.damping / (2 * math.sqrt(spring.stiffness * spring.mass));
@@ -389,7 +403,7 @@ class _SliderPainter extends CustomPainter {
   int samples = 120,
 }) {
   final values = [
-    for (var i = 0; i <= samples; i++) curve.transform(i / samples)
+    for (var i = 0; i <= samples; i++) curve.transform(i / samples),
   ];
   final peak = values.reduce(math.max);
   final top = math.max(1.1, peak * 1.05);
@@ -416,21 +430,23 @@ class _CurvePainter extends CustomPainter {
     final plot = nibSpringPlotPoints(curve, size);
     // Target line at 1.0.
     canvas.drawLine(
-        Offset(0, plot.targetY),
-        Offset(size.width, plot.targetY),
-        Paint()
-          ..color = const Color(0x55000000)
-          ..strokeWidth = 1);
+      Offset(0, plot.targetY),
+      Offset(size.width, plot.targetY),
+      Paint()
+        ..color = const Color(0x55000000)
+        ..strokeWidth = 1,
+    );
     final path = Path()..moveTo(plot.points.first.dx, plot.points.first.dy);
     for (final p in plot.points.skip(1)) {
       path.lineTo(p.dx, p.dy);
     }
     canvas.drawPath(
-        path,
-        Paint()
-          ..color = const Color(0xFF54C5F8)
-          ..style = PaintingStyle.stroke
-          ..strokeWidth = 2);
+      path,
+      Paint()
+        ..color = const Color(0xFF54C5F8)
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = 2,
+    );
   }
 
   @override
@@ -447,10 +463,12 @@ class _PreviewPainter extends CustomPainter {
     const box = 16.0;
     final x = (size.width - box) * position.value;
     canvas.drawRRect(
-        RRect.fromRectAndRadius(
-            Rect.fromLTWH(x, (size.height - box) / 2, box, box),
-            const Radius.circular(4)),
-        Paint()..color = const Color(0xFF0175C2));
+      RRect.fromRectAndRadius(
+        Rect.fromLTWH(x, (size.height - box) / 2, box, box),
+        const Radius.circular(4),
+      ),
+      Paint()..color = const Color(0xFF0175C2),
+    );
   }
 
   @override

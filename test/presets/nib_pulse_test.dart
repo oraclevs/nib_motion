@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:nib_motion/nib_motion.dart';
 
@@ -6,7 +6,9 @@ Widget _wrap(Widget child) {
   return NibMotionConfig(
     entranceWarmup: Duration.zero,
     child: Directionality(
-        textDirection: TextDirection.ltr, child: Center(child: child)),
+      textDirection: TextDirection.ltr,
+      child: Center(child: child),
+    ),
   );
 }
 
@@ -26,8 +28,9 @@ RenderNibMotion _findRenderNibMotion(WidgetTester tester) {
 
 void main() {
   group('NibPulse', () {
-    testWidgets('builds and pumps several frames without throwing',
-        (tester) async {
+    testWidgets('builds and pumps several frames without throwing', (
+      tester,
+    ) async {
       await tester.pumpWidget(
         _wrap(
           const NibPulse(
@@ -43,8 +46,9 @@ void main() {
       expect(tester.takeException(), isNull);
     });
 
-    testWidgets('scale oscillates away from 1.0 then keeps looping',
-        (tester) async {
+    testWidgets('scale oscillates away from 1.0 then keeps looping', (
+      tester,
+    ) async {
       await tester.pumpWidget(
         _wrap(
           const NibPulse(

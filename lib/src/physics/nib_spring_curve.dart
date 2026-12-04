@@ -14,13 +14,13 @@ import 'spring_description.dart';
 class NibSpringCurve extends Curve {
   /// Creates a curve from [spring].
   NibSpringCurve(this.spring)
-      : _simulation = flutter_physics.SpringSimulation(
-          spring.toFlutter(),
-          0.0,
-          1.0,
-          0.0,
-        ),
-        _settleSeconds = _settleTime(spring);
+    : _simulation = flutter_physics.SpringSimulation(
+        spring.toFlutter(),
+        0.0,
+        1.0,
+        0.0,
+      ),
+      _settleSeconds = _settleTime(spring);
 
   /// The spring this curve samples.
   final NibSpringDescription spring;

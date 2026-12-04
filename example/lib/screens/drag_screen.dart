@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:nib_motion/nib_motion.dart';
 
 import 'demo_scaffold.dart';
@@ -19,7 +19,8 @@ class _DragScreenState extends State<DragScreen> {
   Widget build(BuildContext context) {
     return DemoScaffold(
       title: 'Drag, inertia, snap',
-      blurb: 'Fling the top box: it coasts and bounces off its bounds. '
+      blurb:
+          'Fling the top box: it coasts and bounces off its bounds. '
           'Flick the bottom box: with projection it lands on the point it is '
           'heading to, not just the nearest one.',
       child: ListView(
@@ -57,7 +58,7 @@ class _DragScreenState extends State<DragScreen> {
                 snapPoints: const [
                   Offset(0, 0),
                   Offset(120, 0),
-                  Offset(240, 0)
+                  Offset(240, 0),
                 ],
                 snapProjection: _project
                     ? const Duration(milliseconds: 150)

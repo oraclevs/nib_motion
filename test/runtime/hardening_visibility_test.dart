@@ -12,27 +12,27 @@ Widget _host(
   NibTransition? transition,
   NibTransition? exitTransition,
   NibAnim? exit,
-}) =>
-    Directionality(
-      textDirection: TextDirection.ltr,
-      child: NibMotionConfig(
-        reducedMotion: reduced,
-        entranceWarmup: Duration.zero,
-        child: Align(
-          alignment: Alignment.topLeft,
-          child: NibVisibility(
-            visible: visible,
-            enterDelay: enterDelay,
-            exitDelay: exitDelay,
-            transition: transition ??
-                const NibTransition(duration: Duration(milliseconds: 300)),
-            exitTransition: exitTransition,
-            exit: exit ?? const NibAnim(opacity: 0),
-            child: _child,
-          ),
-        ),
+}) => Directionality(
+  textDirection: TextDirection.ltr,
+  child: NibMotionConfig(
+    reducedMotion: reduced,
+    entranceWarmup: Duration.zero,
+    child: Align(
+      alignment: Alignment.topLeft,
+      child: NibVisibility(
+        visible: visible,
+        enterDelay: enterDelay,
+        exitDelay: exitDelay,
+        transition:
+            transition ??
+            const NibTransition(duration: Duration(milliseconds: 300)),
+        exitTransition: exitTransition,
+        exit: exit ?? const NibAnim(opacity: 0),
+        child: _child,
       ),
-    );
+    ),
+  ),
+);
 
 double _opacity(WidgetTester tester) {
   final element = tester.element(find.byKey(const ValueKey('child')));
@@ -49,8 +49,9 @@ void main() {
     expect(find.byKey(const ValueKey('child')), findsNothing);
   });
 
-  testWidgets('showing animates in; hiding retains the child until exit ends',
-      (tester) async {
+  testWidgets('showing animates in; hiding retains the child until exit ends', (
+    tester,
+  ) async {
     await tester.pumpWidget(_host(false));
     await tester.pumpWidget(_host(true));
     await tester.pump();
@@ -61,38 +62,53 @@ void main() {
 
     await tester.pumpWidget(_host(false));
     await tester.pump(const Duration(milliseconds: 150));
-    expect(find.byKey(const ValueKey('child')), findsOneWidget,
-        reason: 'retained while fading out');
+    expect(
+      find.byKey(const ValueKey('child')),
+      findsOneWidget,
+      reason: 'retained while fading out',
+    );
     expect(_opacity(tester), inExclusiveRange(0.05, 0.95));
     await tester.pumpAndSettle();
     expect(find.byKey(const ValueKey('child')), findsNothing);
   });
 
-  testWidgets('exiting child ignores pointers, semantics and focus',
-      (tester) async {
+  testWidgets('exiting child ignores pointers, semantics and focus', (
+    tester,
+  ) async {
     await tester.pumpWidget(_host(true));
     await tester.pumpAndSettle();
     await tester.pumpWidget(_host(false));
     await tester.pump(const Duration(milliseconds: 100));
     final ancestors = find.ancestor(
-        of: find.byKey(const ValueKey('child')),
-        matching: find.byType(IgnorePointer));
-    expect(tester.widgetList<IgnorePointer>(ancestors).any((w) => w.ignoring),
-        isTrue);
+      of: find.byKey(const ValueKey('child')),
+      matching: find.byType(IgnorePointer),
+    );
     expect(
-        tester
-            .widgetList<ExcludeSemantics>(find.ancestor(
-                of: find.byKey(const ValueKey('child')),
-                matching: find.byType(ExcludeSemantics)))
-            .any((w) => w.excluding),
-        isTrue);
+      tester.widgetList<IgnorePointer>(ancestors).any((w) => w.ignoring),
+      isTrue,
+    );
     expect(
-        tester
-            .widgetList<ExcludeFocus>(find.ancestor(
-                of: find.byKey(const ValueKey('child')),
-                matching: find.byType(ExcludeFocus)))
-            .any((w) => w.excluding),
-        isTrue);
+      tester
+          .widgetList<ExcludeSemantics>(
+            find.ancestor(
+              of: find.byKey(const ValueKey('child')),
+              matching: find.byType(ExcludeSemantics),
+            ),
+          )
+          .any((w) => w.excluding),
+      isTrue,
+    );
+    expect(
+      tester
+          .widgetList<ExcludeFocus>(
+            find.ancestor(
+              of: find.byKey(const ValueKey('child')),
+              matching: find.byType(ExcludeFocus),
+            ),
+          )
+          .any((w) => w.excluding),
+      isTrue,
+    );
     await tester.pumpAndSettle();
   });
 
@@ -130,34 +146,40 @@ void main() {
     expect(find.byKey(const ValueKey('child')), findsNothing);
   });
 
-  testWidgets('hide uses the current exit target and transition',
-      (tester) async {
+  testWidgets('hide uses the current exit target and transition', (
+    tester,
+  ) async {
     await tester.pumpWidget(_host(true));
     await tester.pumpAndSettle();
 
-    await tester.pumpWidget(_host(
-      false,
-      exit: const NibAnim(opacity: 0, y: 100),
-      exitTransition:
-          const NibTransition(duration: Duration(milliseconds: 600)),
-    ));
+    await tester.pumpWidget(
+      _host(
+        false,
+        exit: const NibAnim(opacity: 0, y: 100),
+        exitTransition: const NibTransition(
+          duration: Duration(milliseconds: 600),
+        ),
+      ),
+    );
     await tester.pump(const Duration(milliseconds: 200));
 
     expect(find.byKey(const ValueKey('child')), findsOneWidget);
-    final render = tester.renderObject<RenderNibMotion>(
-      find.byType(NibMotion),
-    );
+    final render = tester.renderObject<RenderNibMotion>(find.byType(NibMotion));
     expect(render.translateY.value, greaterThan(0));
-    expect(_opacity(tester), greaterThan(0.5),
-        reason: 'the new 600ms exit must still be running');
+    expect(
+      _opacity(tester),
+      greaterThan(0.5),
+      reason: 'the new 600ms exit must still be running',
+    );
     await tester.pumpAndSettle();
     expect(find.byKey(const ValueKey('child')), findsNothing);
   });
 
   testWidgets('enterDelay holds the child invisible first', (tester) async {
     await tester.pumpWidget(_host(false));
-    await tester
-        .pumpWidget(_host(true, enterDelay: const Duration(milliseconds: 400)));
+    await tester.pumpWidget(
+      _host(true, enterDelay: const Duration(milliseconds: 400)),
+    );
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 200));
     expect(_opacity(tester), 0, reason: 'still waiting out the delay');
@@ -175,8 +197,10 @@ void main() {
       await tester.pump(Duration(milliseconds: 10 + (i % 4) * 40));
     }
     await tester.pumpAndSettle();
-    expect(find.byKey(const ValueKey('child')),
-        visible ? findsOneWidget : findsNothing);
+    expect(
+      find.byKey(const ValueKey('child')),
+      visible ? findsOneWidget : findsNothing,
+    );
     expect(tester.takeException(), isNull);
   });
 }

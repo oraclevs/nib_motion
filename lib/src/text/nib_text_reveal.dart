@@ -98,8 +98,10 @@ class _NibTextRevealState extends State<NibTextReveal>
 
   void _runReveal() {
     if (!mounted) return;
-    final controller =
-        AnimationController(vsync: this, duration: widget.duration);
+    final controller = AnimationController(
+      vsync: this,
+      duration: widget.duration,
+    );
     _tweenController = controller;
 
     void listener() {
@@ -155,7 +157,9 @@ class _NibTextRevealBox extends SingleChildRenderObjectWidget {
 
   @override
   void updateRenderObject(
-      BuildContext context, RenderNibTextReveal renderObject) {
+    BuildContext context,
+    RenderNibTextReveal renderObject,
+  ) {
     renderObject
       ..direction = direction
       ..factor = factor;
@@ -174,9 +178,9 @@ class RenderNibTextReveal extends RenderProxyBox {
     required NibTextRevealDirection direction,
     required MotionValue<double> factor,
     RenderBox? child,
-  })  : _direction = direction,
-        _factor = factor,
-        super(child) {
+  }) : _direction = direction,
+       _factor = factor,
+       super(child) {
     _factor.addListener(_onFactorChanged);
   }
 
@@ -216,29 +220,29 @@ class RenderNibTextReveal extends RenderProxyBox {
     final fullRect = offset & size;
     final clipRect = switch (_direction) {
       NibTextRevealDirection.left => Rect.fromLTWH(
-          fullRect.left,
-          fullRect.top,
-          fullRect.width * t,
-          fullRect.height,
-        ),
+        fullRect.left,
+        fullRect.top,
+        fullRect.width * t,
+        fullRect.height,
+      ),
       NibTextRevealDirection.right => Rect.fromLTWH(
-          fullRect.right - fullRect.width * t,
-          fullRect.top,
-          fullRect.width * t,
-          fullRect.height,
-        ),
+        fullRect.right - fullRect.width * t,
+        fullRect.top,
+        fullRect.width * t,
+        fullRect.height,
+      ),
       NibTextRevealDirection.up => Rect.fromLTWH(
-          fullRect.left,
-          fullRect.bottom - fullRect.height * t,
-          fullRect.width,
-          fullRect.height * t,
-        ),
+        fullRect.left,
+        fullRect.bottom - fullRect.height * t,
+        fullRect.width,
+        fullRect.height * t,
+      ),
       NibTextRevealDirection.down => Rect.fromLTWH(
-          fullRect.left,
-          fullRect.top,
-          fullRect.width,
-          fullRect.height * t,
-        ),
+        fullRect.left,
+        fullRect.top,
+        fullRect.width,
+        fullRect.height * t,
+      ),
     };
 
     context.pushClipRect(needsCompositing, offset, clipRect, super.paint);

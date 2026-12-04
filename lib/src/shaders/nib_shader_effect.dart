@@ -67,10 +67,14 @@ class NibShaderEffect extends StatefulWidget {
     this.enabled = true,
     this.onLoadError,
     required this.child,
-  })  : assert((program == null) != (asset == null),
-            'Provide exactly one of program or asset.'),
-        assert(!sampleChild || includeSize,
-            'sampleChild needs includeSize: the first uniform must be a vec2.');
+  }) : assert(
+         (program == null) != (asset == null),
+         'Provide exactly one of program or asset.',
+       ),
+       assert(
+         !sampleChild || includeSize,
+         'sampleChild needs includeSize: the first uniform must be a vec2.',
+       );
 
   /// A ready fragment program.
   final FragmentProgram? program;
@@ -111,12 +115,11 @@ class NibShaderEffect extends StatefulWidget {
     required List<MotionValue<double>> uniforms,
     required bool includeTime,
     required bool includeSize,
-  }) =>
-      [
-        if (includeTime) time,
-        if (includeSize) ...[size.width, size.height],
-        for (final u in uniforms) u.value,
-      ];
+  }) => [
+    if (includeTime) time,
+    if (includeSize) ...[size.width, size.height],
+    for (final u in uniforms) u.value,
+  ];
 
   @override
   State<NibShaderEffect> createState() => _NibShaderEffectState();
@@ -238,7 +241,9 @@ class _NibShaderLayer extends SingleChildRenderObjectWidget {
 
   @override
   void updateRenderObject(
-      BuildContext context, RenderNibShaderEffect renderObject) {
+    BuildContext context,
+    RenderNibShaderEffect renderObject,
+  ) {
     renderObject
       ..program = program
       ..time = time
@@ -263,14 +268,14 @@ class RenderNibShaderEffect extends RenderProxyBox {
     required BlendMode blendMode,
     bool sampleChild = false,
     RenderBox? child,
-  })  : _program = program,
-        _sampleChild = sampleChild,
-        _time = time,
-        _uniforms = List.of(uniforms),
-        _includeTime = includeTime,
-        _includeSize = includeSize,
-        _blendMode = blendMode,
-        super(child) {
+  }) : _program = program,
+       _sampleChild = sampleChild,
+       _time = time,
+       _uniforms = List.of(uniforms),
+       _includeTime = includeTime,
+       _includeSize = includeSize,
+       _blendMode = blendMode,
+       super(child) {
     _shader = program.fragmentShader();
     _attach();
   }

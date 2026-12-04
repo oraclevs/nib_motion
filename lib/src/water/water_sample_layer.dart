@@ -1,10 +1,11 @@
 part of 'nib_water_surface.dart';
 
 class _WaterSampleWidget extends SingleChildRenderObjectWidget {
-  const _WaterSampleWidget(
-      {required this.surfaceState,
-      required this.devicePixelRatio,
-      required super.child});
+  const _WaterSampleWidget({
+    required this.surfaceState,
+    required this.devicePixelRatio,
+    required super.child,
+  });
   final _NibWaterSurfaceState surfaceState;
   final double devicePixelRatio;
   @override
@@ -12,8 +13,9 @@ class _WaterSampleWidget extends SingleChildRenderObjectWidget {
       _WaterSampleRenderBox(surfaceState, devicePixelRatio);
   @override
   void updateRenderObject(
-          BuildContext context, _WaterSampleRenderBox renderObject) =>
-      renderObject.update(surfaceState, devicePixelRatio);
+    BuildContext context,
+    _WaterSampleRenderBox renderObject,
+  ) => renderObject.update(surfaceState, devicePixelRatio);
 }
 
 class _WaterSampleRenderBox extends RenderProxyBox {
@@ -68,8 +70,12 @@ class _WaterSampleRenderBox extends RenderProxyBox {
       ..offset = offset
       ..size = size
       ..dpr = dpr;
-    context.pushLayer(layer, super.paint, Offset.zero,
-        childPaintBounds: Offset.zero & size);
+    context.pushLayer(
+      layer,
+      super.paint,
+      Offset.zero,
+      childPaintBounds: Offset.zero & size,
+    );
   }
 }
 
@@ -122,12 +128,14 @@ class _WaterSampleLayer extends OffsetLayer {
       return;
     }
     final resolution = widget.quality.resolve(size, dpr);
-    final resized = _sampleSize != size ||
+    final resized =
+        _sampleSize != size ||
         _sampleScale != resolution.effectiveScale ||
         _quality != widget.quality;
     final due =
         _submitted == null || now - _submitted! >= widget.sampleInterval;
-    final capture = surfaceState._enabled &&
+    final capture =
+        surfaceState._enabled &&
         (_input == null ||
             resized ||
             surfaceState._needsCapture ||
@@ -138,13 +146,18 @@ class _WaterSampleLayer extends OffsetLayer {
       ui.Scene? scene;
       try {
         final source = ui.SceneBuilder();
-        source.pushTransform(Matrix4.diagonal3Values(
-                resolution.effectiveScale, resolution.effectiveScale, 1)
-            .storage);
+        source.pushTransform(
+          Matrix4.diagonal3Values(
+            resolution.effectiveScale,
+            resolution.effectiveScale,
+            1,
+          ).storage,
+        );
         final blur = widget.material?.blurSigma ?? 0;
         if (blur > 0) {
-          source
-              .pushImageFilter(ui.ImageFilter.blur(sigmaX: blur, sigmaY: blur));
+          source.pushImageFilter(
+            ui.ImageFilter.blur(sigmaX: blur, sigmaY: blur),
+          );
         }
         addChildrenToScene(source);
         if (blur > 0) source.pop();
@@ -164,26 +177,31 @@ class _WaterSampleLayer extends OffsetLayer {
             resized ||
             now - _lastReport! >= const Duration(milliseconds: 250)) {
           _lastReport = now;
-          _report(NibWaterRenderStatus(
-            path: NibWaterRenderPath.refractive,
-            backend: 'layerSampler',
-            captureCount: _sequence,
-            lastCaptureMicros: watch.elapsedMicroseconds,
-            resolution: resolution,
-            sampleSequence: _sequence,
-            boundSequence: _sequence,
-            submittedAt: now,
-            boundAt: now,
-            message:
-                '${resolution.reason}. CPU submission only; GPU completion and display age are unmeasured.',
-          ));
+          _report(
+            NibWaterRenderStatus(
+              path: NibWaterRenderPath.refractive,
+              backend: 'layerSampler',
+              captureCount: _sequence,
+              lastCaptureMicros: watch.elapsedMicroseconds,
+              resolution: resolution,
+              sampleSequence: _sequence,
+              boundSequence: _sequence,
+              submittedAt: now,
+              boundAt: now,
+              message:
+                  '${resolution.reason}. CPU submission only; GPU completion and display age are unmeasured.',
+            ),
+          );
         }
       } catch (error) {
         _lastReport = null;
-        _report(NibWaterRenderStatus(
+        _report(
+          NibWaterRenderStatus(
             path: NibWaterRenderPath.fallback,
             backend: 'direct',
-            message: 'Layer sampling failed; live source shown. $error'));
+            message: 'Layer sampling failed; live source shown. $error',
+          ),
+        );
         super.addToScene(builder);
         return;
       } finally {
@@ -197,16 +215,16 @@ class _WaterSampleLayer extends OffsetLayer {
     final recorder = ui.PictureRecorder();
     final canvas = Canvas(recorder);
     _WaterPainter(
-            controller: widget.controller,
-            repaint: surfaceState._repaint,
-            shader: () => shader,
-            image: () => _input,
-            surface: widget.surface,
-            failed: () => false,
-            compositeSource: true,
-            sourceScale: _sampleScale!,
-            material: widget.material)
-        .paint(canvas, size);
+      controller: widget.controller,
+      repaint: surfaceState._repaint,
+      shader: () => shader,
+      image: () => _input,
+      surface: widget.surface,
+      failed: () => false,
+      compositeSource: true,
+      sourceScale: _sampleScale!,
+      material: widget.material,
+    ).paint(canvas, size);
     final picture = recorder.endRecording();
     _output?.dispose();
     _output = picture;

@@ -45,7 +45,7 @@ NibMotion(
 
 Passing NibDragConfig to NibMotion.drag enables dragging. axis: Axis.horizontal ignores vertical movement. The live configuration uses Rect.fromLTRB(-70, 0, 70, 0): those left and right numbers are offsets from the resting position in the receiving widget’s local logical pixels, not screen coordinates. springBack sends the dragged offset home when the pointer releases.
 
-With elastic true, movement beyond constraints gets resistance rather than a hard clamp; elasticFactor defaults to 0.2. snapPoints, when supplied, take precedence over releaseMode and pick a destination offset. onDragEnd receives a Velocity in receiver-local logical pixels per second in 0.3.5. Keep it in the same coordinate system if you use it to seed another motion.
+With elastic true, movement beyond constraints gets resistance rather than a hard clamp; elasticFactor defaults to 0.2. snapPoints, when supplied, take precedence over releaseMode and pick a destination offset. onDragEnd receives a Velocity in receiver-local logical pixels per second in nib_motion 0.4.0. Keep it in the same coordinate system if you use it to seed another motion.
 
 ```dart
 drag: const NibDragConfig(
@@ -58,9 +58,9 @@ drag: const NibDragConfig(
 <!-- section: drag -->
 ## Bound a drag in local units
 
-NibDragConfig sets axis, optional Rect constraints, elasticity, and a release mode. springBack is the default release mode; inertia coasts and stay keeps the released offset. snapPoints are receiver-local offsets. In 0.3.5, release velocity is reported in receiver-local logical pixels per second so position and velocity use the same coordinate space.
+NibDragConfig sets axis, optional Rect constraints, elasticity, and a release mode. springBack is the default release mode; inertia coasts and stay keeps the released offset. snapPoints are receiver-local offsets. In nib_motion 0.4.0, release velocity is reported in receiver-local logical pixels per second so position and velocity use the same coordinate space.
 
-NibDraggable is a separate wrapper for a drag without NibMotion’s state API. NibPinch handles scaling and NibSwipeDismiss handles threshold-based removal. Choose one gesture owner for the same pointer stream.
+NibDraggable is a separate wrapper for a drag without NibMotion’s state API. NibPinch handles scaling and NibSwipeDismiss handles threshold-based removal. Choose one gesture owner per axis. In 0.4.0, a vertical NibDraggable can wrap a horizontal NibSwipeDismiss so a queue row moves vertically and dismisses horizontally.
 
 <!-- section: limits -->
 ## Verify the full interaction
@@ -77,6 +77,6 @@ In an app, put a meaningful action behind the control, not behind the animation 
 <!-- section: gesture-errors -->
 ## Debug the space and the gesture owner
 
-If a drag seems offset from the finger, inspect transformed ancestors and the configured local bounds. If a scroll view and tile both want the same pan gesture, choose which element should own it; do not layer two competing drag handlers over the same target. NibDraggable is a separate wrapper for direct dragging, while NibPinch and NibSwipeDismiss solve different gestures.
+If a drag seems offset from the finger, inspect transformed ancestors and the configured local bounds. If a scroll view and tile both want the same pan gesture, choose which element should own it. NibDraggable and NibSwipeDismiss can share a row when their axes differ; two handlers competing on one axis cannot both win the gesture arena.
 
 Check the painted position, hit target, focus, and semantics during movement. A test that merely completes without throwing does not establish that the user can still reach the tile. For complex geometry, read the platform limits before relying on a transformed drag in a critical flow.

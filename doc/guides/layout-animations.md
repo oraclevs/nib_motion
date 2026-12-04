@@ -78,4 +78,4 @@ A new item has no old rectangle. Give it an initial and animate state if an entr
 <!-- section: geometry -->
 ## Know the measured space
 
-The 0.3.5 source has numeric regressions for selected affine transforms. Perspective and near-singular transforms, rotated reorder, and pop exits that need cross-space ancestor clipping remain outside its verified geometry contract. Test scrolling parents, hit targets, focus, and semantics in the actual screen.
+The 0.4.0 source has numeric regressions for selected affine transforms. Perspective and near-singular transforms, rotated reorder, and pop exits that need cross-space ancestor clipping remain outside its verified geometry contract. Test scrolling parents, hit targets, focus, and semantics in the actual screen.

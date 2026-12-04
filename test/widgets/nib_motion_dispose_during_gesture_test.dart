@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:nib_motion/nib_motion.dart';
 
@@ -35,14 +35,16 @@ void main() {
         ),
       );
 
-      final gesture = await tester
-          .startGesture(tester.getCenter(find.byKey(const Key('tappable'))));
+      final gesture = await tester.startGesture(
+        tester.getCenter(find.byKey(const Key('tappable'))),
+      );
       await tester.pump();
 
       // Simulate Navigator.pushReplacement swapping out the whole tree while
       // the pointer is still down.
-      await tester
-          .pumpWidget(const MaterialApp(home: Scaffold(body: SizedBox())));
+      await tester.pumpWidget(
+        const MaterialApp(home: Scaffold(body: SizedBox())),
+      );
 
       await gesture.up();
       await tester.pumpAndSettle();

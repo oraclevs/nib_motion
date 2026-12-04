@@ -17,29 +17,28 @@ Widget _host({
   bool respectTextDirection = true,
   VoidCallback? onStart,
   VoidCallback? onEnd,
-}) =>
-    Directionality(
-      textDirection: direction,
-      child: Align(
-        alignment: Alignment.topLeft,
-        child: SizedBox(
-          width: 200,
-          height: 200,
-          child: NibTimelineDragScrubber(
-            timeline: timeline,
-            axis: axis,
-            reverse: reverse,
-            respectTextDirection: respectTextDirection,
-            onScrubStart: onStart,
-            onScrubEnd: onEnd,
-            child: NibMotion(
-              controller: controller,
-              child: const SizedBox.expand(),
-            ),
-          ),
+}) => Directionality(
+  textDirection: direction,
+  child: Align(
+    alignment: Alignment.topLeft,
+    child: SizedBox(
+      width: 200,
+      height: 200,
+      child: NibTimelineDragScrubber(
+        timeline: timeline,
+        axis: axis,
+        reverse: reverse,
+        respectTextDirection: respectTextDirection,
+        onScrubStart: onStart,
+        onScrubEnd: onEnd,
+        child: NibMotion(
+          controller: controller,
+          child: const SizedBox.expand(),
         ),
       ),
-    );
+    ),
+  ),
+);
 
 _Rig _rig() {
   final controller = NibMotionController();
@@ -50,7 +49,9 @@ _Rig _rig() {
       from: const NibAnim(x: 0),
       at: Duration.zero,
       transition: const NibTransition(
-          duration: Duration(milliseconds: 1000), curve: Curves.linear),
+        duration: Duration(milliseconds: 1000),
+        curve: Curves.linear,
+      ),
     ),
   ]);
   return _Rig(controller, timeline);
@@ -80,22 +81,27 @@ void main() {
     final r = _rig();
     addTearDown(r.timeline.dispose);
     addTearDown(r.controller.dispose);
-    await tester
-        .pumpWidget(_host(controller: r.controller, timeline: r.timeline));
+    await tester.pumpWidget(
+      _host(controller: r.controller, timeline: r.timeline),
+    );
     await _drag(tester, const Offset(100, 0)); // half of 200px
     expect(r.timeline.progress.value, closeTo(0.5, 0.05));
     expect(_x(tester), closeTo(50, 6));
     await _drag(tester, const Offset(100, 0));
-    expect(r.timeline.progress.value, closeTo(1.0, 0.05),
-        reason: 'a second drag continues from the current progress');
+    expect(
+      r.timeline.progress.value,
+      closeTo(1.0, 0.05),
+      reason: 'a second drag continues from the current progress',
+    );
   });
 
   testWidgets('progress clamps to 0..1', (tester) async {
     final r = _rig();
     addTearDown(r.timeline.dispose);
     addTearDown(r.controller.dispose);
-    await tester
-        .pumpWidget(_host(controller: r.controller, timeline: r.timeline));
+    await tester.pumpWidget(
+      _host(controller: r.controller, timeline: r.timeline),
+    );
     await _drag(tester, const Offset(-90, 0));
     expect(r.timeline.progress.value, 0.0);
     await _drag(tester, const Offset(90, 0));
@@ -108,14 +114,20 @@ void main() {
     final r = _rig();
     addTearDown(r.timeline.dispose);
     addTearDown(r.controller.dispose);
-    await tester.pumpWidget(_host(
+    await tester.pumpWidget(
+      _host(
         controller: r.controller,
         timeline: r.timeline,
-        direction: TextDirection.rtl));
+        direction: TextDirection.rtl,
+      ),
+    );
     r.timeline.seek(0.5);
     await _drag(tester, const Offset(50, 0)); // toward the end in LTR
-    expect(r.timeline.progress.value, closeTo(0.25, 0.05),
-        reason: 'in RTL dragging right goes backward');
+    expect(
+      r.timeline.progress.value,
+      closeTo(0.25, 0.05),
+      reason: 'in RTL dragging right goes backward',
+    );
     await _drag(tester, const Offset(-100, 0));
     expect(r.timeline.progress.value, closeTo(0.75, 0.05));
   });
@@ -124,11 +136,14 @@ void main() {
     final r = _rig();
     addTearDown(r.timeline.dispose);
     addTearDown(r.controller.dispose);
-    await tester.pumpWidget(_host(
+    await tester.pumpWidget(
+      _host(
         controller: r.controller,
         timeline: r.timeline,
         direction: TextDirection.rtl,
-        respectTextDirection: false));
+        respectTextDirection: false,
+      ),
+    );
     await _drag(tester, const Offset(100, 0));
     expect(r.timeline.progress.value, closeTo(0.5, 0.05));
   });
@@ -138,7 +153,8 @@ void main() {
     addTearDown(r.timeline.dispose);
     addTearDown(r.controller.dispose);
     await tester.pumpWidget(
-        _host(controller: r.controller, timeline: r.timeline, reverse: true));
+      _host(controller: r.controller, timeline: r.timeline, reverse: true),
+    );
     r.timeline.seek(1.0);
     await _drag(tester, const Offset(100, 0));
     expect(r.timeline.progress.value, closeTo(0.5, 0.05));
@@ -148,8 +164,13 @@ void main() {
     final r = _rig();
     addTearDown(r.timeline.dispose);
     addTearDown(r.controller.dispose);
-    await tester.pumpWidget(_host(
-        controller: r.controller, timeline: r.timeline, axis: Axis.vertical));
+    await tester.pumpWidget(
+      _host(
+        controller: r.controller,
+        timeline: r.timeline,
+        axis: Axis.vertical,
+      ),
+    );
     await _drag(tester, const Offset(100, 0));
     expect(r.timeline.progress.value, 0.0, reason: 'horizontal ignored');
     await _drag(tester, const Offset(0, 100));
@@ -161,11 +182,14 @@ void main() {
     addTearDown(r.timeline.dispose);
     addTearDown(r.controller.dispose);
     var starts = 0, ends = 0;
-    await tester.pumpWidget(_host(
+    await tester.pumpWidget(
+      _host(
         controller: r.controller,
         timeline: r.timeline,
         onStart: () => starts++,
-        onEnd: () => ends++));
+        onEnd: () => ends++,
+      ),
+    );
     await _drag(tester, const Offset(40, 0));
     expect((starts, ends), (1, 1));
   });
@@ -174,8 +198,9 @@ void main() {
     final r = _rig();
     addTearDown(r.timeline.dispose);
     addTearDown(r.controller.dispose);
-    await tester
-        .pumpWidget(_host(controller: r.controller, timeline: r.timeline));
+    await tester.pumpWidget(
+      _host(controller: r.controller, timeline: r.timeline),
+    );
     r.timeline.play();
     await tester.pump(const Duration(milliseconds: 100));
     await _drag(tester, const Offset(40, 0));

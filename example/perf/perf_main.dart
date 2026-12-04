@@ -15,7 +15,7 @@ import 'dart:io';
 import 'dart:math' as math;
 import 'dart:math' show Random;
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter/scheduler.dart';
 import 'package:nib_motion/nib_motion.dart';
 
@@ -35,7 +35,9 @@ final List<_Scenario> _scenarios = <_Scenario>[
   _Scenario('04_nibmotion_100_blur', () => const _Effects(100, _Effect.blur)),
   _Scenario('05_nibmotion_100_tint', () => const _Effects(100, _Effect.tint)),
   _Scenario(
-      '06_nibmotion_100_rotateY', () => const _Effects(100, _Effect.rotateY)),
+    '06_nibmotion_100_rotateY',
+    () => const _Effects(100, _Effect.rotateY),
+  ),
   _Scenario('07_wrap_200_flip_off', () => const _WrapFlip(200, false)),
   _Scenario('08_wrap_200_flip_position', () => const _WrapFlip(200, true)),
   _Scenario('09_presence_100_churn', () => const _PresenceChurn()),
@@ -46,10 +48,12 @@ final List<_Scenario> _scenarios = <_Scenario>[
 
 void main() {
   WidgetsFlutterBinding.ensureInitialized();
-  runApp(const MaterialApp(
-    debugShowCheckedModeBanner: false,
-    home: Scaffold(body: _Runner()),
-  ));
+  runApp(
+    const MaterialApp(
+      debugShowCheckedModeBanner: false,
+      home: Scaffold(body: _Runner()),
+    ),
+  );
 }
 
 class _Runner extends StatefulWidget {
@@ -109,17 +113,17 @@ class _RunnerState extends State<_Runner> {
       'build_ms': {
         'p50': _pct(build, .5),
         'p90': _pct(build, .9),
-        'p99': _pct(build, .99)
+        'p99': _pct(build, .99),
       },
       'raster_ms': {
         'p50': _pct(raster, .5),
         'p90': _pct(raster, .9),
-        'p99': _pct(raster, .99)
+        'p99': _pct(raster, .99),
       },
       'total_ms': {
         'p50': _pct(total, .5),
         'p90': _pct(total, .9),
-        'p99': _pct(total, .99)
+        'p99': _pct(total, .99),
       },
       'dropped_over_16_7ms': dropped,
     };
@@ -150,10 +154,10 @@ class _Grid extends StatelessWidget {
   final Widget Function(int) item;
   @override
   Widget build(BuildContext context) => Wrap(
-        spacing: 6,
-        runSpacing: 6,
-        children: [for (var i = 0; i < count; i++) item(i)],
-      );
+    spacing: 6,
+    runSpacing: 6,
+    children: [for (var i = 0; i < count; i++) item(i)],
+  );
 }
 
 const Widget _box = SizedBox(
@@ -177,7 +181,7 @@ class _Springs extends StatefulWidget {
 
 class _SpringsState extends State<_Springs> {
   late final List<NibMotionController> _c = [
-    for (var i = 0; i < widget.count; i++) NibMotionController()
+    for (var i = 0; i < widget.count; i++) NibMotionController(),
   ];
   Timer? _t;
   bool _flip = false;
@@ -207,9 +211,9 @@ class _SpringsState extends State<_Springs> {
 
   @override
   Widget build(BuildContext context) => _Grid(
-        count: widget.count,
-        item: (i) => NibMotion(controller: _c[i], child: _box),
-      );
+    count: widget.count,
+    item: (i) => NibMotion(controller: _c[i], child: _box),
+  );
 }
 
 /// The same workload with raw AnimationController + Transform + Opacity.
@@ -224,7 +228,9 @@ class _BaselineState extends State<_Baseline> with TickerProviderStateMixin {
   late final List<AnimationController> _c = [
     for (var i = 0; i < widget.count; i++)
       AnimationController(
-          vsync: this, duration: const Duration(milliseconds: 600))
+        vsync: this,
+        duration: const Duration(milliseconds: 600),
+      ),
   ];
   Timer? _t;
   bool _flip = false;
@@ -251,19 +257,19 @@ class _BaselineState extends State<_Baseline> with TickerProviderStateMixin {
 
   @override
   Widget build(BuildContext context) => _Grid(
-        count: widget.count,
-        item: (i) => AnimatedBuilder(
-          animation: _c[i],
-          child: _box,
-          builder: (context, child) => Opacity(
-            opacity: 1 - 0.6 * Curves.easeInOut.transform(_c[i].value),
-            child: Transform.translate(
-              offset: Offset(40 * Curves.easeInOut.transform(_c[i].value), 0),
-              child: child,
-            ),
-          ),
+    count: widget.count,
+    item: (i) => AnimatedBuilder(
+      animation: _c[i],
+      child: _box,
+      builder: (context, child) => Opacity(
+        opacity: 1 - 0.6 * Curves.easeInOut.transform(_c[i].value),
+        child: Transform.translate(
+          offset: Offset(40 * Curves.easeInOut.transform(_c[i].value), 0),
+          child: child,
         ),
-      );
+      ),
+    ),
+  );
 }
 
 enum _Effect { none, blur, tint, rotateY }
@@ -278,7 +284,7 @@ class _Effects extends StatefulWidget {
 
 class _EffectsState extends State<_Effects> {
   late final List<NibMotionController> _c = [
-    for (var i = 0; i < widget.count; i++) NibMotionController()
+    for (var i = 0; i < widget.count; i++) NibMotionController(),
   ];
   Timer? _t;
   bool _flip = false;
@@ -292,8 +298,9 @@ class _EffectsState extends State<_Effects> {
         _Effect.none => NibAnim(x: _flip ? 40 : 0),
         _Effect.blur => NibAnim(x: _flip ? 40 : 0, blur: _flip ? 8 : 0),
         _Effect.tint => NibAnim(
-            x: _flip ? 40 : 0,
-            tint: _flip ? const Color(0x8800AAFF) : const Color(0x0000AAFF)),
+          x: _flip ? 40 : 0,
+          tint: _flip ? const Color(0x8800AAFF) : const Color(0x0000AAFF),
+        ),
         _Effect.rotateY => NibAnim(x: _flip ? 40 : 0, rotateY: _flip ? 0.2 : 0),
       };
       for (final c in _c) {
@@ -313,9 +320,9 @@ class _EffectsState extends State<_Effects> {
 
   @override
   Widget build(BuildContext context) => _Grid(
-        count: widget.count,
-        item: (i) => NibMotion(controller: _c[i], child: _box),
-      );
+    count: widget.count,
+    item: (i) => NibMotion(controller: _c[i], child: _box),
+  );
 }
 
 class _WrapFlip extends StatefulWidget {
@@ -350,20 +357,20 @@ class _WrapFlipState extends State<_WrapFlip> {
 
   @override
   Widget build(BuildContext context) => NibLayoutScope(
-        child: Wrap(
-          spacing: 6,
-          runSpacing: 6,
-          children: [
-            for (final i in _order)
-              NibMotion(
-                key: ValueKey(i),
-                layout: widget.flip ? NibLayout.position : NibLayout.none,
-                layoutTransition: NibTransition.springGentle,
-                child: _box,
-              ),
-          ],
-        ),
-      );
+    child: Wrap(
+      spacing: 6,
+      runSpacing: 6,
+      children: [
+        for (final i in _order)
+          NibMotion(
+            key: ValueKey(i),
+            layout: widget.flip ? NibLayout.position : NibLayout.none,
+            layoutTransition: NibTransition.springGentle,
+            child: _box,
+          ),
+      ],
+    ),
+  );
 }
 
 class _PresenceChurn extends StatefulWidget {
@@ -422,10 +429,10 @@ class _FanOut extends StatefulWidget {
 
 class _FanOutState extends State<_FanOut> with SingleTickerProviderStateMixin {
   late final List<MotionValue<double>> _sources = [
-    for (var i = 0; i < widget.count; i++) MotionValue<double>(0)
+    for (var i = 0; i < widget.count; i++) MotionValue<double>(0),
   ];
   late final List<MotionValue<double>> _derived = [
-    for (final s in _sources) s.mapRange([0, 1], [0, 60])
+    for (final s in _sources) s.mapRange([0, 1], [0, 60]),
   ];
   late final Ticker _ticker;
 
@@ -437,8 +444,7 @@ class _FanOutState extends State<_FanOut> with SingleTickerProviderStateMixin {
       for (var i = 0; i < _sources.length; i++) {
         _sources[i].value = 0.5 + 0.5 * math.sin(t * 2 + i * 0.05);
       }
-    })
-      ..start();
+    })..start();
   }
 
   @override
@@ -455,52 +461,50 @@ class _FanOutState extends State<_FanOut> with SingleTickerProviderStateMixin {
 
   @override
   Widget build(BuildContext context) => _Grid(
-        count: widget.count,
-        item: (i) => NibMotion(
-          motionValues: NibMotionValues(translateX: _derived[i]),
-          child: _box,
-        ),
-      );
+    count: widget.count,
+    item: (i) => NibMotion(
+      motionValues: NibMotionValues(translateX: _derived[i]),
+      child: _box,
+    ),
+  );
 }
 
 class _Shimmer extends StatelessWidget {
   const _Shimmer();
   @override
   Widget build(BuildContext context) => NibShimmer(
-        child: Container(
-          color: const Color(0xFFE0E0E0),
-          child: const SizedBox.expand(),
-        ),
-      );
+    child: Container(
+      color: const Color(0xFFE0E0E0),
+      child: const SizedBox.expand(),
+    ),
+  );
 }
 
 class _Glass extends StatelessWidget {
   const _Glass();
   @override
   Widget build(BuildContext context) => Stack(
-        fit: StackFit.expand,
-        children: [
-          const DecoratedBox(
-            decoration: BoxDecoration(
-              gradient: LinearGradient(colors: [
-                Color(0xFF02569B),
-                Color(0xFFE91E63),
-                Color(0xFFFFC107)
-              ]),
-            ),
+    fit: StackFit.expand,
+    children: [
+      const DecoratedBox(
+        decoration: BoxDecoration(
+          gradient: LinearGradient(
+            colors: [Color(0xFF02569B), Color(0xFFE91E63), Color(0xFFFFC107)],
           ),
-          Center(
-            child: NibMotion(
-              initial: const NibAnim(x: -200),
-              animate: const NibAnim(x: 200),
-              repeatAnimationInLoop: true,
-              transition: const NibTransition(
-                  duration: Duration(seconds: 2), curve: Curves.easeInOut),
-              child: const NibGlass(
-                child: SizedBox(width: 260, height: 260),
-              ),
-            ),
+        ),
+      ),
+      Center(
+        child: NibMotion(
+          initial: const NibAnim(x: -200),
+          animate: const NibAnim(x: 200),
+          repeatAnimationInLoop: true,
+          transition: const NibTransition(
+            duration: Duration(seconds: 2),
+            curve: Curves.easeInOut,
           ),
-        ],
-      );
+          child: const NibGlass(child: SizedBox(width: 260, height: 260)),
+        ),
+      ),
+    ],
+  );
 }

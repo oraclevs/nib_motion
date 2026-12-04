@@ -14,12 +14,13 @@ void main() {
     for (final count in [1, 2, 5, 10]) {
       final value = NibWaterController(
         drops: List.generate(
-            count,
-            (i) => NibWaterDrop(
-                  id: i,
-                  center: Offset(100 + i * 150.0, 100),
-                  radius: 32,
-                )),
+          count,
+          (i) => NibWaterDrop(
+            id: i,
+            center: Offset(100 + i * 150.0, 100),
+            radius: 32,
+          ),
+        ),
       );
       final mass = value.massProxy;
       final elapsed = <int>[];
@@ -81,9 +82,9 @@ void main() {
     // 200 independently owned sessions must explicitly clear every exposed
     // retained collection. This is lifecycle evidence, not a heap measurement.
     for (var i = 0; i < 200; i++) {
-      final session = NibWaterController(drops: const [
-        NibWaterDrop(id: 0, center: Offset(100, 100)),
-      ]);
+      final session = NibWaterController(
+        drops: const [NibWaterDrop(id: 0, center: Offset(100, 100))],
+      );
       session.beginDrag(0, const Offset(100, 100));
       session.dragTo(0, const Offset(150, 150));
       session.disturb(const Offset(100, 100));
@@ -95,21 +96,8 @@ void main() {
     }
     // Machine-readable raw batches retained in the command's durable log.
     // ignore: avoid_print
-    print('WATER_CPU_BENCHMARK ${jsonEncode({
-          'dart': Platform.version,
-          'os': Platform.operatingSystem,
-          'processors': Platform.numberOfProcessors,
-          'mode': 'flutter_test debug VM, controller CPU only',
-          'scope':
-              'No background capture, shader, layout, raster, display or heap measurement',
-          'warmup_batches': 5,
-          'measured_batches': 20,
-          'frames_per_batch': 120,
-          'simulation_frame_seconds': 1 / 60,
-          'workload':
-              'reset outside timing, drag first constituent, merge at40, split at80, disturb every10 frames; notifications included in batch wall time',
-          'cleanup_sessions': 200,
-          'rows': rows,
-        })}');
+    print(
+      'WATER_CPU_BENCHMARK ${jsonEncode({'dart': Platform.version, 'os': Platform.operatingSystem, 'processors': Platform.numberOfProcessors, 'mode': 'flutter_test debug VM, controller CPU only', 'scope': 'No background capture, shader, layout, raster, display or heap measurement', 'warmup_batches': 5, 'measured_batches': 20, 'frames_per_batch': 120, 'simulation_frame_seconds': 1 / 60, 'workload': 'reset outside timing, drag first constituent, merge at40, split at80, disturb every10 frames; notifications included in batch wall time', 'cleanup_sessions': 200, 'rows': rows})}',
+    );
   });
 }

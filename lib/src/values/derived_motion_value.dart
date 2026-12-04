@@ -16,7 +16,7 @@ class DerivedMotionValue<S, T> extends MotionValue<T> {
   /// into this value's velocity (e.g. `mapRange` multiplies by the segment
   /// slope); otherwise the derived velocity is `0`.
   DerivedMotionValue(this._source, this.mapper, {this.velocityMapper})
-      : super(mapper(_source.value)) {
+    : super(mapper(_source.value)) {
     _source.addListener(_recompute);
   }
 
