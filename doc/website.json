@@ -2,7 +2,7 @@
   "schema": 1,
   "package": "nib_motion",
   "package_version": "0.4.0",
-  "channel": "next",
+  "channel": "stable",
   "runtime_commit": "bdfb1b5ac381bc8e9adb81ab04dab345438416c5",
   "guides": [
     {
