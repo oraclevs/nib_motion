@@ -48,6 +48,8 @@ NibSwipeDismiss compares the released offset with dismissThreshold times the wid
 
 The optional background sits behind the child while swiping. It can explain the action, but the visible item also needs an accessible delete or archive control if dismissal has meaning. Test repeated input while the offscreen animation is pending so the same item cannot trigger a second destructive action.
 
+For a music queue that shifts other songs during the drag, use a Flutter `ReorderableListView` and update the queue in `onReorderItem`. Set `buildDefaultDragHandles: false`, then wrap each complete swipeable row in `ReorderableDragStartListener`. The listener can start a drag from the title or artwork; `NibSwipeDismiss` still handles a left swipe. Keep a stable item key and an accessible Remove button. When the list is inside a player sheet, use `shrinkWrap: true` and test the sheet's own vertical gesture beside reorder and swipe. A list built from only `queue.take(4)` cannot drag a song to a hidden position.
+
 ```dart
 NibSwipeDismiss(
   dismissDirection: DismissDirection.endToStart,
@@ -56,8 +58,6 @@ NibSwipeDismiss(
   child: Text(item.label),
 )
 ```
-
-For a music queue that shifts other songs during the drag, use a Flutter `ReorderableListView` and update the queue in `onReorderItem`. Set `buildDefaultDragHandles: false`, then wrap each complete swipeable row in `ReorderableDragStartListener`. The listener can start a drag from the title or artwork; `NibSwipeDismiss` still handles a left swipe. Keep a stable item key and an accessible Remove button. When the list is inside a player sheet, use `shrinkWrap: true` and test the sheet's own vertical gesture beside reorder and swipe. A list built from only `queue.take(4)` cannot drag a song to a hidden position.
 
 <!-- section: geometry-and-lifecycle -->
 ## Check geometry and interruption
